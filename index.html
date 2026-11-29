@@ -241,89 +241,113 @@
       border-radius: 18px;
       color: var(--muted);
     }
+    /* Compact dynamic cart popover */
     .drawer-backdrop {
       position: fixed;
       inset: 0;
       z-index: 90;
-      background: rgba(0, 0, 0, 0.65);
+      background: rgba(0, 0, 0, 0.55);
+      backdrop-filter: blur(3px);
       display: none;
     }
     .drawer-backdrop.open { display: block; }
     .drawer {
       position: fixed;
-      top: 0;
-      right: -100%;
-      width: min(410px, 100vw);
-      height: 100vh;
+      top: 86px;
+      right: 16px;
+      width: min(350px, calc(100vw - 32px));
+      height: auto;
+      max-height: calc(100dvh - 110px);
       z-index: 100;
       background: var(--surface);
-      border-left: 1px solid var(--border);
-      padding: 22px;
+      border: 1px solid rgba(200, 169, 126, 0.35);
+      border-radius: 18px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+      padding: 16px;
       display: flex;
       flex-direction: column;
-      transition: right 0.28s ease;
+      opacity: 0;
+      transform: translateY(-10px) scale(0.97);
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease;
     }
-    .drawer.open { right: 0; }
+    .drawer.open {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
     .drawer-head {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding-bottom: 14px;
+      padding-bottom: 10px;
       border-bottom: 1px solid var(--border);
     }
-    .drawer-head h3 { margin: 0; font-size: 18px; }
+    .drawer-head h3 { margin: 0; font-size: 16px; color: var(--gold-light); }
     .close-btn {
       background: transparent;
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 8px;
-      padding: 6px 10px;
+      padding: 5px 9px;
+      font-size: 12px;
       cursor: pointer;
     }
     .drawer-items {
-      flex: 1;
       overflow-y: auto;
-      padding: 14px 0;
+      max-height: min(340px, calc(100dvh - 235px));
+      padding: 6px 0;
+      transition: max-height 0.25s ease;
     }
     .cart-row {
       display: flex;
-      gap: 12px;
+      gap: 10px;
       align-items: center;
-      padding: 10px 0;
+      padding: 9px 0;
       border-bottom: 1px solid var(--border);
     }
+    .cart-row:last-child { border-bottom: none; }
     .cart-row img {
-      width: 56px;
-      height: 56px;
+      width: 48px;
+      height: 48px;
       border-radius: 8px;
       object-fit: cover;
+      flex-shrink: 0;
     }
-    .cart-info { flex: 1; }
-    .cart-name { font-size: 14px; font-weight: 600; }
+    .cart-info { flex: 1; min-width: 0; }
+    .cart-name {
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
     .cart-sub { font-size: 12px; color: var(--gold-light); margin-top: 2px; }
-    .qty-controls { display: flex; align-items: center; gap: 6px; }
+    .qty-controls { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
     .qty-btn {
-      width: 26px;
-      height: 26px;
+      width: 24px;
+      height: 24px;
       border-radius: 6px;
       border: 1px solid var(--border);
       background: var(--card);
       color: var(--text);
+      font-size: 13px;
       cursor: pointer;
     }
     .drawer-foot {
       border-top: 1px solid var(--border);
-      padding-top: 14px;
+      padding-top: 12px;
+      margin-top: 4px;
     }
     .checkout-btn {
       width: 100%;
-      padding: 13px;
+      padding: 11px 14px;
       border: none;
-      border-radius: 12px;
+      border-radius: 11px;
       background: linear-gradient(135deg, var(--gold-light), var(--gold));
       color: var(--ink);
       font-weight: 700;
-      font-size: 15px;
+      font-size: 14px;
       cursor: pointer;
     }
     .modal-backdrop {
@@ -445,6 +469,7 @@
       .announcement { font-size: 11px; }
       .site-header { padding: 0 14px; }
       .logo { font-size: 18px; letter-spacing: 0.16em; }
+      .drawer { top: 82px; right: 12px; width: calc(100vw - 24px); }
     }
   </style>
 </head>
@@ -607,7 +632,7 @@
     function renderCart() {
       updateCartBadge();
       if (!cart.length) {
-        cartItemsEl.innerHTML = '<p style="color:#A1A1AA; text-align:center; margin-top:28px;">Sepetiniz şu an boş.</p>';
+        cartItemsEl.innerHTML = '<p style="color:#A1A1AA; text-align:center; margin:14px 0;">Sepetiniz şu an boş.</p>';
         return;
       }
 
