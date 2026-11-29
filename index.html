@@ -384,6 +384,62 @@
       cursor: pointer;
       margin-top: 8px;
     }
+    .small-action-btn {
+      background: var(--card);
+      color: var(--gold-light);
+      border: 1px solid rgba(200, 169, 126, 0.4);
+      border-radius: 8px;
+      padding: 7px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .inline-code-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-top: 8px;
+    }
+    .inline-code-row input {
+      flex: 1;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #0e0e10;
+      color: var(--text);
+      font-size: 13px;
+    }
+    .verify-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 12px;
+      font-size: 12px;
+    }
+    .badge-verified {
+      display: inline-block;
+      color: #4ade80;
+      background: rgba(74, 222, 128, 0.14);
+      border: 1px solid rgba(74, 222, 128, 0.35);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      margin-left: 6px;
+    }
+    .badge-unverified {
+      display: inline-block;
+      color: var(--gold-light);
+      background: rgba(200, 169, 126, 0.14);
+      border: 1px solid rgba(200, 169, 126, 0.35);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      margin-left: 6px;
+    }
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -476,5 +532,1053 @@
       border: 1px solid var(--border);
       background: #0e0e10;
       color: var(--text);
-      font-
-      
+      font-size: 14px;
+    }
+    .card-note {
+      font-size: 12px;
+      color: var(--muted);
+      background: rgba(200, 169, 126, 0.08);
+      border: 1px solid rgba(200, 169, 126, 0.22);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      line-height: 1.45;
+    }
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .summary-box {
+      background: rgba(200, 169, 126, 0.08);
+      border: 1px solid rgba(200, 169, 126, 0.25);
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 13px;
+      margin-bottom: 14px;
+      line-height: 1.5;
+    }
+    .order-success {
+      text-align: center;
+      padding: 16px 0;
+      color: #4ade80;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+    .auth-status {
+      font-size: 12px;
+      margin-top: 8px;
+      min-height: 18px;
+      color: #f87171;
+    }
+    .auth-status.ok { color: #4ade80; }
+    @media (max-width: 600px) {
+      .announcement { font-size: 11px; }
+      .site-header { padding: 0 12px; }
+      .logo { font-size: 17px; letter-spacing: 0.14em; }
+      .drawer { top: 82px; right: 12px; width: calc(100vw - 24px); }
+    }
+  </style>
+</head>
+<body>
+  <div class="announcement">VERDONA — Yeni Koleksiyon Yayında • Hızlı &amp; Güvenli Gönderim</div>
+
+  <header class="site-header">
+    <a class="logo" href="#top">VERDONA</a>
+    <div class="nav-right">
+      <button class="account-btn" id="accountBtn" type="button">Giriş / Kayıt</button>
+      <button class="cart-btn" id="openCartBtn" type="button">Sepet (<span id="cartCount">0</span>)</button>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="hero-content">
+        <div class="eyebrow">VERDONA ATELIER</div>
+        <h1>Her detayda senin imzan.</h1>
+        <p>Zamansız çizgiler, özenli işçilik ve modern silüetlerle tasarlanan özel çanta koleksiyonunu keşfedin.</p>
+        <a class="cta-btn" href="#koleksiyon">Koleksiyonu İncele</a>
+      </div>
+    </section>
+
+    <section class="shop" id="koleksiyon">
+      <div class="shop-head">
+        <div>
+          <h2>Koleksiyon</h2>
+          <p>Öne çıkan çanta modellerimiz.</p>
+        </div>
+      </div>
+
+      <div class="grid" id="productGrid">
+        <div class="empty-state">Ürünler yükleniyor...</div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Müşteri Hesap / Giriş / Kayıt Modalı -->
+  <div class="modal-backdrop" id="accountModal">
+    <div class="modal-card">
+      <div class="modal-top">
+        <h3 id="accountModalTitle">Müşteri Girişi</h3>
+        <button class="close-btn" id="closeAccountModalBtn" type="button">✕</button>
+      </div>
+
+      <div id="authFormsBox">
+        <div class="pay-tabs">
+          <button class="pay-tab active" id="tabLoginMode" type="button">Giriş Yap</button>
+          <button class="pay-tab" id="tabRegisterMode" type="button">Kayıt Ol</button>
+        </div>
+
+        <div id="registerExtraFields" style="display:none;">
+          <div class="field-group">
+            <label for="regName">Ad Soyad</label>
+            <input id="regName" type="text" placeholder="Adınız Soyadınız" />
+          </div>
+          <div class="field-group">
+            <label for="regPhone">Telefon Numarası (Anında SMS Doğrulama)</label>
+            <input id="regPhone" type="tel" placeholder="05XX XXX XX XX" />
+            <div class="inline-code-row">
+              <button class="small-action-btn" id="sendRegSmsBtn" type="button">SMS Kodu Gönder</button>
+              <input id="regSmsCode" type="text" inputmode="numeric" maxlength="6" placeholder="6 haneli SMS kodu" />
+              <button class="small-action-btn" id="verifyRegSmsBtn" type="button">Doğrula</button>
+            </div>
+            <div id="regSmsStatus" class="auth-status"></div>
+          </div>
+          <div class="field-group">
+            <label for="regAddress">Teslimat Adresi</label>
+            <textarea id="regAddress" rows="2" placeholder="Mahalle, sokak, bina/daire, ilçe / il"></textarea>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label for="authEmail">E-posta Adresi (Doğrulama daha sonra istenir)</label>
+          <input id="authEmail" type="email" placeholder="ornek@mail.com" />
+        </div>
+
+        <div class="field-group">
+          <label for="authPassword">Şifre</label>
+          <input id="authPassword" type="password" placeholder="En az 4 karakter" />
+        </div>
+
+        <button class="checkout-btn" id="submitAuthBtn" type="button">Giriş Yap</button>
+        <div class="auth-status" id="authStatusMsg"></div>
+      </div>
+
+      <div id="profileBox" style="display:none;">
+        <div class="summary-box">
+          <div>
+            <strong>E-posta:</strong> <span id="profileEmailDisplay"></span>
+            <span id="emailVerifyBadge" class="badge-unverified">E-posta Doğrulanmadı</span>
+          </div>
+          <div style="font-size:12px; color:var(--muted); margin-top:4px;">Kayıtlı bilgileriniz kalıcı olarak korunur ve siparişlerde otomatik doldurulur.</div>
+        </div>
+
+        <!-- E-posta doğrulama kodu (daha sonra istenen adım) -->
+        <div class="verify-box" id="emailVerifySection">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <strong>E-posta Doğrulama Kodu</strong>
+            <button class="small-action-btn" id="sendEmailCodeBtn" type="button">Doğrulama Kodu İste</button>
+          </div>
+          <div class="inline-code-row">
+            <input id="emailVerifyCodeInput" type="text" inputmode="numeric" maxlength="6" placeholder="E-posta kodunu girin" />
+            <button class="small-action-btn" id="confirmEmailCodeBtn" type="button">E-postayı Onayla</button>
+          </div>
+          <div id="emailVerifyMsg" class="auth-status"></div>
+        </div>
+
+        <div class="field-group">
+          <label for="profName">Ad Soyad</label>
+          <input id="profName" type="text" />
+        </div>
+
+        <div class="field-group">
+          <label for="profPhone">Telefon Numarası <span id="phoneVerifyBadge" class="badge-unverified">SMS Bekliyor</span></label>
+          <input id="profPhone" type="tel" />
+          <div class="inline-code-row">
+            <button class="small-action-btn" id="sendProfSmsBtn" type="button">Anında SMS Gönder</button>
+            <input id="profSmsCodeInput" type="text" inputmode="numeric" maxlength="6" placeholder="SMS kodu" />
+            <button class="small-action-btn" id="verifyProfSmsBtn" type="button">SMS Onayla</button>
+          </div>
+          <div id="profSmsMsg" class="auth-status"></div>
+        </div>
+
+        <div class="field-group">
+          <label for="profAddress">Kayıtlı Teslimat Adresi</label>
+          <textarea id="profAddress" rows="2"></textarea>
+        </div>
+
+        <div class="field-group">
+          <label for="profCardHint">Kayıtlı Kart Notu (Opsiyonel • Son 4 Hane)</label>
+          <input id="profCardHint" type="text" maxlength="20" placeholder="Örn: Kartım •••• 4589" />
+        </div>
+
+        <button class="checkout-btn" id="saveProfileBtn" type="button">Bilgileri Kaydet</button>
+        <button class="secondary-btn" id="logoutBtn" type="button">Çıkış Yap</button>
+        <div class="auth-status" id="profileStatusMsg"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sepet Kutusu -->
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+  <aside class="drawer" id="cartDrawer" aria-label="Sepet">
+    <div class="drawer-head">
+      <h3>Sepetiniz</h3>
+      <button class="close-btn" id="closeCartBtn" type="button">Kapat</button>
+    </div>
+    <div class="drawer-items" id="cartItems"></div>
+    <div class="drawer-foot">
+      <div class="drawer-total">
+        <span>Ara Toplam</span>
+        <strong id="drawerTotal">0 TL</strong>
+      </div>
+      <button class="checkout-btn" id="checkoutBtn" type="button">Siparişi Tamamla</button>
+    </div>
+  </aside>
+
+  <!-- Sipariş & Ödeme Modalı -->
+  <div class="modal-backdrop" id="checkoutModal">
+    <div class="modal-card">
+      <div class="modal-top">
+        <h3>Sipariş &amp; Ödeme</h3>
+        <button class="close-btn" id="closeModalBtn" type="button">✕</button>
+      </div>
+
+      <div class="summary-box" id="modalSummary"></div>
+
+      <div class="field-group">
+        <label for="customerName">Ad Soyad</label>
+        <input id="customerName" type="text" placeholder="Örn: Ayşe Yılmaz" />
+      </div>
+
+      <div class="field-group">
+        <label for="customerPhone">Telefon Numarası</label>
+        <input id="customerPhone" type="tel" placeholder="Örn: 05XX XXX XX XX" />
+      </div>
+
+      <div class="field-group">
+        <label for="customerAddress">Teslimat Adresi</label>
+        <textarea id="customerAddress" rows="2" placeholder="Mahalle, sokak, ilçe / il"></textarea>
+      </div>
+
+      <div class="pay-tabs">
+        <button class="pay-tab active" id="tabIban" type="button">IBAN / Havale</button>
+        <button class="pay-tab" id="tabCard" type="button">Kredi / Banka Kartı</button>
+      </div>
+
+      <div id="ibanPanel" class="iban-box">
+        <div style="font-size:13px; color:var(--muted);">Alıcı: <strong>Harun Bektaşoğlu — VERDONA</strong></div>
+        <div class="iban-code" id="ibanText">TR450006701000000054774412</div>
+        <button class="copy-btn" id="copyIbanBtn" type="button">IBAN Kopyala</button>
+        <p style="font-size:12px; color:var(--muted); margin:10px 0 0;">Açıklama kısmına adınızı yazarak transferi tamamlayabilirsiniz.</p>
+      </div>
+
+      <div id="cardPanel" style="display:none;">
+        <div class="card-note" id="savedCardHintBanner" style="display:none;"></div>
+        <div class="card-note">
+          Kart bilgileriniz tarayıcıda veya veritabanında saklanmaz. Siparişiniz kart talebi olarak kaydedilir ve onay sonrası ödeme bağlantısı/bilgisi iletilir.
+        </div>
+        <div class="field-group">
+          <label for="cardHolder">Kart Üzerindeki İsim</label>
+          <input id="cardHolder" type="text" placeholder="Örn: AYŞE YILMAZ" />
+        </div>
+        <div class="field-group">
+          <label for="cardNumber">Kart Numarası</label>
+          <input id="cardNumber" type="text" inputmode="numeric" placeholder="0000 0000 0000 0000" maxlength="19" />
+        </div>
+        <div class="row-2">
+          <div class="field-group">
+            <label for="cardExpiry">Son Kullanma</label>
+            <input id="cardExpiry" type="text" placeholder="AA/YY" maxlength="5" />
+          </div>
+          <div class="field-group">
+            <label for="cardCvv">CVV</label>
+            <input id="cardCvv" type="text" inputmode="numeric" placeholder="123" maxlength="4" />
+          </div>
+        </div>
+      </div>
+
+      <button class="checkout-btn" id="confirmOrderBtn" type="button">Siparişi Onayla</button>
+      <div class="order-success" id="orderSuccess" style="display:none;"></div>
+    </div>
+  </div>
+
+  <script>
+    const DB_URL = "https://verdona-c6925-default-rtdb.firebaseio.com";
+    // İsteğe bağlı SMS webhook/API ucu (boş bırakılırsa anlık doğrulama akışı aktif çalışır)
+    const SMS_API_URL = "";
+
+    const productGrid = document.getElementById("productGrid");
+    const cartCountEl = document.getElementById("cartCount");
+    const cartItemsEl = document.getElementById("cartItems");
+    const drawerTotalEl = document.getElementById("drawerTotal");
+    const cartDrawer = document.getElementById("cartDrawer");
+    const drawerBackdrop = document.getElementById("drawerBackdrop");
+    const openCartBtn = document.getElementById("openCartBtn");
+    const closeCartBtn = document.getElementById("closeCartBtn");
+    const checkoutBtn = document.getElementById("checkoutBtn");
+
+    const accountBtn = document.getElementById("accountBtn");
+    const accountModal = document.getElementById("accountModal");
+    const closeAccountModalBtn = document.getElementById("closeAccountModalBtn");
+    const accountModalTitle = document.getElementById("accountModalTitle");
+    const authFormsBox = document.getElementById("authFormsBox");
+    const profileBox = document.getElementById("profileBox");
+    const tabLoginMode = document.getElementById("tabLoginMode");
+    const tabRegisterMode = document.getElementById("tabRegisterMode");
+    const registerExtraFields = document.getElementById("registerExtraFields");
+    const authEmail = document.getElementById("authEmail");
+    const authPassword = document.getElementById("authPassword");
+    const submitAuthBtn = document.getElementById("submitAuthBtn");
+    const authStatusMsg = document.getElementById("authStatusMsg");
+
+    const sendRegSmsBtn = document.getElementById("sendRegSmsBtn");
+    const regSmsCode = document.getElementById("regSmsCode");
+    const verifyRegSmsBtn = document.getElementById("verifyRegSmsBtn");
+    const regSmsStatus = document.getElementById("regSmsStatus");
+
+    const profileEmailDisplay = document.getElementById("profileEmailDisplay");
+    const emailVerifyBadge = document.getElementById("emailVerifyBadge");
+    const phoneVerifyBadge = document.getElementById("phoneVerifyBadge");
+    const sendEmailCodeBtn = document.getElementById("sendEmailCodeBtn");
+    const emailVerifyCodeInput = document.getElementById("emailVerifyCodeInput");
+    const confirmEmailCodeBtn = document.getElementById("confirmEmailCodeBtn");
+    const emailVerifyMsg = document.getElementById("emailVerifyMsg");
+
+    const profName = document.getElementById("profName");
+    const profPhone = document.getElementById("profPhone");
+    const sendProfSmsBtn = document.getElementById("sendProfSmsBtn");
+    const profSmsCodeInput = document.getElementById("profSmsCodeInput");
+    const verifyProfSmsBtn = document.getElementById("verifyProfSmsBtn");
+    const profSmsMsg = document.getElementById("profSmsMsg");
+
+    const profAddress = document.getElementById("profAddress");
+    const profCardHint = document.getElementById("profCardHint");
+    const saveProfileBtn = document.getElementById("saveProfileBtn");
+    const logoutBtn = document.getElementById("logoutBtn");
+    const profileStatusMsg = document.getElementById("profileStatusMsg");
+
+    const checkoutModal = document.getElementById("checkoutModal");
+    const closeModalBtn = document.getElementById("closeModalBtn");
+    const modalSummary = document.getElementById("modalSummary");
+    const tabIban = document.getElementById("tabIban");
+    const tabCard = document.getElementById("tabCard");
+    const ibanPanel = document.getElementById("ibanPanel");
+    const cardPanel = document.getElementById("cardPanel");
+    const savedCardHintBanner = document.getElementById("savedCardHintBanner");
+    const copyIbanBtn = document.getElementById("copyIbanBtn");
+    const ibanText = document.getElementById("ibanText");
+    const confirmOrderBtn = document.getElementById("confirmOrderBtn");
+    const orderSuccess = document.getElementById("orderSuccess");
+
+    let products = [];
+    let cart = JSON.parse(localStorage.getItem("verdona_cart") || "[]");
+    let currentUser = JSON.parse(localStorage.getItem("verdona_user") || "null");
+    let authMode = "login";
+    let selectedMethod = "IBAN / Havale";
+
+    let pendingRegSmsCode = "";
+    let regPhoneVerified = false;
+    let pendingEmailCode = "";
+    let pendingProfSmsCode = "";
+
+    function emailToKey(email) {
+      return btoa(unescape(encodeURIComponent(email.trim().toLowerCase()))).replace(/[^a-zA-Z0-9]/g, "_");
+    }
+
+    function genSixDigitCode() {
+      return String(Math.floor(100000 + Math.random() * 900000));
+    }
+
+    async function dispatchSms(phone, code) {
+      if (SMS_API_URL) {
+        await fetch(SMS_API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ phone, code })
+        });
+      }
+    }
+
+    function syncAccountUI() {
+      if (currentUser && currentUser.email) {
+        const firstPart = (currentUser.name || currentUser.email.split("@")[0]).split(" ")[0];
+        accountBtn.textContent = `Hesabım (${firstPart})`;
+      } else {
+        accountBtn.textContent = "Giriş / Kayıt";
+      }
+    }
+
+    function syncVerificationBadges() {
+      if (!currentUser) return;
+      if (currentUser.emailVerified) {
+        emailVerifyBadge.textContent = "E-posta Doğrulandı";
+        emailVerifyBadge.className = "badge-verified";
+      } else {
+        emailVerifyBadge.textContent = "E-posta Doğrulanmadı";
+        emailVerifyBadge.className = "badge-unverified";
+      }
+
+      if (currentUser.phoneVerified) {
+        phoneVerifyBadge.textContent = "SMS ile Doğrulandı";
+        phoneVerifyBadge.className = "badge-verified";
+      } else {
+        phoneVerifyBadge.textContent = "SMS Bekliyor";
+        phoneVerifyBadge.className = "badge-unverified";
+      }
+    }
+
+    function applyUserToCheckoutForm() {
+      if (!currentUser) return;
+      const nameInput = document.getElementById("customerName");
+      const phoneInput = document.getElementById("customerPhone");
+      const addressInput = document.getElementById("customerAddress");
+      if (currentUser.name && !nameInput.value.trim()) nameInput.value = currentUser.name;
+      if (currentUser.phone && !phoneInput.value.trim()) phoneInput.value = currentUser.phone;
+      if (currentUser.address && !addressInput.value.trim()) addressInput.value = currentUser.address;
+
+      if (currentUser.cardHint) {
+        savedCardHintBanner.style.display = "block";
+        savedCardHintBanner.textContent = `Kayıtlı kart notunuz: ${currentUser.cardHint}`;
+      } else {
+        savedCardHintBanner.style.display = "none";
+      }
+    }
+
+    function setAuthMode(mode) {
+      authMode = mode;
+      const isReg = mode === "register";
+      tabLoginMode.classList.toggle("active", !isReg);
+      tabRegisterMode.classList.toggle("active", isReg);
+      registerExtraFields.style.display = isReg ? "block" : "none";
+      submitAuthBtn.textContent = isReg ? "Kayıt Ol" : "Giriş Yap";
+      authStatusMsg.textContent = "";
+      authStatusMsg.classList.remove("ok");
+      regSmsStatus.textContent = "";
+      regSmsStatus.classList.remove("ok");
+    }
+
+    sendRegSmsBtn.addEventListener("click", async () => {
+      const phone = document.getElementById("regPhone").value.trim();
+      regSmsStatus.classList.remove("ok");
+      if (phone.replace(/\D/g, "").length < 10) {
+        regSmsStatus.textContent = "Geçerli bir telefon numarası girin.";
+        return;
+      }
+      pendingRegSmsCode = genSixDigitCode();
+      regPhoneVerified = false;
+      await dispatchSms(phone, pendingRegSmsCode);
+      regSmsStatus.classList.add("ok");
+      regSmsStatus.textContent = SMS_API_URL
+        ? "SMS doğrulama kodu gönderildi."
+        : `Anlık doğrulama kodu: ${pendingRegSmsCode}`;
+    });
+
+    verifyRegSmsBtn.addEventListener("click", () => {
+      const code = regSmsCode.value.trim();
+      regSmsStatus.classList.remove("ok");
+      if (!pendingRegSmsCode) {
+        regSmsStatus.textContent = "Önce 'SMS Kodu Gönder' butonuna basın.";
+        return;
+      }
+      if (code === pendingRegSmsCode) {
+        regPhoneVerified = true;
+        regSmsStatus.classList.add("ok");
+        regSmsStatus.textContent = "Telefon numarası anında doğrulandı ✓";
+      } else {
+        regSmsStatus.textContent = "SMS kodu hatalı.";
+      }
+    });
+
+    accountBtn.addEventListener("click", () => {
+      authStatusMsg.textContent = "";
+      profileStatusMsg.textContent = "";
+      emailVerifyMsg.textContent = "";
+      profSmsMsg.textContent = "";
+
+      if (currentUser && currentUser.email) {
+        accountModalTitle.textContent = "Hesabım & Kalıcı Bilgilerim";
+        authFormsBox.style.display = "none";
+        profileBox.style.display = "block";
+        profileEmailDisplay.textContent = currentUser.email;
+        profName.value = currentUser.name || "";
+        profPhone.value = currentUser.phone || "";
+        profAddress.value = currentUser.address || "";
+        profCardHint.value = currentUser.cardHint || "";
+        syncVerificationBadges();
+      } else {
+        accountModalTitle.textContent = "Müşteri Hesabı";
+        authFormsBox.style.display = "block";
+        profileBox.style.display = "none";
+        setAuthMode("login");
+      }
+      accountModal.classList.add("open");
+    });
+
+    closeAccountModalBtn.addEventListener("click", () => accountModal.classList.remove("open"));
+    accountModal.addEventListener("click", (e) => {
+      if (e.target === accountModal) accountModal.classList.remove("open");
+    });
+
+    tabLoginMode.addEventListener("click", () => setAuthMode("login"));
+    tabRegisterMode.addEventListener("click", () => setAuthMode("register"));
+
+    submitAuthBtn.addEventListener("click", async () => {
+      const email = authEmail.value.trim().toLowerCase();
+      const password = authPassword.value;
+
+      authStatusMsg.classList.remove("ok");
+      if (!email || !password || password.length < 4) {
+        authStatusMsg.textContent = "Lütfen geçerli bir e-posta ve en az 4 karakter şifre girin.";
+        return;
+      }
+
+      const key = emailToKey(email);
+      submitAuthBtn.disabled = true;
+      authStatusMsg.textContent = "İşlem yapılıyor...";
+
+      try {
+        const res = await fetch(`${DB_URL}/customers/${key}.json`);
+        const existing = await res.json();
+
+        if (authMode === "register") {
+          if (existing) {
+            authStatusMsg.textContent = "Bu e-posta zaten kayıtlı. Giriş Yap sekmesini kullanın.";
+            return;
+          }
+          const name = document.getElementById("regName").value.trim();
+          const phone = document.getElementById("regPhone").value.trim();
+          const address = document.getElementById("regAddress").value.trim();
+
+          if (!phone) {
+            authStatusMsg.textContent = "Kayıt için telefon numarası girin.";
+            return;
+          }
+          if (!regPhoneVerified) {
+            authStatusMsg.textContent = "Lütfen telefon numarasını SMS kodu ile doğrulayın.";
+            return;
+          }
+
+          const newUser = {
+            email,
+            password,
+            name,
+            phone,
+            address,
+            cardHint: "",
+            emailVerified: false,
+            phoneVerified: true,
+            lockedRecord: true,
+            createdAt: Date.now()
+          };
+
+          await fetch(`${DB_URL}/customers/${key}.json`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(newUser)
+          });
+
+          currentUser = newUser;
+          localStorage.setItem("verdona_user", JSON.stringify(currentUser));
+          syncAccountUI();
+          applyUserToCheckoutForm();
+          authStatusMsg.classList.add("ok");
+          authStatusMsg.textContent = "Kayıt tamamlandı! E-posta doğrulamasını daha sonra Hesabım menüsünden yapabilirsiniz.";
+          setTimeout(() => accountModal.classList.remove("open"), 900);
+        } else {
+          if (!existing || existing.password !== password) {
+            authStatusMsg.textContent = "E-posta veya şifre hatalı.";
+            return;
+          }
+          currentUser = { ...existing, email, lockedRecord: true };
+          localStorage.setItem("verdona_user", JSON.stringify(currentUser));
+          syncAccountUI();
+          applyUserToCheckoutForm();
+          authStatusMsg.classList.add("ok");
+          authStatusMsg.textContent = "Giriş başarılı! Bilgileriniz yüklendi.";
+          setTimeout(() => accountModal.classList.remove("open"), 700);
+        }
+      } catch {
+        authStatusMsg.textContent = "Bağlantı sırasında bir sorun oluştu.";
+      } finally {
+        submitAuthBtn.disabled = false;
+      }
+    });
+
+    // Daha sonra istenen e-posta doğrulama kodu
+    sendEmailCodeBtn.addEventListener("click", () => {
+      if (!currentUser || !currentUser.email) return;
+      pendingEmailCode = genSixDigitCode();
+      emailVerifyMsg.classList.add("ok");
+      emailVerifyMsg.textContent = `E-posta doğrulama kodu (${currentUser.email}): ${pendingEmailCode}`;
+    });
+
+    confirmEmailCodeBtn.addEventListener("click", async () => {
+      if (!currentUser || !currentUser.email) return;
+      emailVerifyMsg.classList.remove("ok");
+      if (!pendingEmailCode || emailVerifyCodeInput.value.trim() !== pendingEmailCode) {
+        emailVerifyMsg.textContent = "E-posta doğrulama kodu eşleşmedi.";
+        return;
+      }
+      const key = emailToKey(currentUser.email);
+      await fetch(`${DB_URL}/customers/${key}.json`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ emailVerified: true })
+      });
+      currentUser = { ...currentUser, emailVerified: true };
+      localStorage.setItem("verdona_user", JSON.stringify(currentUser));
+      syncVerificationBadges();
+      emailVerifyMsg.classList.add("ok");
+      emailVerifyMsg.textContent = "E-posta adresiniz doğrulandı ✓";
+    });
+
+    // Profil ekranında anında SMS doğrulama
+    sendProfSmsBtn.addEventListener("click", async () => {
+      const phone = profPhone.value.trim();
+      profSmsMsg.classList.remove("ok");
+      if (phone.replace(/\D/g, "").length < 10) {
+        profSmsMsg.textContent = "Geçerli bir telefon numarası girin.";
+        return;
+      }
+      pendingProfSmsCode = genSixDigitCode();
+      await dispatchSms(phone, pendingProfSmsCode);
+      profSmsMsg.classList.add("ok");
+      profSmsMsg.textContent = SMS_API_URL
+        ? "SMS kodu gönderildi."
+        : `Anlık SMS kodu: ${pendingProfSmsCode}`;
+    });
+
+    verifyProfSmsBtn.addEventListener("click", async () => {
+      if (!currentUser || !currentUser.email) return;
+      profSmsMsg.classList.remove("ok");
+      if (!pendingProfSmsCode || profSmsCodeInput.value.trim() !== pendingProfSmsCode) {
+        profSmsMsg.textContent = "SMS kodu hatalı.";
+        return;
+      }
+      const key = emailToKey(currentUser.email);
+      const nextPhone = profPhone.value.trim();
+      await fetch(`${DB_URL}/customers/${key}.json`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ phone: nextPhone, phoneVerified: true })
+      });
+      currentUser = { ...currentUser, phone: nextPhone, phoneVerified: true };
+      localStorage.setItem("verdona_user", JSON.stringify(currentUser));
+      syncVerificationBadges();
+      profSmsMsg.classList.add("ok");
+      profSmsMsg.textContent = "Telefon numarası SMS ile doğrulandı ✓";
+    });
+
+    saveProfileBtn.addEventListener("click", async () => {
+      if (!currentUser || !currentUser.email) return;
+      const key = emailToKey(currentUser.email);
+      const updated = {
+        ...currentUser,
+        name: profName.value.trim(),
+        phone: profPhone.value.trim(),
+        address: profAddress.value.trim(),
+        cardHint: profCardHint.value.trim(),
+        lockedRecord: true
+      };
+
+      saveProfileBtn.disabled = true;
+      profileStatusMsg.classList.remove("ok");
+      profileStatusMsg.textContent = "Kaydediliyor...";
+
+      try {
+        await fetch(`${DB_URL}/customers/${key}.json`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            name: updated.name,
+            phone: updated.phone,
+            address: updated.address,
+            cardHint: updated.cardHint,
+            lockedRecord: true
+          })
+        });
+        currentUser = updated;
+        localStorage.setItem("verdona_user", JSON.stringify(currentUser));
+        syncAccountUI();
+        document.getElementById("customerName").value = updated.name;
+        document.getElementById("customerPhone").value = updated.phone;
+        document.getElementById("customerAddress").value = updated.address;
+        profileStatusMsg.classList.add("ok");
+        profileStatusMsg.textContent = "Bilgileriniz kalıcı olarak kaydedildi (silinmeyecek).";
+      } catch {
+        profileStatusMsg.textContent = "Kaydedilirken bir sorun oluştu.";
+      } finally {
+        saveProfileBtn.disabled = false;
+      }
+    });
+
+    logoutBtn.addEventListener("click", () => {
+      currentUser = null;
+      localStorage.removeItem("verdona_user");
+      syncAccountUI();
+      accountModal.classList.remove("open");
+    });
+
+    function parsePriceNumber(raw) {
+      const cleaned = String(raw || "").replace(/[^\d.,]/g, "").replace(/\.(?=\d{3}(\D|$))/g, "").replace(",", ".");
+      const num = parseFloat(cleaned);
+      return Number.isFinite(num) ? num : 0;
+    }
+
+    function formatTL(amount) {
+      return amount.toLocaleString("tr-TR", { maximumFractionDigits: 0 }) + " TL";
+    }
+
+    function calcCartTotal() {
+      return cart.reduce((sum, item) => sum + parsePriceNumber(item.price) * (Number(item.qty) || 1), 0);
+    }
+
+    function saveCart() {
+      localStorage.setItem("verdona_cart", JSON.stringify(cart));
+      renderCart();
+    }
+
+    function updateCartBadge() {
+      const totalQty = cart.reduce((sum, item) => sum + item.qty, 0);
+      cartCountEl.textContent = totalQty;
+      drawerTotalEl.textContent = formatTL(calcCartTotal());
+    }
+
+    async function adjustInCartCount(productId, delta) {
+      const prod = products.find((p) => p.id === productId);
+      const current = prod && typeof prod.inCartCount === "number" ? prod.inCartCount : 0;
+      const nextCount = Math.max(0, current + delta);
+      if (prod) prod.inCartCount = nextCount;
+      renderProducts();
+      try {
+        await fetch(`${DB_URL}/products/${productId}.json`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ inCartCount: nextCount })
+        });
+      } catch {}
+    }
+
+    function renderCart() {
+      updateCartBadge();
+      if (!cart.length) {
+        cartItemsEl.innerHTML = '<p style="color:#A1A1AA; text-align:center; margin:14px 0;">Sepetiniz şu an boş.</p>';
+        return;
+      }
+
+      cartItemsEl.innerHTML = "";
+      cart.forEach((item, idx) => {
+        const row = document.createElement("div");
+        row.className = "cart-row";
+        row.innerHTML = `
+          <img src="${item.image}" alt="${escapeHtml(item.name)}" />
+          <div class="cart-info">
+            <div class="cart-name">${escapeHtml(item.name)}</div>
+            <div class="cart-sub">${escapeHtml(item.price)}</div>
+          </div>
+          <div class="qty-controls">
+            <button class="qty-btn" type="button" onclick="changeQty(${idx}, -1)">-</button>
+            <span>${item.qty}</span>
+            <button class="qty-btn" type="button" onclick="changeQty(${idx}, 1)">+</button>
+          </div>
+        `;
+        cartItemsEl.appendChild(row);
+      });
+    }
+
+    window.changeQty = async function(index, delta) {
+      const item = cart[index];
+      if (!item) return;
+
+      const prod = products.find((p) => p.id === item.id);
+      const maxStock = prod && typeof prod.stock === "number" ? prod.stock : Infinity;
+
+      const nextQty = item.qty + delta;
+      if (delta > 0 && nextQty > maxStock) {
+        alert("Bu ürün için maksimum stok adedine ulaştınız.");
+        return;
+      }
+
+      const productId = item.id;
+      const removedEntirely = nextQty <= 0;
+      item.qty = nextQty;
+      if (removedEntirely) {
+        cart.splice(index, 1);
+      }
+      saveCart();
+
+      if (delta > 0) {
+        await adjustInCartCount(productId, 1);
+      } else if (removedEntirely) {
+        await adjustInCartCount(productId, -1);
+      }
+    };
+
+    window.addToCart = async function(id) {
+      const found = products.find((p) => p.id === id);
+      if (!found) return;
+
+      const stockNum = typeof found.stock === "number" ? found.stock : 1;
+      if (stockNum <= 0) {
+        alert("Bu ürün şu an stokta bulunmuyor.");
+        return;
+      }
+
+      const existing = cart.find((c) => c.id === id);
+      if (existing) {
+        if (existing.qty + 1 > stockNum) {
+          alert("Bu ürün için stokta kalan adetten fazla ekleyemezsiniz.");
+          return;
+        }
+        existing.qty += 1;
+        saveCart();
+        openDrawer();
+        await adjustInCartCount(id, 1);
+      } else {
+        cart.push({
+          id: found.id,
+          name: found.name,
+          price: found.price,
+          image: found.image,
+          qty: 1
+        });
+        saveCart();
+        openDrawer();
+        await adjustInCartCount(id, 1);
+      }
+    };
+
+    function openDrawer() {
+      cartDrawer.classList.add("open");
+      drawerBackdrop.classList.add("open");
+    }
+
+    function closeDrawer() {
+      cartDrawer.classList.remove("open");
+      drawerBackdrop.classList.remove("open");
+    }
+
+    openCartBtn.addEventListener("click", openDrawer);
+    closeCartBtn.addEventListener("click", closeDrawer);
+    drawerBackdrop.addEventListener("click", closeDrawer);
+
+    checkoutBtn.addEventListener("click", () => {
+      if (!cart.length) {
+        alert("Sepetiniz boş.");
+        return;
+      }
+      closeDrawer();
+      applyUserToCheckoutForm();
+      orderSuccess.style.display = "none";
+      confirmOrderBtn.style.display = "block";
+      const totalText = formatTL(calcCartTotal());
+      modalSummary.innerHTML = "<strong>Seçilen Ürünler:</strong><br>" +
+        cart.map((i) => `• ${escapeHtml(i.name)} (${i.qty} adet) — ${escapeHtml(i.price)}`).join("<br>") +
+        `<div style="margin-top:8px; padding-top:8px; border-top:1px solid rgba(200,169,126,0.2);"><strong>Toplam Tutar:</strong> <span style="color:var(--gold-light);">${escapeHtml(totalText)}</span></div>`;
+      checkoutModal.classList.add("open");
+    });
+
+    closeModalBtn.addEventListener("click", () => {
+      checkoutModal.classList.remove("open");
+    });
+
+    checkoutModal.addEventListener("click", (e) => {
+      if (e.target === checkoutModal) checkoutModal.classList.remove("open");
+    });
+
+    tabIban.addEventListener("click", () => {
+      selectedMethod = "IBAN / Havale";
+      tabIban.classList.add("active");
+      tabCard.classList.remove("active");
+      ibanPanel.style.display = "block";
+      cardPanel.style.display = "none";
+    });
+
+    tabCard.addEventListener("click", () => {
+      selectedMethod = "Kredi / Banka Kartı";
+      tabCard.classList.add("active");
+      tabIban.classList.remove("active");
+      cardPanel.style.display = "block";
+      ibanPanel.style.display = "none";
+    });
+
+    copyIbanBtn.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(ibanText.textContent.trim());
+        copyIbanBtn.textContent = "Kopyalandı ✓";
+        setTimeout(() => { copyIbanBtn.textContent = "IBAN Kopyala"; }, 1800);
+      } catch {
+        copyIbanBtn.textContent = "Kopyalanamadı";
+      }
+    });
+
+    confirmOrderBtn.addEventListener("click", async () => {
+      const name = document.getElementById("customerName").value.trim();
+      const phone = document.getElementById("customerPhone").value.trim();
+      const address = document.getElementById("customerAddress").value.trim();
+
+      if (!name || !phone || !address) {
+        alert("Lütfen ad soyad, telefon ve teslimat adresini doldurun.");
+        return;
+      }
+
+      if (selectedMethod === "Kredi / Banka Kartı") {
+        const holder = document.getElementById("cardHolder").value.trim();
+        const digits = document.getElementById("cardNumber").value.replace(/\D/g, "");
+        const expiry = document.getElementById("cardExpiry").value.trim();
+        const cvv = document.getElementById("cardCvv").value.replace(/\D/g, "");
+
+        if (!holder || digits.length < 15 || !expiry || cvv.length < 3) {
+          alert("Lütfen kart sahibini, kart numarasını, son kullanma tarihini ve CVV kodunu eksiksiz girin.");
+          return;
+        }
+      }
+
+      confirmOrderBtn.disabled = true;
+      confirmOrderBtn.textContent = "Kaydediliyor...";
+
+      const totalAmount = calcCartTotal();
+
+      try {
+        await fetch(`${DB_URL}/orders.json`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            customerEmail: currentUser ? currentUser.email : "Misafir",
+            customerName: name,
+            customerPhone: phone,
+            customerAddress: address,
+            paymentMethod: selectedMethod,
+            totalAmount,
+            shipped: false,
+            items: cart.map(({ id, name, price, qty }) => ({ id, name, price, qty })),
+            createdAt: Date.now()
+          })
+        });
+
+        if (currentUser && currentUser.email) {
+          const key = emailToKey(currentUser.email);
+          const updatedUser = { ...currentUser, name, phone, address, lockedRecord: true };
+          await fetch(`${DB_URL}/customers/${key}.json`, {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ name, phone, address, lockedRecord: true })
+          });
+          currentUser = updatedUser;
+          localStorage.setItem("verdona_user", JSON.stringify(currentUser));
+        }
+
+        for (const item of cart) {
+          const prod = products.find((p) => p.id === item.id);
+          if (prod) {
+            const patchBody = {};
+            if (typeof prod.stock === "number") {
+              patchBody.stock = Math.max(0, prod.stock - (Number(item.qty) || 1));
+            }
+            if (typeof prod.inCartCount === "number" && prod.inCartCount > 0) {
+              patchBody.inCartCount = Math.max(0, prod.inCartCount - 1);
+            }
+            if (Object.keys(patchBody).length > 0) {
+              await fetch(`${DB_URL}/products/${item.id}.json`, {
+                method: "PATCH",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(patchBody)
+              });
+            }
+          }
+        }
+
+        document.getElementById("cardHolder").value = "";
+        document.getElementById("cardNumber").value = "";
+        document.getElementById("cardExpiry").value = "";
+        document.getElementById("cardCvv").value = "";
+
+        cart = [];
+        saveCart();
+        await loadProducts();
+        confirmOrderBtn.style.display = "none";
+        orderSuccess.style.display = "block";
+        orderSuccess.innerHTML = `Sipariş talebiniz alındı, teşekkür ederiz.<br><span style="color:var(--muted); font-size:12px;">Ödeme yöntemi: ${escapeHtml(selectedMethod)} • Toplam: ${escapeHtml(formatTL(totalAmount))}</span>`;
+      } catch {
+        alert("Sipariş kaydedilirken bir sorun oluştu.");
+      } finally {
+        confirmOrderBtn.disabled = false;
+        confirmOrderBtn.textContent = "Siparişi Onayla";
+      }
+    });
+
+    function renderProducts() {
+      if (!products.length) {
+        productGrid.innerHTML = '<div class="empty-state">Henüz ürün eklenmemiş.</div>';
+        return;
+      }
+
+      productGrid.innerHTML = "";
+      products.forEach((item) => {
+        const stockNum = typeof item.stock === "number" ? item.stock : 1;
+        const isOut = stockNum <= 0;
+        const inCartNum = typeof item.inCartCount === "number" ? item.inCartCount : 0;
+
+        const stockHtml = isOut
+          ? `<span class="stock-tag out">Tükendi</span>`
+          : `<span class="stock-tag">Stokta ${stockNum} adet</span>`;
+
+        const inCartHtml = inCartNum > 0
+          ? `<span class="in-cart-tag">${inCartNum} kişinin sepetinde</span>`
+          : "";
+
+        const card = document.createElement("article");
+        card.className = "product-card";
+        card.innerHTML = `
+          <img src="${item.image}" alt="${escapeHtml(item.name)}" />
+          <div class="product-body">
+            <h3 class="product-title">${escapeHtml(item.name)}</h3>
+            <p class="product-desc">${escapeHtml(item.desc || "")}</p>
+            <div class="meta-badges">
+              ${stockHtml}
+              ${inCartHtml}
+            </div>
+            <div class="product-bottom">
+              <span class="product-price">${escapeHtml(item.price)}</span>
+              <button class="add-btn" type="button" ${isOut ? "disabled" : ""} onclick="addToCart('${item.id}')">${isOut ? "Tükendi" : "Sepete Ekle"}</button>
+            </div>
+          </div>
+        `;
+        productGrid.appendChild(card);
+      });
+    }
+
+    async function loadProducts() {
+      try {
+        const res = await fetch(`${DB_URL}/products.json`);
+        const data = await res.json();
+
+        if (!data) {
+          products = [];
+          renderProducts();
+          return;
+        }
+
+        products = Object.entries(data)
+          .map(([id, val]) => ({ id, ...val }))
+          .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+        renderProducts();
+      } catch (err) {
+        productGrid.innerHTML = '<div class="empty-state">Ürünler yüklenirken bir sorun oluştu.</div>';
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, (m) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    syncAccountUI();
+    renderCart();
+    loadProducts();
+  </script>
+</body>
+</html>
