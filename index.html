@@ -9,8 +9,9 @@
     body { font-family: sans-serif; background: #0f0f11; color: #f6f4ef; padding-bottom: 60px; }
     header { background: #16161a; border-bottom: 1px solid rgba(226,192,125,0.2); padding: 14px 18px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
     .brand { font-size: 20px; font-weight: 800; letter-spacing: 3px; color: #e2c07d; }
-    .row { display: flex; gap: 8px; align-items: center; }
+    .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
     button { cursor: pointer; border: none; border-radius: 999px; padding: 10px 14px; font-size: 14px; font-weight: 700; }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
     .btn-dark { background: #23232a; color: #fff; border: 1px solid rgba(226,192,125,0.25); }
     .btn-gold { background: #e2c07d; color: #111; }
     .btn-del { background: #7f1d1d; color: #fecaca; padding: 6px 10px; font-size: 12px; border-radius: 8px; }
@@ -25,8 +26,9 @@
     .card-foot { padding: 0 14px 14px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
     .price { color: #e2c07d; font-weight: 800; }
     .muted { color: #b5b3bd; font-size: 13px; }
-    .ok { color: #4ade80; font-size: 13px; font-weight: 700; }
-    .err { color: #f87171; font-size: 13px; font-weight: 700; }
+    .ok { color: #4ade80; font-size: 12px; font-weight: 700; }
+    .warn { color: #e2c07d; font-size: 12px; font-weight: 700; }
+    .err { color: #f87171; font-size: 12px; font-weight: 700; }
 
     .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.78); display: none; align-items: center; justify-content: center; padding: 14px; z-index: 99; }
     .modal-bg.open { display: flex; }
@@ -162,6 +164,33 @@
       return Number(n || 0).toLocaleString("tr-TR", { maximumFractionDigits: 0 }) + " TL";
     }
 
+    function getStock(prod) {
+      if (!prod) return 1;
+      var st = Number(prod.stock);
+      return isFinite(st) ? Math.max(0, Math.floor(st)) : 1;
+    }
+
+    function getCartQtyForId(id) {
+      var total = 0;
+      for (var i = 0; i < CART.length; i++) {
+        if (CART[i].id === id) total += Number(CART[i].qty || 1);
+      }
+      return total;
+    }
+
+    function syncInCartCount(prodId) {
+      var prod = PRODS.find(function (x) { return x.id === prodId; });
+      if (!prod || !prod.id) return;
+      var inCart = getCartQtyForId(prodId);
+      var baseOther = Number(prod.inCartCount || 0);
+      var nextCount = Math.max(inCart, baseOther);
+      fetch(DB + "/products/" + prodId + ".json", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ inCartCount: nextCount })
+      }).catch(function () {});
+    }
+
     function vCloseAll() {
       document.getElementById("accModal").classList.remove("open");
       document.getElementById("cartModal").classList.remove("open");
@@ -262,18 +291,35 @@
     function vSaveCart() {
       try { localStorage.setItem("verdona_cart", JSON.stringify(CART)); } catch (e) {}
       vDrawCart();
+      vDrawProds();
     }
 
     function vQty(idx, delta) {
-      var next = Number(CART[idx].qty || 1) + delta;
+      var item = CART[idx];
+      if (!item) return;
+      var cur = Number(item.qty || 1);
+      var next = cur + delta;
+      var prod = PRODS.find(function (x) { return x.id === item.id; });
+      var maxStock = prod ? getStock(prod) : 999;
+
+      if (delta > 0 && next > maxStock) {
+        alert("Stokta en fazla " + maxStock + " adet bulunuyor.");
+        return;
+      }
       if (next <= 0) CART.splice(idx, 1);
-      else CART[idx].qty = next;
+      else item.qty = next;
+
       vSaveCart();
+      syncInCartCount(item.id);
     }
 
     function vDel(idx) {
+      var item = CART[idx];
+      if (!item) return;
+      var pid = item.id;
       CART.splice(idx, 1);
       vSaveCart();
+      syncInCartCount(pid);
     }
 
     function vDrawCart() {
@@ -299,17 +345,19 @@
         var up = pNum(it.price);
         var found = PRODS.find(function (x) { return x.id === it.id; });
         var img = it.image || (found && found.image) || "";
+        var st = found ? getStock(found) : 999;
 
         h += '<div class="cart-card">';
         h += img ? '<img class="cart-thumb" src="' + img + '" alt="" />' : '<div class="cart-thumb"></div>';
         h += '<div>';
         h += '<div style="font-weight:700;font-size:14px;">' + (it.name || "Ürün") + '</div>';
         h += '<div class="muted">Birim: ' + fTL(up) + ' — Ara Toplam: <strong class="price">' + fTL(up * iq) + '</strong></div>';
+        h += '<div class="warn" style="margin-top:3px;">Müşteri sepetinde: ' + iq + ' adet (Stok: ' + st + ')</div>';
         h += '<div class="row" style="margin-top:8px;justify-content:space-between;">';
         h += '<div class="row" style="gap:6px;">';
         h += '<button class="btn-dark" style="padding:4px 10px;" type="button" onclick="vQty(' + j + ',-1)">−</button>';
         h += '<strong>' + iq + '</strong>';
-        h += '<button class="btn-dark" style="padding:4px 10px;" type="button" onclick="vQty(' + j + ',1)">+</button>';
+        h += '<button class="btn-dark" style="padding:4px 10px;" type="button" ' + (iq >= st ? "disabled" : "") + ' onclick="vQty(' + j + ',1)">+</button>';
         h += '</div>';
         h += '<button class="btn-del" type="button" onclick="vDel(' + j + ')">Sil</button>';
         h += '</div></div></div>';
@@ -327,10 +375,25 @@
     function vAdd(id) {
       var p = PRODS.find(function (x) { return x.id === id; });
       if (!p) return;
+      var st = getStock(p);
+      if (st <= 0) {
+        alert("Bu ürünün stoğu tükenmiştir.");
+        return;
+      }
       var ex = CART.find(function (x) { return x.id === id; });
-      if (ex) { ex.qty = Number(ex.qty || 1) + 1; if (p.image) ex.image = p.image; }
-      else CART.push({ id: p.id, name: p.name, price: p.price, image: p.image || "", qty: 1 });
+      var curQty = ex ? Number(ex.qty || 1) : 0;
+      if (curQty + 1 > st) {
+        alert("Stokta en fazla " + st + " adet bulunuyor.");
+        return;
+      }
+      if (ex) {
+        ex.qty = curQty + 1;
+        if (p.image) ex.image = p.image;
+      } else {
+        CART.push({ id: p.id, name: p.name, price: p.price, image: p.image || "", qty: 1 });
+      }
       vSaveCart();
+      syncInCartCount(id);
       vOpenCart();
     }
 
@@ -356,6 +419,19 @@
           createdAt: Date.now()
         })
       }).then(function () {
+        for (var i = 0; i < CART.length; i++) {
+          var item = CART[i];
+          var prod = PRODS.find(function (x) { return x.id === item.id; });
+          if (prod && prod.id) {
+            var nextStock = Math.max(0, getStock(prod) - Number(item.qty || 1));
+            prod.stock = nextStock;
+            fetch(DB + "/products/" + prod.id + ".json", {
+              method: "PATCH",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ stock: nextStock })
+            }).catch(function () {});
+          }
+        }
         CART = [];
         vSaveCart();
         msg.textContent = "Siparişiniz alındı.";
@@ -369,31 +445,20 @@
       var h = "";
       for (var i = 0; i < PRODS.length; i++) {
         var p = PRODS[i];
+        var st = getStock(p);
+        var myQty = getCartQtyForId(p.id);
+        var dbInCart = Number(p.inCartCount || 0);
+        var shownInCart = Math.max(myQty, dbInCart);
+
         h += '<div class="card">';
         if (p.image) h += '<img src="' + p.image + '" alt="" />';
-        h += '<div class="card-body"><strong>' + (p.name || "") + '</strong><span class="muted">' + (p.desc || "") + '</span></div>';
-        h += '<div class="card-foot"><span class="price">' + fTL(p.price) + '</span><button class="btn-gold" type="button" onclick="vAdd(\'' + p.id + '\')">Sepete Ekle</button></div>';
-        h += '</div>';
-      }
-      g.innerHTML = h;
-    }
-
-    vSyncUser();
-    vDrawCart();
-    vDrawProds();
-
-    fetch(DB + "/products.json")
-      .then(function (r) { return r.json(); })
-      .then(function (d) {
-        if (!d) { PRODS = []; vDrawProds(); return; }
-        PRODS = Object.keys(d).map(function (k) {
-          var item = d[k] || {};
-          item.id = k;
-          return item;
-        });
-        vDrawProds();
-        vDrawCart();
-      });
-  </script>
-</body>
-</html>
+        h += '<div class="card-body">';
+        h += '<strong>' + (p.name || "") + '</strong>';
+        h += '<span class="muted">' + (p.desc || "") + '</span>';
+        h += st > 0
+          ? '<span class="ok">Stok: ' + st + ' adet</span>'
+          : '<span class="err">Stok Tükendi (0 adet)</span>';
+        if (shownInCart > 0) {
+          h += '<span class="warn">Müşteri sepetinde: ' + shownInCart + ' adet</span>';
+        }
+        h += '</d
