@@ -1,7 +1,7 @@
 import crypto from "crypto";
 
-const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL;
-const SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
+const SUPABASE_URL = (process.env.NEXT_PUBLIC_SUPABASE_URL || "").trim().replace(/\/+$/, "");
+const SERVICE_KEY = (process.env.SUPABASE_SERVICE_ROLE_KEY || "").trim();
 
 function hashPassword(password) {
   const salt = crypto.randomBytes(16).toString("hex");
@@ -19,12 +19,16 @@ function verifyPassword(password, storedHash) {
 }
 
 function sbHeaders() {
-  return {
+  const headers = {
     apikey: SERVICE_KEY,
-    Authorization: `Bearer ${SERVICE_KEY}`,
     "Content-Type": "application/json",
     Prefer: "return=representation"
   };
+  // Klasik JWT service_role anahtarlarında Bearer gerekir; sb_secret_ anahtarlarında apikey yeterlidir
+  if (SERVICE_KEY.startsWith("eyJ")) {
+    headers.Authorization = `Bearer ${SERVICE_KEY}`;
+  }
+  return headers;
 }
 
 export default async function handler(req, res) {
@@ -41,18 +45,22 @@ export default async function handler(req, res) {
         return res.status(400).json({ error: "Geçerli bir e-posta adresi girin." });
       }
 
-      // KAYIT OL
       if (action === "register") {
         if (!password || String(password).length < 4) {
-          return res.status(400).json({ error: "Lütfen geçerli bir şifre belirleyin." });
+          return res.status(400).json({ error: "Şifre en az 4 karakter olmalıdır." });
         }
 
         const checkRes = await fetch(
           `${SUPABASE_URL}/rest/v1/customers?email=eq.${encodeURIComponent(cleanEmail)}&select=id`,
           { headers: sbHeaders() }
         );
-        const existingRows = await checkRes.json();
-        if (Array.isArray(existingRows) && existingRows.length > 0) {
+        const checkData = await checkRes.json().catch(() => null);
+        if (!checkRes.ok) {
+          return res.status(400).json({
+            error: checkData?.message || "Veritabanı okuma hatası."
+          });
+        }
+        if (Array.isArray(checkData) && checkData.length > 0) {
           return res.status(409).json({ error: "Bu e-posta adresi zaten kayıtlı." });
         }
 
@@ -69,12 +77,14 @@ export default async function handler(req, res) {
           })
         });
 
-        const createdRows = await insertRes.json();
-        if (!insertRes.ok || !Array.isArray(createdRows) || !createdRows[0]) {
-          return res.status(400).json({ error: "Kayıt veritabanına yazılamadı." });
+        const createdData = await insertRes.json().catch(() => null);
+        if (!insertRes.ok || !Array.isArray(createdData) || !createdData[0]) {
+          return res.status(400).json({
+            error: createdData?.message || "Kayıt veritabanına yazılamadı."
+          });
         }
 
-        const row = createdRows[0];
+        const row = createdData[0];
         return res.status(200).json({
           user: {
             id: row.id,
@@ -89,16 +99,14 @@ export default async function handler(req, res) {
         });
       }
 
-      // GİRİŞ YAP
       if (action === "login") {
         const findRes = await fetch(
           `${SUPABASE_URL}/rest/v1/customers?email=eq.${encodeURIComponent(cleanEmail)}&select=*`,
           { headers: sbHeaders() }
         );
-        const rows = await findRes.json();
+        const rows = await findRes.json().catch(() => null);
         const row = Array.isArray(rows) ? rows[0] : null;
 
-        // Eski düz şifre kayıtlarıyla da uyumlu kontrol
         const passwordMatches =
           row && (verifyPassword(String(password || ""), row.password_hash) || row.password_hash === password);
 
@@ -123,7 +131,6 @@ export default async function handler(req, res) {
       return res.status(400).json({ error: "Geçersiz işlem." });
     }
 
-    // PROFİL GÜNCELLE
     if (req.method === "PATCH") {
       const { email, name, phone, address, cardHint } = req.body || {};
       const cleanEmail = String(email || "").trim().toLowerCase();
@@ -144,9 +151,11 @@ export default async function handler(req, res) {
         }
       );
 
-      const updatedRows = await patchRes.json();
+      const updatedRows = await patchRes.json().catch(() => null);
       if (!patchRes.ok || !Array.isArray(updatedRows) || !updatedRows[0]) {
-        return res.status(400).json({ error: "Profil güncellenemedi." });
+        return res.status(400).json({
+          error: updatedRows?.message || "Profil güncellenemedi."
+        });
       }
 
       const row = updatedRows[0];
@@ -166,6 +175,6 @@ export default async function handler(req, res) {
 
     return res.status(405).json({ error: "Method not allowed" });
   } catch (err) {
-    return res.status(500).json({ error: "Sunucu hatası oluştu." });
+    return res.status(500).json({ error: err?.message || "Sunucu hatası oluştu." });
   }
 }
