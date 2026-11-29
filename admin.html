@@ -106,6 +106,7 @@
     .product-price { color: #e2c07d; font-size: 14px; margin-top: 3px; }
     .product-stock { font-size: 13px; color: #4ade80; margin-top: 3px; }
     .product-stock.out { color: #f87171; font-weight: 600; }
+    .product-incart { font-size: 12px; color: #e2c07d; margin-top: 3px; }
     .order-item { padding: 14px 0; border-bottom: 1px solid #2a2a2a; font-size: 14px; line-height: 1.5; }
     .order-item:last-child { border-bottom: none; }
     .order-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
@@ -475,6 +476,7 @@
             name,
             price,
             stock,
+            inCartCount: 0,
             desc,
             image: compressedBase64,
             createdAt: Date.now()
@@ -517,9 +519,15 @@
         productList.innerHTML = "";
         items.forEach((item) => {
           const stockNum = typeof item.stock === "number" ? item.stock : 1;
+          const inCartNum = typeof item.inCartCount === "number" ? item.inCartCount : 0;
+
           const stockHtml = stockNum > 0
             ? `<div class="product-stock">Stok: ${stockNum} adet</div>`
             : `<div class="product-stock out">Stok Tükendi (0 adet)</div>`;
+
+          const inCartHtml = inCartNum > 0
+            ? `<div class="product-incart">${inCartNum} kişinin sepetinde</div>`
+            : "";
 
           const div = document.createElement("div");
           div.className = "product-item";
@@ -529,6 +537,7 @@
               <div class="product-title">${escapeHtml(item.name)}</div>
               <div class="product-price">${escapeHtml(item.price)}</div>
               ${stockHtml}
+              ${inCartHtml}
               <button class="btn-danger" type="button" onclick="deleteProduct('${item.id}')">Sil</button>
             </div>
           `;
