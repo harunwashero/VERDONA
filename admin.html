@@ -6,7 +6,7 @@
   <title>VERDONA — Yönetici Paneli</title>
   <style>
     * { box-sizing: border-box; font-family: sans-serif; }
-    body { margin: 0; background: #111; color: #f5f5f5; padding: 20px; }
+    body { margin: 0; background: #111; color: #f5f5f5; padding: 20px; overflow-anchor: none; }
     .container { max-width: 600px; margin: 0 auto; }
     .card { background: #1b1b1b; border: 1px solid #2e2e2e; border-radius: 16px; padding: 20px; margin-bottom: 18px; }
     h1, h2 { margin: 0 0 12px; font-weight: 600; }
@@ -16,6 +16,9 @@
     input, textarea { width: 100%; padding: 12px; border-radius: 10px; border: 1px solid #383838; background: #121212; color: #fff; font-size: 15px; }
     textarea { min-height: 80px; resize: vertical; }
     button { width: 100%; padding: 13px; border: none; border-radius: 10px; background: #e2c07d; color: #111; font-weight: 700; font-size: 15px; cursor: pointer; margin-top: 14px; }
+    .top-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
+    .top-link { color: #e2c07d; text-decoration: none; font-size: 14px; }
+    .btn-logout { width: auto; margin-top: 0; padding: 7px 12px; font-size: 12px; background: #26262e; color: #e8cfa0; border: 1px solid rgba(226,192,125,0.35); }
     .nav-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 18px; }
     .nav-tab-btn { margin-top: 0; padding: 12px 10px; background: #1e1c17; color: #e8cfa0; border: 1px solid rgba(226,192,125,0.35); border-radius: 12px; font-size: 13px; font-weight: 700; }
     .nav-tab-btn.active { background: #e2c07d; color: #111; }
@@ -37,13 +40,15 @@
     .product-item img { width: 64px; height: 64px; border-radius: 10px; object-fit: cover; }
     .order-item { padding: 14px 0; border-bottom: 1px solid #2a2a2a; font-size: 14px; line-height: 1.5; }
     .hidden { display: none; }
-    .top-link { display: inline-block; margin-bottom: 14px; color: #e2c07d; text-decoration: none; font-size: 14px; }
     .preview-box img { max-width: 100%; max-height: 240px; border-radius: 12px; margin-top: 12px; }
   </style>
 </head>
 <body>
   <div class="container">
-    <a class="top-link" href="index.html">← Vitrine Git (verdona.com.tr)</a>
+    <div class="top-bar">
+      <a class="top-link" href="index.html">← Vitrine Git (verdona.com.tr)</a>
+      <button id="logoutBtn" class="btn-logout hidden" type="button" onclick="cikisYap()">Çıkış Yap</button>
+    </div>
 
     <div id="loginBox" class="card">
       <h1>VERDONA YÖNETİCİ PANELİ</h1>
@@ -108,15 +113,45 @@
     var gorselVerisi = "";
     var siparisListesi = [];
 
+    function oturumKaydet() {
+      try { localStorage.setItem("verdona_admin_ok", "1"); } catch (e) {}
+      try { sessionStorage.setItem("verdona_admin_ok", "1"); } catch (e) {}
+    }
+
+    function oturumVarMi() {
+      try {
+        if (localStorage.getItem("verdona_admin_ok") === "1") return true;
+      } catch (e) {}
+      try {
+        if (sessionStorage.getItem("verdona_admin_ok") === "1") return true;
+      } catch (e) {}
+      return false;
+    }
+
+    function paneliAc() {
+      document.getElementById("loginBox").classList.add("hidden");
+      document.getElementById("panelBox").classList.remove("hidden");
+      document.getElementById("logoutBtn").classList.remove("hidden");
+      siparisleriYukle();
+      urunleriYukle(true);
+    }
+
+    function cikisYap() {
+      try { localStorage.removeItem("verdona_admin_ok"); } catch (e) {}
+      try { sessionStorage.removeItem("verdona_admin_ok"); } catch (e) {}
+      document.getElementById("panelBox").classList.add("hidden");
+      document.getElementById("logoutBtn").classList.add("hidden");
+      document.getElementById("loginBox").classList.remove("hidden");
+      document.getElementById("passInput").value = "";
+    }
+
     function girisiKontrolEt() {
       var sifre = document.getElementById("passInput").value;
       var mesaj = document.getElementById("loginMsg");
       if (sifre === "WazEsx159++") {
         mesaj.textContent = "";
-        document.getElementById("loginBox").classList.add("hidden");
-        document.getElementById("panelBox").classList.remove("hidden");
-        siparisleriYukle();
-        urunleriYukle();
+        oturumKaydet();
+        paneliAc();
       } else {
         mesaj.textContent = "Şifre hatalı, tekrar deneyin.";
       }
@@ -222,7 +257,7 @@
       }
       await fetch(DB_URL + "/orders/" + id + ".json", { method: "DELETE" });
       siparisleriYukle();
-      urunleriYukle();
+      urunleriYukle(true);
     }
 
     function fotoHazirla(e) {
@@ -267,7 +302,7 @@
       gorselVerisi = "";
       document.getElementById("previewBox").classList.add("hidden");
       msg.textContent = "Ürün eklendi.";
-      urunleriYukle();
+      urunleriYukle(true);
     }
 
     function stokAdim(id, fark) {
@@ -275,33 +310,41 @@
       if (!inp) return;
       var yeni = Math.max(0, (parseInt(inp.value, 10) || 0) + fark);
       inp.value = String(yeni);
-      stokKaydet(id);
     }
 
     async function stokKaydet(id) {
       var inp = document.getElementById("stk-" + id);
+      var lbl = document.getElementById("stklbl-" + id);
       var msg = document.getElementById("stockMsg");
       if (!inp) return;
       var yeniStok = Math.max(0, parseInt(inp.value, 10) || 0);
-      if (msg) msg.textContent = "Stok güncelleniyor...";
-      await fetch(DB_URL + "/products/" + id + ".json", {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ stock: yeniStok })
-      });
-      if (msg) msg.textContent = "Stok güncellendi (" + yeniStok + " adet).";
-      urunleriYukle();
+      inp.value = String(yeniStok);
+      if (msg) msg.textContent = "Kaydediliyor...";
+      try {
+        await fetch(DB_URL + "/products/" + id + ".json", {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ stock: yeniStok })
+        });
+        if (lbl) {
+          lbl.textContent = "Stok: " + yeniStok + " adet";
+          lbl.style.color = yeniStok > 0 ? "#4ade80" : "#f87171";
+        }
+        if (msg) msg.textContent = "Stok güncellendi (" + yeniStok + " adet).";
+      } catch (e) {
+        if (msg) msg.textContent = "Stok güncellenemedi.";
+      }
     }
 
     async function urunSil(id) {
       if (!confirm("Ürün silinsin mi?")) return;
       await fetch(DB_URL + "/products/" + id + ".json", { method: "DELETE" });
-      urunleriYukle();
+      urunleriYukle(true);
     }
 
-    async function urunleriYukle() {
+    async function urunleriYukle(showLoading) {
       var kutu = document.getElementById("productList");
-      kutu.innerHTML = "Yükleniyor...";
+      if (showLoading) kutu.innerHTML = "Yükleniyor...";
       try {
         var r = await fetch(DB_URL + "/products.json");
         var d = await r.json();
@@ -315,7 +358,7 @@
             (p.image ? "<img src='" + p.image + "' alt='' />" : "") +
             "<div style='flex:1;'><div><strong>" + (p.name || "") + "</strong></div>" +
             "<div style='color:#e2c07d;'>" + (p.price || "") + "</div>" +
-            "<div style='color:" + (stk > 0 ? "#4ade80" : "#f87171") + ";font-size:13px;'>Stok: " + stk + " adet</div>" +
+            "<div id='stklbl-" + id + "' style='color:" + (stk > 0 ? "#4ade80" : "#f87171") + ";font-size:13px;'>Stok: " + stk + " adet</div>" +
             "<div class='btn-row'>" +
               "<button class='btn-step' type='button' onclick=\"stokAdim('" + id + "', -1)\">−</button>" +
               "<input id='stk-" + id + "' class='stock-input' type='number' min='0' step='1' value='" + stk + "' />" +
@@ -328,6 +371,10 @@
       } catch (e) {
         kutu.innerHTML = "<p class='error'>Ürünler yüklenemedi.</p>";
       }
+    }
+
+    if (oturumVarMi()) {
+      paneliAc();
     }
   </script>
 </body>
