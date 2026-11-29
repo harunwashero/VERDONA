@@ -66,19 +66,6 @@
       align-items: center;
       gap: 12px;
     }
-    .admin-link {
-      color: var(--muted);
-      text-decoration: none;
-      font-size: 12px;
-      border: 1px solid var(--border);
-      padding: 8px 12px;
-      border-radius: 999px;
-      transition: 0.2s;
-    }
-    .admin-link:hover {
-      color: var(--gold-light);
-      border-color: rgba(200, 169, 126, 0.45);
-    }
     .cart-btn {
       background: var(--gold);
       color: var(--ink);
@@ -226,7 +213,6 @@
       border-radius: 18px;
       color: var(--muted);
     }
-    /* Cart drawer */
     .drawer-backdrop {
       position: fixed;
       inset: 0;
@@ -325,7 +311,6 @@
   <header class="site-header">
     <a class="logo" href="#top">VERDONA</a>
     <div class="nav-right">
-      <a class="admin-link" href="admin.html">Admin</a>
       <button class="cart-btn" id="openCartBtn" type="button">Sepet (<span id="cartCount">0</span>)</button>
     </div>
   </header>
@@ -344,7 +329,7 @@
       <div class="shop-head">
         <div>
           <h2>Koleksiyon</h2>
-          <p>Panelden eklenen güncel çanta modelleri canlı olarak listelenir.</p>
+          <p>Öne çıkan çanta modellerimiz.</p>
         </div>
       </div>
 
@@ -476,7 +461,7 @@
 
         if (!data) {
           products = [];
-          productGrid.innerHTML = '<div class="empty-state">Henüz ürün eklenmemiş. Admin panelinden ilk çantayı ekleyebilirsiniz.</div>';
+          productGrid.innerHTML = '<div class="empty-state">Henüz ürün eklenmemiş.</div>';
           return;
         }
 
