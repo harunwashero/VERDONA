@@ -264,6 +264,16 @@
     let compressedBase64 = "";
     let allOrders = [];
 
+    function escapeHtml(str) {
+      return String(str == null ? "" : str).replace(/[&<>"']/g, (m) => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      }[m]));
+    }
+
     function switchTab(tab) {
       sectionOrders.classList.toggle("hidden", tab !== "orders");
       sectionUpload.classList.toggle("hidden", tab !== "upload");
@@ -400,8 +410,8 @@
             </div>
             <div class="order-items-box">${itemsHtml}</div>
             <div class="btn-row">
-              ${!order.shipped ? `<button class="btn-shipped" type="button" onclick="markShipped('${order.id}')">Gönderildi İşaretle</button>` : ""}
-              <button class="btn-small-danger" type="button" onclick="deleteOrder('${order.id}')">Siparişi Sil</button>
+              ${!order.shipped ? `<button class="btn-shipped" type="button" onclick="markShipped('${escapeHtml(order.id)}')">Gönderildi İşaretle</button>` : ""}
+              <button class="btn-small-danger" type="button" onclick="deleteOrder('${escapeHtml(order.id)}')">Siparişi Sil</button>
             </div>
           `;
           orderList.appendChild(div);
@@ -409,6 +419,39 @@
       } catch (err) {
         orderCountBadge.textContent = "!";
         orderList.innerHTML = "<p style='color:#f87171;'>Siparişler yüklenemedi.</p>";
+      }
+    }
+
+    async function restoreOrderStock(order) {
+      if (!order || !Array.isArray(order.items) || !order.items.length) return;
+
+      const prodRes = await fetch(`${DB_URL}/products.json`);
+      const prodData = await prodRes.json();
+      if (!prodData) return;
+
+      const entries = Object.entries(prodData);
+
+      for (const item of order.items) {
+        const addQty = Math.max(1, parseInt(item.qty, 10) || 1);
+        let matchedEntry = null;
+
+        if (item.id && prodData[item.id]) {
+          matchedEntry = [item.id, prodData[item.id]];
+        } else if (item.name) {
+          const targetName = String(item.name).trim().toLowerCase();
+          matchedEntry = entries.find(([, p]) => p && String(p.name || "").trim().toLowerCase() === targetName) || null;
+        }
+
+        if (matchedEntry) {
+          const [prodId, prodObj] = matchedEntry;
+          const currentStock = Math.max(0, parseInt(prodObj.stock, 10) || 0);
+          const nextStock = currentStock + addQty;
+          await fetch(`${DB_URL}/products/${prodId}.json`, {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ stock: nextStock })
+          });
+        }
       }
     }
 
@@ -422,9 +465,12 @@
     };
 
     window.deleteOrder = async function(id) {
-      if (!confirm("Bu sipariş kaydını silmek istiyor musunuz?")) return;
+      if (!confirm("Bu sipariş kaydını silmek ve ürün adetlerini stoğa geri eklemek istiyor musunuz?")) return;
+      const targetOrder = allOrders.find((o) => o.id === id);
+      await restoreOrderStock(targetOrder);
       await fetch(`${DB_URL}/orders/${id}.json`, { method: "DELETE" });
       await loadOrders();
+      await loadProducts();
     };
 
     bagPhoto.addEventListener("change", (e) => {
@@ -459,106 +505,3 @@
       const desc = bagDesc.value.trim();
 
       saveMsg.classList.remove("error");
-      if (!name || !price || !compressedBase64) {
-        saveMsg.classList.add("error");
-        saveMsg.textContent = "Lütfen çanta adı, fiyat ve fotoğraf seçin.";
-        return;
-      }
-
-      saveBtn.disabled = true;
-      saveMsg.textContent = "Kaydediliyor...";
-
-      try {
-        const res = await fetch(`${DB_URL}/products.json`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            name,
-            price,
-            stock,
-            inCartCount: 0,
-            desc,
-            image: compressedBase64,
-            createdAt: Date.now()
-          })
-        });
-
-        if (!res.ok) throw new Error("Kayıt başarısız");
-
-        bagName.value = "";
-        bagPrice.value = "";
-        bagStock.value = "";
-        bagDesc.value = "";
-        bagPhoto.value = "";
-        compressedBase64 = "";
-        previewBox.classList.add("hidden");
-        saveMsg.textContent = "Çanta yayına alındı!";
-        await loadProducts();
-      } catch (err) {
-        saveMsg.classList.add("error");
-        saveMsg.textContent = "Hata oluştu: " + err.message;
-      } finally {
-        saveBtn.disabled = false;
-      }
-    });
-
-    async function loadProducts() {
-      productList.innerHTML = "Yükleniyor...";
-      try {
-        const res = await fetch(`${DB_URL}/products.json`);
-        const data = await res.json();
-        if (!data) {
-          productList.innerHTML = "<p style='color:#999;'>Henüz ürün eklenmemiş.</p>";
-          return;
-        }
-
-        const items = Object.entries(data)
-          .map(([id, val]) => ({ id, ...val }))
-          .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-
-        productList.innerHTML = "";
-        items.forEach((item) => {
-          const stockNum = typeof item.stock === "number" ? item.stock : 1;
-          const inCartNum = typeof item.inCartCount === "number" ? item.inCartCount : 0;
-
-          const stockHtml = stockNum > 0
-            ? `<div class="product-stock">Stok: ${stockNum} adet</div>`
-            : `<div class="product-stock out">Stok Tükendi (0 adet)</div>`;
-
-          const inCartHtml = inCartNum > 0
-            ? `<div class="product-incart">${inCartNum} kişinin sepetinde</div>`
-            : "";
-
-          const div = document.createElement("div");
-          div.className = "product-item";
-          div.innerHTML = `
-            <img src="${item.image}" alt="${escapeHtml(item.name)}" />
-            <div class="product-info">
-              <div class="product-title">${escapeHtml(item.name)}</div>
-              <div class="product-price">${escapeHtml(item.price)}</div>
-              ${stockHtml}
-              ${inCartHtml}
-              <button class="btn-danger" type="button" onclick="deleteProduct('${item.id}')">Sil</button>
-            </div>
-          `;
-          productList.appendChild(div);
-        });
-      } catch (err) {
-        productList.innerHTML = "<p style='color:#f87171;'>Ürünler listelenemedi.</p>";
-      }
-    }
-
-    window.deleteProduct = async function(id) {
-      if (!confirm("Bu çantayı yayından kaldırmak istiyor musunuz?")) return;
-      await fetch(`${DB_URL}/products/${id}.json`, { method: "DELETE" });
-      await loadProducts();
-    };
-
-    function escapeHtml(str) {
-      return String(str).replace(/[&<>"']/g, (m) => ({
-        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-      }[m]));
-    }
-  </script>
-</body>
-</html>
