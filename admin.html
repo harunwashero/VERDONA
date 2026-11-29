@@ -23,13 +23,17 @@
     .stat-box { background: #141414; border: 1px solid #2b2b2b; border-radius: 12px; padding: 14px; }
     .stat-label { font-size: 12px; color: #a3a3a3; margin-bottom: 6px; }
     .stat-value { font-size: 19px; font-weight: 700; color: #e2c07d; }
-    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; align-items: center; }
     .btn-shipped { width: auto; margin-top: 0; padding: 8px 12px; font-size: 12px; background: #15803d; color: #fff; }
     .btn-small-danger { width: auto; margin-top: 0; padding: 8px 12px; font-size: 12px; background: #b91c1c; color: #fff; }
-    .btn-danger { background: #b91c1c; color: #fff; margin-top: 8px; padding: 9px; font-size: 13px; }
+    .btn-danger { background: #b91c1c; color: #fff; margin-top: 8px; padding: 9px; font-size: 13px; width: auto; }
+    .btn-stock { background: #e2c07d; color: #111; margin-top: 0; padding: 8px 12px; font-size: 12px; width: auto; }
+    .btn-step { background: #26262e; color: #fff; border: 1px solid #444; margin-top: 0; padding: 7px 11px; font-size: 13px; width: auto; }
+    .stock-input { width: 78px; padding: 7px 9px; font-size: 14px; text-align: center; }
     .status { margin-top: 10px; font-size: 14px; color: #4ade80; min-height: 20px; }
     .error { color: #f87171; }
     .product-item { display: flex; gap: 12px; align-items: center; padding: 12px 0; border-bottom: 1px solid #2a2a2a; }
+    .product-item:last-child { border-bottom: none; }
     .product-item img { width: 64px; height: 64px; border-radius: 10px; object-fit: cover; }
     .order-item { padding: 14px 0; border-bottom: 1px solid #2a2a2a; font-size: 14px; line-height: 1.5; }
     .hidden { display: none; }
@@ -82,6 +86,7 @@
 
         <div class="card">
           <h2>Yayındaki Çantalar</h2>
+          <div id="stockMsg" class="status"></div>
           <div id="productList">Yükleniyor...</div>
         </div>
       </section>
@@ -265,6 +270,29 @@
       urunleriYukle();
     }
 
+    function stokAdim(id, fark) {
+      var inp = document.getElementById("stk-" + id);
+      if (!inp) return;
+      var yeni = Math.max(0, (parseInt(inp.value, 10) || 0) + fark);
+      inp.value = String(yeni);
+      stokKaydet(id);
+    }
+
+    async function stokKaydet(id) {
+      var inp = document.getElementById("stk-" + id);
+      var msg = document.getElementById("stockMsg");
+      if (!inp) return;
+      var yeniStok = Math.max(0, parseInt(inp.value, 10) || 0);
+      if (msg) msg.textContent = "Stok güncelleniyor...";
+      await fetch(DB_URL + "/products/" + id + ".json", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ stock: yeniStok })
+      });
+      if (msg) msg.textContent = "Stok güncellendi (" + yeniStok + " adet).";
+      urunleriYukle();
+    }
+
     async function urunSil(id) {
       if (!confirm("Ürün silinsin mi?")) return;
       await fetch(DB_URL + "/products/" + id + ".json", { method: "DELETE" });
@@ -282,12 +310,19 @@
         var h = "";
         for (var i = 0; i < keys.length; i++) {
           var id = keys[i], p = d[id];
+          var stk = Math.max(0, parseInt(p.stock, 10) || 0);
           h += "<div class='product-item'>" +
             (p.image ? "<img src='" + p.image + "' alt='' />" : "") +
             "<div style='flex:1;'><div><strong>" + (p.name || "") + "</strong></div>" +
             "<div style='color:#e2c07d;'>" + (p.price || "") + "</div>" +
-            "<div style='color:#4ade80;font-size:13px;'>Stok: " + (p.stock || 0) + " adet</div>" +
-            "<button class='btn-danger' type='button' onclick=\"urunSil('" + id + "')\">Sil</button></div></div>";
+            "<div style='color:" + (stk > 0 ? "#4ade80" : "#f87171") + ";font-size:13px;'>Stok: " + stk + " adet</div>" +
+            "<div class='btn-row'>" +
+              "<button class='btn-step' type='button' onclick=\"stokAdim('" + id + "', -1)\">−</button>" +
+              "<input id='stk-" + id + "' class='stock-input' type='number' min='0' step='1' value='" + stk + "' />" +
+              "<button class='btn-step' type='button' onclick=\"stokAdim('" + id + "', 1)\">+</button>" +
+              "<button class='btn-stock' type='button' onclick=\"stokKaydet('" + id + "')\">Kaydet</button>" +
+              "<button class='btn-danger' type='button' onclick=\"urunSil('" + id + "')\">Sil</button>" +
+            "</div></div></div>";
         }
         kutu.innerHTML = h;
       } catch (e) {
