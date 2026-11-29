@@ -3,645 +3,355 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VERDONA — Özel Tasarım Çanta Koleksiyonu</title>
+  <title>VERDONA</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: #0f0f11;
-      color: #f6f4ef;
-      line-height: 1.5;
-    }
-    a { color: inherit; text-decoration: none; }
-    button, input, textarea { font: inherit; }
+    body { font-family: sans-serif; background: #0f0f11; color: #f6f4ef; padding-bottom: 60px; }
+    header { background: #16161a; border-bottom: 1px solid rgba(226,192,125,0.2); padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; gap: 10px; position: sticky; top: 0; z-index: 20; }
+    .brand { font-size: 20px; font-weight: 800; letter-spacing: 3px; color: #e2c07d; }
+    .row { display: flex; gap: 10px; align-items: center; }
+    button { cursor: pointer; border: none; border-radius: 999px; padding: 9px 14px; font-size: 14px; font-weight: 700; }
+    .btn-dark { background: #23232a; color: #fff; border: 1px solid rgba(226,192,125,0.25); }
+    .btn-gold { background: #e2c07d; color: #111; }
+    .wrap { max-width: 1120px; margin: 24px auto; padding: 0 18px; }
+    .hero { background: #18181e; border: 1px solid rgba(226,192,125,0.2); border-radius: 18px; padding: 26px; margin-bottom: 24px; }
+    .hero h1 { font-size: 28px; margin: 8px 0; }
+    .hero p { color: #b5b3bd; font-size: 14px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 16px; margin-top: 14px; }
+    .card { background: #18181e; border: 1px solid rgba(226,192,125,0.2); border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; }
+    .card img { width: 100%; height: 210px; object-fit: cover; display: block; background: #111; }
+    .card-body { padding: 14px; display: grid; gap: 6px; }
+    .card-foot { padding: 0 14px 14px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .price { color: #e2c07d; font-weight: 800; }
+    .muted { color: #b5b3bd; font-size: 13px; }
+    .ok { color: #4ade80; font-size: 13px; font-weight: 700; }
+    .err { color: #f87171; font-size: 13px; font-weight: 700; }
 
-    .topbar {
-      background: #171511;
-      color: #e2c07d;
-      text-align: center;
-      font-size: 13px;
-      padding: 8px 14px;
-      border-bottom: 1px solid rgba(226, 192, 125, 0.2);
-    }
-
-    header {
-      position: sticky;
-      top: 0;
-      z-index: 40;
-      background: rgba(15, 15, 17, 0.92);
-      border-bottom: 1px solid rgba(226, 192, 125, 0.2);
-    }
-
-    .nav-wrap {
-      max-width: 1180px;
-      margin: 0 auto;
-      padding: 14px 20px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-
-    .brand {
-      font-size: 22px;
-      font-weight: 800;
-      letter-spacing: 3px;
-      color: #e2c07d;
-    }
-
-    .nav-actions {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .btn {
-      border: 1px solid rgba(226, 192, 125, 0.3);
-      background: #1b1b20;
-      color: #f6f4ef;
-      padding: 9px 14px;
-      border-radius: 999px;
-      cursor: pointer;
-      font-size: 14px;
-      font-weight: 600;
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-    }
-
-    .btn-gold {
-      background: #e2c07d;
-      color: #111;
-      border-color: #e2c07d;
-      font-weight: 700;
-    }
-
-    .badge {
-      background: #111;
-      color: #e2c07d;
-      font-size: 12px;
-      font-weight: 800;
-      padding: 2px 7px;
-      border-radius: 999px;
-    }
-
-    .hero {
-      max-width: 1180px;
-      margin: 24px auto 12px;
-      padding: 0 20px;
-    }
-
-    .hero-card {
-      background: #18181d;
-      border: 1px solid rgba(226, 192, 125, 0.22);
-      border-radius: 20px;
-      padding: 32px 24px;
-      display: grid;
-      gap: 12px;
-    }
-
-    .hero-tag {
-      display: inline-block;
-      width: fit-content;
-      background: rgba(226, 192, 125, 0.15);
-      color: #e2c07d;
-      font-size: 12px;
-      font-weight: 700;
-      padding: 4px 12px;
-      border-radius: 999px;
-    }
-
-    .hero h1 { font-size: clamp(24px, 4vw, 38px); line-height: 1.15; }
-    .hero p { color: #b5b3bd; max-width: 58ch; }
-
-    .section {
-      max-width: 1180px;
-      margin: 24px auto 60px;
-      padding: 0 20px;
-    }
-
-    .section-head {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      margin-bottom: 16px;
-    }
-
-    .section-head h2 { font-size: 22px; color: #e2c07d; }
-
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-      gap: 18px;
-    }
-
-    .card {
-      background: #18181d;
-      border: 1px solid rgba(226, 192, 125, 0.2);
-      border-radius: 16px;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-    }
-
-    .card-img-wrap {
-      aspect-ratio: 4 / 3;
-      background: #111114;
-      overflow: hidden;
-    }
-
-    .card-img-wrap img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-
-    .card-body {
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      flex: 1;
-    }
-
-    .card-title { font-size: 17px; font-weight: 700; }
-    .card-desc { font-size: 13px; color: #b5b3bd; }
-    .stock-note { font-size: 12px; color: #4ade80; }
-    .stock-note.out { color: #f87171; font-weight: 700; }
-
-    .card-foot {
-      padding: 0 16px 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    .price { font-size: 17px; font-weight: 800; color: #e2c07d; }
-
-    .drawer-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.65);
-      z-index: 60;
-      display: none;
-    }
-    .drawer-backdrop.open { display: block; }
-
-    .drawer {
-      position: fixed;
-      top: 0;
-      right: -100%;
-      width: min(410px, 100vw);
-      height: 100vh;
-      background: #18181d;
-      z-index: 70;
-      border-left: 1px solid rgba(226, 192, 125, 0.25);
-      display: flex;
-      flex-direction: column;
-      transition: right 0.25s ease;
-    }
-    .drawer.open { right: 0; }
-
-    .drawer-head, .drawer-foot {
-      padding: 16px 18px;
-      border-bottom: 1px solid rgba(226, 192, 125, 0.18);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .drawer-foot {
-      border-bottom: none;
-      border-top: 1px solid rgba(226, 192, 125, 0.18);
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .drawer-items {
-      flex: 1;
-      overflow-y: auto;
-      padding: 14px 18px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .cart-item {
-      background: #212128;
-      border: 1px solid rgba(226, 192, 125, 0.18);
-      border-radius: 12px;
-      padding: 12px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .qty-box { display: flex; align-items: center; gap: 8px; }
-    .qty-btn {
-      width: 28px;
-      height: 28px;
-      border-radius: 8px;
-      border: 1px solid rgba(226, 192, 125, 0.25);
-      background: #121215;
-      color: #f6f4ef;
-      cursor: pointer;
-      font-weight: 700;
-    }
-
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.75);
-      z-index: 80;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-    }
-    .modal-backdrop.open { display: flex; }
-
-    .modal {
-      width: min(500px, 100%);
-      max-height: 90vh;
-      overflow-y: auto;
-      background: #18181d;
-      border-radius: 18px;
-      border: 1px solid rgba(226, 192, 125, 0.25);
-      padding: 20px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .modal-head { display: flex; align-items: center; justify-content: space-between; }
-
-    .tabs {
-      display: flex;
-      gap: 8px;
-      background: #111115;
-      padding: 4px;
-      border-radius: 12px;
-      border: 1px solid rgba(226, 192, 125, 0.2);
-    }
-
-    .tab-btn {
-      flex: 1;
-      border: none;
-      background: transparent;
-      color: #b5b3bd;
-      padding: 8px;
-      border-radius: 9px;
-      cursor: pointer;
-      font-weight: 600;
-      font-size: 14px;
-    }
-
-    .tab-btn.active {
-      background: #e2c07d;
-      color: #111;
-      font-weight: 700;
-    }
-
-    .field { display: flex; flex-direction: column; gap: 5px; }
-    .field label { font-size: 13px; font-weight: 600; color: #d4d2dc; }
-    .field input, .field textarea {
-      border: 1px solid #32323a;
-      border-radius: 10px;
-      padding: 10px 12px;
-      background: #111115;
-      color: #f6f4ef;
-    }
-
-    .status-msg { font-size: 13px; font-weight: 600; min-height: 18px; }
-    .status-msg.ok { color: #4ade80; }
-    .status-msg.err { color: #f87171; }
-
-    .info-box {
-      background: rgba(226, 192, 125, 0.08);
-      border: 1px solid rgba(226, 192, 125, 0.22);
-      border-radius: 12px;
-      padding: 12px;
-      font-size: 13px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .row-between {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
+    .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.75); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
+    .modal-bg.open { display: flex; }
+    .modal { width: 100%; max-width: 460px; max-height: 88vh; overflow-y: auto; background: #18181e; border: 1px solid rgba(226,192,125,0.3); border-radius: 16px; padding: 18px; display: grid; gap: 12px; }
+    .modal-top { display: flex; justify-content: space-between; align-items: center; }
+    input, textarea { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid #34343e; background: #101014; color: #fff; font-size: 14px; }
+    label { font-size: 13px; color: #d4d2dc; display: grid; gap: 5px; }
+    .box { background: #121216; border: 1px solid rgba(226,192,125,0.2); border-radius: 10px; padding: 10px; font-size: 13px; display: grid; gap: 6px; }
   </style>
 </head>
 <body>
-  <div class="topbar">VERDONA Resmi Mağaza</div>
-
   <header>
-    <div class="nav-wrap">
-      <a href="#" class="brand">VERDONA</a>
-      <div class="nav-actions">
-        <button id="accountBtn" class="btn" type="button">
-          <span id="accountLabel">Giriş Yap</span>
-        </button>
-        <button id="openCartBtn" class="btn btn-gold" type="button">
-          Sepet <span id="cartCount" class="badge">0</span>
-        </button>
-      </div>
+    <div class="brand">VERDONA</div>
+    <div class="row">
+      <button id="btnAcc" class="btn-dark" type="button" onclick="openAccountModal()">Giriş Yap</button>
+      <button id="btnCart" class="btn-gold" type="button" onclick="openCartModal()">Sepet (<span id="cartQty">0</span>)</button>
     </div>
   </header>
 
-  <section class="hero">
-    <div class="hero-card">
-      <span class="hero-tag">VERDONA ATELIER</span>
+  <div class="wrap">
+    <div class="hero">
+      <span class="price">VERDONA ATELIER</span>
       <h1>Her detayda senin imzan.</h1>
-      <p>Özel tasarım çanta koleksiyonumuzu inceleyin ve siparişinizi kolayca oluşturun.</p>
+      <p>Özel tasarım çanta koleksiyonu</p>
     </div>
-  </section>
 
-  <main class="section">
-    <div class="section-head">
-      <h2>Koleksiyon</h2>
-      <span id="productCountText" style="font-size:13px;color:#b5b3bd;">0 ürün</span>
+    <div class="row" style="justify-content:space-between;">
+      <h2 style="color:#e2c07d;font-size:20px;">Koleksiyon</h2>
+      <span id="prodCount" class="muted">0 ürün</span>
     </div>
-    <div id="productsGrid" class="grid"></div>
-  </main>
+    <div id="prodGrid" class="grid"></div>
+  </div>
 
-  <div id="drawerBackdrop" class="drawer-backdrop"></div>
-  <aside id="cartDrawer" class="drawer">
-    <div class="drawer-head">
-      <h3>Sepetiniz</h3>
-      <button id="closeCartBtn" class="btn" type="button">Kapat</button>
-    </div>
-    <div id="cartItems" class="drawer-items"></div>
-    <div class="drawer-foot">
-      <div class="row-between" style="width:100%;">
-        <strong>Toplam</strong>
-        <strong id="drawerTotal" style="font-size:18px;color:#e2c07d;">0 TL</strong>
-      </div>
-      <button id="goCheckoutBtn" class="btn btn-gold" style="width:100%;justify-content:center;" type="button">
-        Siparişi Tamamla
-      </button>
-    </div>
-  </aside>
-
-  <div id="accountModal" class="modal-backdrop">
+  <!-- Hesap Modal -->
+  <div id="accModal" class="modal-bg">
     <div class="modal">
-      <div class="modal-head">
+      <div class="modal-top">
         <h3>Hesabım</h3>
-        <button id="closeAccountModal" class="btn" type="button">✕</button>
+        <button class="btn-dark" type="button" onclick="closeModals()">✕</button>
       </div>
 
-      <div id="authSection">
-        <div class="tabs" style="margin-bottom:14px;">
-          <button id="tabLogin" class="tab-btn active" type="button">Giriş Yap</button>
-          <button id="tabRegister" class="tab-btn" type="button">Kayıt Ol</button>
+      <div id="authBox">
+        <div class="row" style="margin-bottom:10px;">
+          <button id="mLogin" class="btn-gold" type="button" onclick="switchAuth('login')">Giriş Yap</button>
+          <button id="mReg" class="btn-dark" type="button" onclick="switchAuth('register')">Kayıt Ol</button>
         </div>
 
-        <form id="authForm" style="display:flex;flex-direction:column;gap:12px;">
-          <div id="registerFields" style="display:none;flex-direction:column;gap:12px;">
-            <div class="field">
-              <label for="regName">Ad Soyad</label>
-              <input id="regName" type="text" placeholder="Adınız Soyadınız" />
-            </div>
-            <div class="field">
-              <label for="regPhone">Telefon</label>
-              <input id="regPhone" type="tel" placeholder="05XX XXX XX XX" />
-            </div>
-            <div class="field">
-              <label for="regAddress">Teslimat Adresi</label>
-              <textarea id="regAddress" rows="2" placeholder="Açık teslimat adresiniz"></textarea>
-            </div>
-          </div>
+        <div id="regExtra" style="display:none;gap:10px;margin-bottom:10px;">
+          <label>Ad Soyad <input id="regName" type="text" /></label>
+          <label>Telefon <input id="regPhone" type="tel" /></label>
+          <label>Adres <textarea id="regAddr" rows="2"></textarea></label>
+        </div>
 
-          <div class="field">
-            <label for="authEmail">E-posta</label>
-            <input id="authEmail" type="email" required placeholder="ornek@alanadi.com" />
-          </div>
-
-          <div class="field">
-            <label for="authPassword">Şifre</label>
-            <input id="authPassword" type="password" required placeholder="••••••••" />
-          </div>
-
-          <div id="authStatusMsg" class="status-msg"></div>
-
-          <button id="submitAuthBtn" class="btn btn-gold" style="justify-content:center;" type="submit">
-            Giriş Yap
-          </button>
-        </form>
+        <div style="display:grid;gap:10px;">
+          <label>E-posta <input id="authEmail" type="email" /></label>
+          <label>Şifre <input id="authPass" type="password" /></label>
+          <div id="authMsg" class="err"></div>
+          <button id="authSubmit" class="btn-gold" type="button" onclick="submitAuth()">Giriş Yap</button>
+        </div>
       </div>
 
-      <div id="profileSection" style="display:none;flex-direction:column;gap:12px;">
-        <div class="info-box">
-          <div><strong>E-posta:</strong> <span id="profileEmailText"></span></div>
-          <div><strong>Durum:</strong> Veritabanına bağlı aktif hesap</div>
+      <div id="profBox" style="display:none;gap:10px;">
+        <div class="box">
+          <div><strong>E-posta:</strong> <span id="pEmail"></span></div>
+          <div class="ok">Veritabanına bağlı aktif hesap</div>
         </div>
-
-        <div class="field">
-          <label for="profName">Ad Soyad</label>
-          <input id="profName" type="text" />
-        </div>
-        <div class="field">
-          <label for="profPhone">Telefon</label>
-          <input id="profPhone" type="tel" />
-        </div>
-        <div class="field">
-          <label for="profAddress">Teslimat Adresi</label>
-          <textarea id="profAddress" rows="2"></textarea>
-        </div>
-        <div class="field">
-          <label for="profCardHint">Kart Notu / Son 4 Hane</label>
-          <input id="profCardHint" type="text" placeholder="Örn: •••• 1234" />
-        </div>
-
-        <div id="profileStatusMsg" class="status-msg"></div>
-
-        <div class="row-between">
-          <button id="saveProfileBtn" class="btn btn-gold" type="button">Bilgileri Kaydet</button>
-          <button id="logoutBtn" class="btn" type="button">Çıkış Yap</button>
+        <label>Ad Soyad <input id="pName" type="text" /></label>
+        <label>Telefon <input id="pPhone" type="tel" /></label>
+        <label>Adres <textarea id="pAddr" rows="2"></textarea></label>
+        <label>Kart Notu <input id="pCard" type="text" /></label>
+        <div id="profMsg" class="ok"></div>
+        <div class="row">
+          <button class="btn-gold" type="button" onclick="saveProfile()">Bilgileri Kaydet</button>
+          <button class="btn-dark" type="button" onclick="logoutUser()">Çıkış Yap</button>
         </div>
       </div>
     </div>
   </div>
 
-  <div id="checkoutModal" class="modal-backdrop">
+  <!-- Sepet & Sipariş Modal -->
+  <div id="cartModal" class="modal-bg">
     <div class="modal">
-      <div class="modal-head">
-        <h3>Sipariş ve Ödeme</h3>
-        <button id="closeCheckoutModal" class="btn" type="button">✕</button>
+      <div class="modal-top">
+        <h3>Sepet & Sipariş</h3>
+        <button class="btn-dark" type="button" onclick="closeModals()">✕</button>
       </div>
 
-      <div id="checkoutSummary" class="info-box"></div>
-
-      <div class="field">
-        <label for="customerName">Ad Soyad</label>
-        <input id="customerName" type="text" required placeholder="Adınız Soyadınız" />
-      </div>
-      <div class="field">
-        <label for="customerPhone">Telefon</label>
-        <input id="customerPhone" type="tel" required placeholder="05XX XXX XX XX" />
-      </div>
-      <div class="field">
-        <label for="customerAddress">Teslimat Adresi</label>
-        <textarea id="customerAddress" rows="2" required placeholder="Adresiniz"></textarea>
+      <div id="cartList" class="box">Sepetiniz boş.</div>
+      <div class="row" style="justify-content:space-between;">
+        <strong>Toplam</strong>
+        <strong id="cartSum" class="price">0 TL</strong>
       </div>
 
-      <div class="tabs">
-        <button id="tabIban" class="tab-btn active" type="button">IBAN / Havale</button>
-        <button id="tabCard" class="tab-btn" type="button">Kart Bilgisi</button>
+      <div class="box">
+        <div><strong>Alıcı:</strong> Harun BEKTAŞOĞLU</div>
+        <div><strong>IBAN:</strong> TR450006701000000054774412</div>
       </div>
 
-      <div id="ibanPanel" class="info-box">
-        <div class="row-between">
-          <span><strong>Alıcı:</strong> Harun BEKTAŞOĞLU</span>
-          <button id="copyIbanBtn" class="btn" style="padding:5px 10px;font-size:12px;" type="button">IBAN Kopyala</button>
-        </div>
-        <div id="ibanText" style="font-family:monospace;font-size:13px;">TR450006701000000054774412</div>
-      </div>
-
-      <div id="cardPanel" style="display:none;flex-direction:column;gap:10px;">
-        <div class="field">
-          <label for="cardHolder">Kart Üzerindeki İsim</label>
-          <input id="cardHolder" type="text" placeholder="AD SOYAD" />
-        </div>
-        <div class="field">
-          <label for="cardNumber">Kart Numarası</label>
-          <input id="cardNumber" type="text" placeholder="0000 0000 0000 0000" />
-        </div>
-      </div>
-
-      <button id="confirmOrderBtn" class="btn btn-gold" style="justify-content:center;" type="button">
-        Siparişi Onayla
-      </button>
-
-      <div id="orderSuccess" class="status-msg ok"></div>
+      <label>Ad Soyad <input id="oName" type="text" /></label>
+      <label>Telefon <input id="oPhone" type="tel" /></label>
+      <label>Teslimat Adresi <textarea id="oAddr" rows="2"></textarea></label>
+      <div id="orderMsg" class="ok"></div>
+      <button class="btn-gold" type="button" onclick="sendOrder()">Siparişi Onayla</button>
     </div>
   </div>
 
   <script>
-    (function () {
-      var DB_URL = "https://verdona-c6925-default-rtdb.firebaseio.com";
-      var products = [];
-      var cart = [];
-      var currentUser = null;
-      var authMode = "login";
-      var selectedMethod = "IBAN / Havale";
+    var DB_URL = "https://verdona-c6925-default-rtdb.firebaseio.com";
+    var PRODUCTS = [];
+    var CART = [];
+    var USER = null;
+    var AUTH_MODE = "login";
 
-      try { cart = JSON.parse(localStorage.getItem("verdona_cart") || "[]"); } catch (e) { cart = []; }
-      try { currentUser = JSON.parse(localStorage.getItem("verdona_user") || "null"); } catch (e) { currentUser = null; }
+    try { CART = JSON.parse(localStorage.getItem("verdona_cart") || "[]"); } catch (e) {}
+    try { USER = JSON.parse(localStorage.getItem("verdona_user") || "null"); } catch (e) {}
 
-      function esc(str) {
-        return String(str == null ? "" : str).replace(/[&<>"']/g, function (m) {
-          return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m];
-        });
+    function priceNum(v) {
+      var n = parseFloat(String(v || "0").replace(/[^\d.,]/g, "").replace(",", "."));
+      return isFinite(n) ? n : 0;
+    }
+
+    function fmt(n) {
+      return Number(n || 0).toLocaleString("tr-TR", { maximumFractionDigits: 0 }) + " TL";
+    }
+
+    function closeModals() {
+      document.getElementById("accModal").classList.remove("open");
+      document.getElementById("cartModal").classList.remove("open");
+    }
+
+    function renderAccButton() {
+      var b = document.getElementById("btnAcc");
+      b.textContent = (USER && USER.email) ? (USER.name || "Hesabım") : "Giriş Yap";
+      if (USER && USER.email) {
+        if (!document.getElementById("oName").value) document.getElementById("oName").value = USER.name || "";
+        if (!document.getElementById("oPhone").value) document.getElementById("oPhone").value = USER.phone || "";
+        if (!document.getElementById("oAddr").value) document.getElementById("oAddr").value = USER.address || "";
       }
+    }
 
-      function parsePrice(raw) {
-        var cleaned = String(raw == null ? "" : raw).replace(/[^\d.,]/g, "").replace(",", ".");
-        var num = parseFloat(cleaned);
-        return isFinite(num) ? num : 0;
+    function openAccountModal() {
+      document.getElementById("authMsg").textContent = "";
+      document.getElementById("profMsg").textContent = "";
+      if (USER && USER.email) {
+        document.getElementById("authBox").style.display = "none";
+        document.getElementById("profBox").style.display = "grid";
+        document.getElementById("pEmail").textContent = USER.email;
+        document.getElementById("pName").value = USER.name || "";
+        document.getElementById("pPhone").value = USER.phone || "";
+        document.getElementById("pAddr").value = USER.address || "";
+        document.getElementById("pCard").value = USER.cardHint || "";
+      } else {
+        document.getElementById("authBox").style.display = "block";
+        document.getElementById("profBox").style.display = "none";
       }
+      document.getElementById("accModal").classList.add("open");
+    }
 
-      function fmtTL(amount) {
-        return Number(amount || 0).toLocaleString("tr-TR", { maximumFractionDigits: 0 }) + " TL";
+    function switchAuth(m) {
+      AUTH_MODE = m;
+      document.getElementById("authMsg").textContent = "";
+      document.getElementById("mLogin").className = m === "login" ? "btn-gold" : "btn-dark";
+      document.getElementById("mReg").className = m === "register" ? "btn-gold" : "btn-dark";
+      document.getElementById("regExtra").style.display = m === "register" ? "grid" : "none";
+      document.getElementById("authSubmit").textContent = m === "register" ? "Kayıt Ol" : "Giriş Yap";
+    }
+
+    function submitAuth() {
+      var email = document.getElementById("authEmail").value.trim().toLowerCase();
+      var pass = document.getElementById("authPass").value;
+      var msg = document.getElementById("authMsg");
+      msg.textContent = "İşleniyor...";
+      fetch("/api/customers", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: AUTH_MODE,
+          email: email,
+          password: pass,
+          name: document.getElementById("regName").value.trim(),
+          phone: document.getElementById("regPhone").value.trim(),
+          address: document.getElementById("regAddr").value.trim(),
+          cardHint: (USER && USER.cardHint) || ""
+        })
+      }).then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+        .then(function (res) {
+          if (!res.ok || !res.d.user) {
+            msg.textContent = (res.d && res.d.error) || "Hata oluştu.";
+            return;
+          }
+          USER = res.d.user;
+          try { localStorage.setItem("verdona_user", JSON.stringify(USER)); } catch (e) {}
+          renderAccButton();
+          openAccountModal();
+        }).catch(function () { msg.textContent = "Bağlantı hatası."; });
+    }
+
+    function saveProfile() {
+      var msg = document.getElementById("profMsg");
+      msg.textContent = "Kaydediliyor...";
+      var u = {
+        email: USER.email,
+        name: document.getElementById("pName").value.trim(),
+        phone: document.getElementById("pPhone").value.trim(),
+        address: document.getElementById("pAddr").value.trim(),
+        cardHint: document.getElementById("pCard").value.trim()
+      };
+      fetch("/api/customers", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(u)
+      }).then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+        .then(function (res) {
+          if (!res.ok || !res.d.user) { msg.textContent = "Kaydedilemedi."; return; }
+          USER = res.d.user;
+          try { localStorage.setItem("verdona_user", JSON.stringify(USER)); } catch (e) {}
+          renderAccButton();
+          msg.textContent = "Kaydedildi.";
+        }).catch(function () { msg.textContent = "Bağlantı hatası."; });
+    }
+
+    function logoutUser() {
+      USER = null;
+      try { localStorage.removeItem("verdona_user"); } catch (e) {}
+      renderAccButton();
+      closeModals();
+    }
+
+    function renderCart() {
+      var qty = 0, sum = 0;
+      for (var i = 0; i < CART.length; i++) {
+        var q = Number(CART[i].qty || 1);
+        qty += q;
+        sum += priceNum(CART[i].price) * q;
       }
-
-      function cartTotal() {
-        return cart.reduce(function (sum, item) {
-          return sum + parsePrice(item.price) * (Number(item.qty) || 1);
-        }, 0);
+      document.getElementById("cartQty").textContent = qty;
+      document.getElementById("cartSum").textContent = fmt(sum);
+      var box = document.getElementById("cartList");
+      if (!CART.length) { box.textContent = "Sepetiniz boş."; return; }
+      var html = "";
+      for (var j = 0; j < CART.length; j++) {
+        html += "<div>• " + CART[j].name + " (" + CART[j].qty + " adet) — " + fmt(CART[j].price) + "</div>";
       }
+      box.innerHTML = html;
+    }
 
-      function saveCart() {
-        try { localStorage.setItem("verdona_cart", JSON.stringify(cart)); } catch (e) {}
+    function openCartModal() {
+      renderAccButton();
+      renderCart();
+      document.getElementById("orderMsg").textContent = "";
+      document.getElementById("cartModal").classList.add("open");
+    }
+
+    function addBag(id) {
+      var p = PRODUCTS.find(function (x) { return x.id === id; });
+      if (!p) return;
+      var ex = CART.find(function (x) { return x.id === id; });
+      if (ex) ex.qty = Number(ex.qty || 1) + 1;
+      else CART.push({ id: p.id, name: p.name, price: p.price, qty: 1 });
+      try { localStorage.setItem("verdona_cart", JSON.stringify(CART)); } catch (e) {}
+      renderCart();
+      openCartModal();
+    }
+
+    function sendOrder() {
+      var name = document.getElementById("oName").value.trim();
+      var phone = document.getElementById("oPhone").value.trim();
+      var addr = document.getElementById("oAddr").value.trim();
+      var msg = document.getElementById("orderMsg");
+      if (!CART.length) { msg.textContent = "Sepet boş."; return; }
+      if (!name || !phone || !addr) { msg.textContent = "Ad, telefon ve adres girin."; return; }
+      fetch(DB_URL + "/orders.json", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          customerEmail: (USER && USER.email) || "Misafir",
+          customerName: name,
+          customerPhone: phone,
+          customerAddress: addr,
+          paymentMethod: "IBAN / Havale",
+          shipped: false,
+          items: CART,
+          createdAt: Date.now()
+        })
+      }).then(function () {
+        CART = [];
+        try { localStorage.setItem("verdona_cart", "[]"); } catch (e) {}
         renderCart();
+        msg.textContent = "Siparişiniz alındı.";
+      });
+    }
+
+    function renderProducts() {
+      document.getElementById("prodCount").textContent = PRODUCTS.length + " ürün";
+      var g = document.getElementById("prodGrid");
+      if (!PRODUCTS.length) {
+        g.innerHTML = '<p class="muted">Henüz ürün yok.</p>';
+        return;
       }
-
-      function updateBadge() {
-        var qty = cart.reduce(function (sum, item) { return sum + (Number(item.qty) || 1); }, 0);
-        document.getElementById("cartCount").textContent = qty;
-        document.getElementById("drawerTotal").textContent = fmtTL(cartTotal());
+      var h = "";
+      for (var i = 0; i < PRODUCTS.length; i++) {
+        var p = PRODUCTS[i];
+        h += '<div class="card">';
+        if (p.image) h += '<img src="' + p.image + '" alt="" />';
+        h += '<div class="card-body"><strong>' + (p.name || "") + '</strong><span class="muted">' + (p.desc || "") + '</span></div>';
+        h += '<div class="card-foot"><span class="price">' + fmt(p.price) + '</span><button class="btn-gold" type="button" onclick="addBag(\'' + p.id + '\')">Sepete Ekle</button></div>';
+        h += '</div>';
       }
+      g.innerHTML = h;
+    }
 
-      function openCart() {
-        document.getElementById("cartDrawer").classList.add("open");
-        document.getElementById("drawerBackdrop").classList.add("open");
-      }
+    renderAccButton();
+    renderCart();
+    renderProducts();
 
-      function closeCart() {
-        document.getElementById("cartDrawer").classList.remove("open");
-        document.getElementById("drawerBackdrop").classList.remove("open");
-      }
-
-      window.addToCart = function (id) {
-        var prod = products.find(function (p) { return p.id === id; });
-        if (!prod) return;
-        var stock = typeof prod.stock === "number" ? prod.stock : 1;
-        if (stock <= 0) { alert("Bu ürünün stoğu tükenmiştir."); return; }
-        var found = cart.find(function (i) { return i.id === id; });
-        var curQty = found ? (Number(found.qty) || 1) : 0;
-        if (curQty + 1 > stock) { alert("Stokta en fazla " + stock + " adet bulunuyor."); return; }
-        if (found) found.qty = curQty + 1;
-        else cart.push({ id: prod.id, name: prod.name, price: prod.price, qty: 1 });
-        saveCart();
-        openCart();
-      };
-
-      window.changeQty = function (id, delta) {
-        var idx = cart.findIndex(function (i) { return i.id === id; });
-        if (idx === -1) return;
-        var next = (Number(cart[idx].qty) || 1) + delta;
-        if (next <= 0) cart.splice(idx, 1);
-        else cart[idx].qty = next;
-        saveCart();
-      };
-
-      function renderCart() {
-        updateBadge();
-        var box = document.getElementById("cartItems");
-        if (!cart.length) {
-          box.innerHTML = '<p style="color:#b5b3bd;font-size:14px;">Sepetiniz şu an boş.</p>';
-          return;
-        }
-        box.innerHTML = cart.map(function (item) {
-          return '<div class="cart-item">' +
-            '<div><div style="font-weight:700;font-size:14px;">' + esc(item.name) + '</div>' +
-            '<div style="color:#e2c07d;font-size:13px;">' + fmtTL(item.price) + '</div></div>' +
-            '<div class="qty-box">' +
-              '<button class="qty-btn" type="button" onclick="changeQty(\'' + esc(item.id) + '\', -1)">−</button>' +
-              '<span style="font-weight:700;min-width:18px;text-align:center;">' + item.qty + '</span>' +
-              '<button class="qty-btn" type="button" onclick="changeQty(\'' + esc(item.id) + '\', 1)">+</button>' +
-            '</div></div>';
-        }).join("");
-      }
-
-      function renderProducts() {
-        document.getElementById("productCountText").textContent = products.length + " ürün";
-        var grid = document.getElementById("productsGrid");
-        if (!products.length) {
-          grid.innerHTML = '<p style="color:#b5b3bd;font-size:14px;">Henüz yayında ürün bulunmuyor.</p>';
-          return;
-        }
-        grid.innerHTML = products.map(function (p) {
-          var stock = typeof p.stock === "number" ? p.stock : 1;
-          var stockHtml = stock > 0
-            ? '<div class="stock-note">Stokta ' + stock + ' adet</div>'
-            : '<div class="stock-note out">Stok Tükendi</div>';
-          return '<article class="card">' +
-            '<div class="card-img-wrap"><img src="' + esc(p.image || "") + '" alt="' + esc(p.name) + '" loading="lazy" /></div>' +
-            '<div class="card-body"><h3 class="card-title">' + esc(p.name) + '</h3>' +
-            '<p class="card-desc">' + esc(p.desc || "") + '</p>' + stockHtml + '</div>' +
-            '<div class="card-foot"><span class="price">' + fmtTL(p.price) + '</span>' +
-            '<button class="btn btn-gold" type="button" ' + (stock <= 0 ? "disabled" : "") + ' onclick="addToCart(\'' + esc(p.id) + '\')">' +
-            (stock <= 0 ? "Tükendi" : "Sepete Ekle") + '</button></div></article>';
-        }).join("");
-      }
-
-      function loadProducts() {
-        fetch(DB_URL + "/products.json")
+    fetch(DB_URL + "/products.json")
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (!d) { PRODUCTS = []; renderProducts(); return; }
+        PRODUCTS = Object.keys(d).map(function (k) {
+          var item = d[k] || {};
+          item.id = k;
+          return item;
+        });
+        renderProducts();
+      });
+  </script>
+</body>
+</html>
