@@ -104,6 +104,8 @@
     .product-info { flex: 1; }
     .product-title { font-weight: 600; font-size: 15px; }
     .product-price { color: #e2c07d; font-size: 14px; margin-top: 3px; }
+    .product-stock { font-size: 13px; color: #4ade80; margin-top: 3px; }
+    .product-stock.out { color: #f87171; font-weight: 600; }
     .order-item { padding: 14px 0; border-bottom: 1px solid #2a2a2a; font-size: 14px; line-height: 1.5; }
     .order-item:last-child { border-bottom: none; }
     .order-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
@@ -163,6 +165,9 @@
 
           <label for="bagPrice">Fiyat (TL)</label>
           <input id="bagPrice" type="text" placeholder="Örn: 2.450 TL" />
+
+          <label for="bagStock">Stok Adedi</label>
+          <input id="bagStock" type="number" min="0" step="1" placeholder="Örn: 5" />
 
           <label for="bagDesc">Açıklama / Renk Bilgisi</label>
           <textarea id="bagDesc" placeholder="Örn: Bordo suni deri, omuz ve çapraz askılı"></textarea>
@@ -239,6 +244,7 @@
 
     const bagName = document.getElementById("bagName");
     const bagPrice = document.getElementById("bagPrice");
+    const bagStock = document.getElementById("bagStock");
     const bagDesc = document.getElementById("bagDesc");
     const bagPhoto = document.getElementById("bagPhoto");
     const previewBox = document.getElementById("previewBox");
@@ -447,6 +453,8 @@
     saveBtn.addEventListener("click", async () => {
       const name = bagName.value.trim();
       const price = bagPrice.value.trim();
+      const stockRaw = bagStock.value.trim();
+      const stock = stockRaw === "" ? 1 : Math.max(0, parseInt(stockRaw, 10) || 0);
       const desc = bagDesc.value.trim();
 
       saveMsg.classList.remove("error");
@@ -466,6 +474,7 @@
           body: JSON.stringify({
             name,
             price,
+            stock,
             desc,
             image: compressedBase64,
             createdAt: Date.now()
@@ -476,6 +485,7 @@
 
         bagName.value = "";
         bagPrice.value = "";
+        bagStock.value = "";
         bagDesc.value = "";
         bagPhoto.value = "";
         compressedBase64 = "";
@@ -506,6 +516,11 @@
 
         productList.innerHTML = "";
         items.forEach((item) => {
+          const stockNum = typeof item.stock === "number" ? item.stock : 1;
+          const stockHtml = stockNum > 0
+            ? `<div class="product-stock">Stok: ${stockNum} adet</div>`
+            : `<div class="product-stock out">Stok Tükendi (0 adet)</div>`;
+
           const div = document.createElement("div");
           div.className = "product-item";
           div.innerHTML = `
@@ -513,6 +528,7 @@
             <div class="product-info">
               <div class="product-title">${escapeHtml(item.name)}</div>
               <div class="product-price">${escapeHtml(item.price)}</div>
+              ${stockHtml}
               <button class="btn-danger" type="button" onclick="deleteProduct('${item.id}')">Sil</button>
             </div>
           `;
