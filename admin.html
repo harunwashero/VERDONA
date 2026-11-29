@@ -21,7 +21,7 @@
     button {
       width: 100%; padding: 13px; border: none; border-radius: 10px;
       background: #e2c07d; color: #111; font-weight: 700; font-size: 15px;
-      cursor: pointer; margin-top: 14px;
+      cursor: pointer; margin-top: 14px; touch-action: manipulation;
     }
     button:disabled { opacity: 0.5; cursor: not-allowed; }
     .nav-grid {
@@ -133,20 +133,20 @@
       <p style="color:#aaa; font-size:14px; margin:0 0 10px;">Yönetim paneline erişmek için şifrenizi girin.</p>
       <label for="passInput">Admin Şifresi</label>
       <input id="passInput" type="password" placeholder="Şifrenizi yazın" />
-      <button id="loginBtn" type="button">Giriş Yap</button>
+      <button id="loginBtn" type="button" onclick="adminLogin()">Giriş Yap</button>
       <div id="loginMsg" class="status error"></div>
     </div>
 
     <div id="panelBox" class="hidden">
       <div class="nav-grid">
-        <button class="nav-tab-btn active" id="tabOrdersBtn" type="button">
+        <button class="nav-tab-btn active" id="tabOrdersBtn" type="button" onclick="switchTab('orders')">
           <span>Gelen Siparişler</span>
           <span class="count-badge" id="orderCountBadge">0</span>
         </button>
-        <button class="nav-tab-btn" id="tabUploadBtn" type="button">
+        <button class="nav-tab-btn" id="tabUploadBtn" type="button" onclick="switchTab('upload')">
           <span>Ürün Yükle</span>
         </button>
-        <button class="nav-tab-btn" id="tabStatsBtn" type="button">
+        <button class="nav-tab-btn" id="tabStatsBtn" type="button" onclick="openStatsTab()">
           <span>İstatistikler</span>
         </button>
       </div>
@@ -174,13 +174,13 @@
           <textarea id="bagDesc" placeholder="Örn: Bordo suni deri, omuz ve çapraz askılı"></textarea>
 
           <label for="bagPhoto">Galeriden Fotoğraf Seç</label>
-          <input id="bagPhoto" type="file" accept="image/*" />
+          <input id="bagPhoto" type="file" accept="image/*" onchange="handlePhoto(event)" />
 
           <div id="previewBox" class="preview-box hidden">
             <img id="previewImg" alt="Önizleme" />
           </div>
 
-          <button id="saveBtn" type="button">Ürünü Yayına Al</button>
+          <button id="saveBtn" type="button" onclick="saveProduct()">Ürünü Yayına Al</button>
           <div id="saveMsg" class="status"></div>
         </div>
 
@@ -224,125 +224,87 @@
   </div>
 
   <script>
-    const ADMIN_PASS = "WazEsx159++";
-    const DB_URL = "https://verdona-c6925-default-rtdb.firebaseio.com";
+    var ADMIN_PASS = "WazEsx159++";
+    var DB_URL = "https://verdona-c6925-default-rtdb.firebaseio.com";
+    var compressedBase64 = "";
+    var allOrders = [];
 
-    const loginBox = document.getElementById("loginBox");
-    const panelBox = document.getElementById("panelBox");
-    const passInput = document.getElementById("passInput");
-    const loginBtn = document.getElementById("loginBtn");
-    const loginMsg = document.getElementById("loginMsg");
-
-    const tabOrdersBtn = document.getElementById("tabOrdersBtn");
-    const tabUploadBtn = document.getElementById("tabUploadBtn");
-    const tabStatsBtn = document.getElementById("tabStatsBtn");
-    const sectionOrders = document.getElementById("sectionOrders");
-    const sectionUpload = document.getElementById("sectionUpload");
-    const sectionStats = document.getElementById("sectionStats");
-
-    const orderCountBadge = document.getElementById("orderCountBadge");
-    const orderList = document.getElementById("orderList");
-
-    const bagName = document.getElementById("bagName");
-    const bagPrice = document.getElementById("bagPrice");
-    const bagStock = document.getElementById("bagStock");
-    const bagDesc = document.getElementById("bagDesc");
-    const bagPhoto = document.getElementById("bagPhoto");
-    const previewBox = document.getElementById("previewBox");
-    const previewImg = document.getElementById("previewImg");
-    const saveBtn = document.getElementById("saveBtn");
-    const saveMsg = document.getElementById("saveMsg");
-    const productList = document.getElementById("productList");
-
-    const statMonthly = document.getElementById("statMonthly");
-    const statYearly = document.getElementById("statYearly");
-    const statTotalRevenue = document.getElementById("statTotalRevenue");
-    const statTotalOrders = document.getElementById("statTotalOrders");
-    const statShippedOrders = document.getElementById("statShippedOrders");
-    const statPendingOrders = document.getElementById("statPendingOrders");
-
-    let compressedBase64 = "";
-    let allOrders = [];
+    function byId(id) { return document.getElementById(id); }
 
     function escapeHtml(str) {
-      return String(str == null ? "" : str).replace(/[&<>"']/g, (m) => ({
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#39;"
-      }[m]));
+      return String(str == null ? "" : str).replace(/[&<>"']/g, function (m) {
+        return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m];
+      });
     }
-
-    function switchTab(tab) {
-      sectionOrders.classList.toggle("hidden", tab !== "orders");
-      sectionUpload.classList.toggle("hidden", tab !== "upload");
-      sectionStats.classList.toggle("hidden", tab !== "stats");
-
-      tabOrdersBtn.classList.toggle("active", tab === "orders");
-      tabUploadBtn.classList.toggle("active", tab === "upload");
-      tabStatsBtn.classList.toggle("active", tab === "stats");
-    }
-
-    tabOrdersBtn.addEventListener("click", () => switchTab("orders"));
-    tabUploadBtn.addEventListener("click", () => switchTab("upload"));
-    tabStatsBtn.addEventListener("click", () => {
-      updateStats(allOrders);
-      switchTab("stats");
-    });
-
-    function openPanel() {
-      loginBox.classList.add("hidden");
-      panelBox.classList.remove("hidden");
-      loadOrders();
-      loadProducts();
-    }
-
-    if (sessionStorage.getItem("verdona_auth") === "1") {
-      openPanel();
-    }
-
-    loginBtn.addEventListener("click", () => {
-      if (passInput.value === ADMIN_PASS) {
-        sessionStorage.setItem("verdona_auth", "1");
-        loginMsg.textContent = "";
-        openPanel();
-      } else {
-        loginMsg.textContent = "Şifre hatalı, tekrar deneyin.";
-      }
-    });
 
     function parsePriceNumber(raw) {
-      const cleaned = String(raw || "").replace(/[^\d.,]/g, "").replace(/\.(?=\d{3}(\D|$))/g, "").replace(",", ".");
-      const num = parseFloat(cleaned);
+      var cleaned = String(raw || "").replace(/[^\d.,]/g, "").replace(/\.(?=\d{3}(\D|$))/g, "").replace(",", ".");
+      var num = parseFloat(cleaned);
       return Number.isFinite(num) ? num : 0;
     }
 
     function formatTL(amount) {
-      return amount.toLocaleString("tr-TR", { maximumFractionDigits: 0 }) + " TL";
+      return Number(amount || 0).toLocaleString("tr-TR", { maximumFractionDigits: 0 }) + " TL";
+    }
+
+    function switchTab(tab) {
+      byId("sectionOrders").classList.toggle("hidden", tab !== "orders");
+      byId("sectionUpload").classList.toggle("hidden", tab !== "upload");
+      byId("sectionStats").classList.toggle("hidden", tab !== "stats");
+
+      byId("tabOrdersBtn").classList.toggle("active", tab === "orders");
+      byId("tabUploadBtn").classList.toggle("active", tab === "upload");
+      byId("tabStatsBtn").classList.toggle("active", tab === "stats");
+    }
+
+    function openStatsTab() {
+      updateStats(allOrders);
+      switchTab("stats");
+    }
+
+    function openPanel() {
+      byId("loginBox").classList.add("hidden");
+      byId("panelBox").classList.remove("hidden");
+      loadOrders();
+      loadProducts();
+    }
+
+    function adminLogin() {
+      var inputVal = byId("passInput").value;
+      if (inputVal === ADMIN_PASS) {
+        try { sessionStorage.setItem("verdona_auth", "1"); } catch (e) {}
+        byId("loginMsg").textContent = "";
+        openPanel();
+      } else {
+        byId("loginMsg").textContent = "Şifre hatalı, tekrar deneyin.";
+      }
     }
 
     function updateStats(orders) {
-      const now = new Date();
-      const currentMonth = now.getMonth();
-      const currentYear = now.getFullYear();
+      var now = new Date();
+      var currentMonth = now.getMonth();
+      var currentYear = now.getFullYear();
 
-      let monthly = 0;
-      let yearly = 0;
-      let totalRevenue = 0;
-      let shippedCount = 0;
+      var monthly = 0;
+      var yearly = 0;
+      var totalRevenue = 0;
+      var shippedCount = 0;
 
-      orders.forEach((order) => {
+      for (var i = 0; i < orders.length; i++) {
+        var order = orders[i];
         if (order.shipped) shippedCount += 1;
 
-        const orderTotal = Array.isArray(order.items)
-          ? order.items.reduce((sum, item) => sum + parsePriceNumber(item.price) * (Number(item.qty) || 1), 0)
-          : 0;
-
+        var orderTotal = 0;
+        if (Array.isArray(order.items)) {
+          for (var j = 0; j < order.items.length; j++) {
+            var item = order.items[j];
+            orderTotal += parsePriceNumber(item.price) * (Number(item.qty) || 1);
+          }
+        }
         totalRevenue += orderTotal;
 
         if (order.createdAt) {
-          const d = new Date(order.createdAt);
+          var d = new Date(order.createdAt);
           if (d.getFullYear() === currentYear) {
             yearly += orderTotal;
             if (d.getMonth() === currentMonth) {
@@ -350,103 +312,110 @@
             }
           }
         }
-      });
+      }
 
-      statMonthly.textContent = formatTL(monthly);
-      statYearly.textContent = formatTL(yearly);
-      statTotalRevenue.textContent = formatTL(totalRevenue);
-      statTotalOrders.textContent = String(orders.length);
-      statShippedOrders.textContent = String(shippedCount);
-      statPendingOrders.textContent = String(Math.max(0, orders.length - shippedCount));
+      byId("statMonthly").textContent = formatTL(monthly);
+      byId("statYearly").textContent = formatTL(yearly);
+      byId("statTotalRevenue").textContent = formatTL(totalRevenue);
+      byId("statTotalOrders").textContent = String(orders.length);
+      byId("statShippedOrders").textContent = String(shippedCount);
+      byId("statPendingOrders").textContent = String(Math.max(0, orders.length - shippedCount));
     }
 
     async function loadOrders() {
-      orderList.innerHTML = "Yükleniyor...";
+      byId("orderList").innerHTML = "Yükleniyor...";
       try {
-        const res = await fetch(`${DB_URL}/orders.json`);
-        const data = await res.json();
+        var res = await fetch(DB_URL + "/orders.json");
+        var data = await res.json();
         if (!data) {
           allOrders = [];
-          orderCountBadge.textContent = "0";
-          orderList.innerHTML = "<p style='color:#999;'>Henüz gelen sipariş yok.</p>";
+          byId("orderCountBadge").textContent = "0";
+          byId("orderList").innerHTML = "<p style='color:#999;'>Henüz gelen sipariş yok.</p>";
           updateStats([]);
           return;
         }
 
         allOrders = Object.entries(data)
-          .map(([id, val]) => ({ id, ...val }))
-          .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+          .map(function (entry) { return Object.assign({ id: entry[0] }, entry[1]); })
+          .sort(function (a, b) { return (b.createdAt || 0) - (a.createdAt || 0); });
 
-        orderCountBadge.textContent = String(allOrders.length);
+        byId("orderCountBadge").textContent = String(allOrders.length);
         updateStats(allOrders);
 
-        orderList.innerHTML = "";
-        allOrders.forEach((order) => {
-          const dateText = order.createdAt
-            ? new Date(order.createdAt).toLocaleString("tr-TR")
-            : "";
-          const itemsHtml = Array.isArray(order.items) && order.items.length
-            ? order.items.map((i) => `• ${escapeHtml(i.name)} (${escapeHtml(String(i.qty || 1))} adet) — ${escapeHtml(String(i.price || ""))}`).join("<br>")
-            : "Ürün detayı bulunamadı.";
+        var html = "";
+        for (var i = 0; i < allOrders.length; i++) {
+          var order = allOrders[i];
+          var dateText = order.createdAt ? new Date(order.createdAt).toLocaleString("tr-TR") : "";
+          var itemsHtml = "Ürün detayı bulunamadı.";
+          if (Array.isArray(order.items) && order.items.length) {
+            itemsHtml = order.items.map(function (it) {
+              return "• " + escapeHtml(it.name) + " (" + escapeHtml(String(it.qty || 1)) + " adet) — " + escapeHtml(String(it.price || ""));
+            }).join("<br>");
+          }
 
-          const shippedBadge = order.shipped
-            ? `<span class="shipped-badge">Gönderildi</span>`
-            : `<span class="order-badge">Bekliyor</span>`;
+          var shippedBadge = order.shipped
+            ? '<span class="shipped-badge">Gönderildi</span>'
+            : '<span class="order-badge">Bekliyor</span>';
 
-          const div = document.createElement("div");
-          div.className = "order-item";
-          div.innerHTML = `
-            <div class="order-head">
-              <span class="order-name">${escapeHtml(order.customerName || "Müşteri")}</span>
-              <div class="badges">
-                ${shippedBadge}
-                <span class="order-badge">${escapeHtml(order.paymentMethod || "Ödeme")}</span>
-              </div>
-            </div>
-            <div class="order-meta">
-              <strong>Tel:</strong> ${escapeHtml(order.customerPhone || "-")}<br>
-              <strong>Adres:</strong> ${escapeHtml(order.customerAddress || "-")}<br>
-              ${dateText ? `<strong>Tarih:</strong> ${escapeHtml(dateText)}` : ""}
-            </div>
-            <div class="order-items-box">${itemsHtml}</div>
-            <div class="btn-row">
-              ${!order.shipped ? `<button class="btn-shipped" type="button" onclick="markShipped('${escapeHtml(order.id)}')">Gönderildi İşaretle</button>` : ""}
-              <button class="btn-small-danger" type="button" onclick="deleteOrder('${escapeHtml(order.id)}')">Siparişi Sil</button>
-            </div>
-          `;
-          orderList.appendChild(div);
-        });
+          html += '<div class="order-item">' +
+            '<div class="order-head">' +
+              '<span class="order-name">' + escapeHtml(order.customerName || "Müşteri") + '</span>' +
+              '<div class="badges">' +
+                shippedBadge +
+                '<span class="order-badge">' + escapeHtml(order.paymentMethod || "Ödeme") + '</span>' +
+              '</div>' +
+            '</div>' +
+            '<div class="order-meta">' +
+              '<strong>Tel:</strong> ' + escapeHtml(order.customerPhone || "-") + '<br>' +
+              '<strong>Adres:</strong> ' + escapeHtml(order.customerAddress || "-") + '<br>' +
+              (dateText ? '<strong>Tarih:</strong> ' + escapeHtml(dateText) : '') +
+            '</div>' +
+            '<div class="order-items-box">' + itemsHtml + '</div>' +
+            '<div class="btn-row">' +
+              (!order.shipped ? '<button class="btn-shipped" type="button" onclick="markShipped(\'' + escapeHtml(order.id) + '\')">Gönderildi İşaretle</button>' : '') +
+              '<button class="btn-small-danger" type="button" onclick="deleteOrder(\'' + escapeHtml(order.id) + '\')">Siparişi Sil</button>' +
+            '</div>' +
+          '</div>';
+        }
+        byId("orderList").innerHTML = html;
       } catch (err) {
-        orderCountBadge.textContent = "!";
-        orderList.innerHTML = "<p style='color:#f87171;'>Siparişler yüklenemedi.</p>";
+        byId("orderCountBadge").textContent = "!";
+        byId("orderList").innerHTML = "<p style='color:#f87171;'>Siparişler yüklenemedi.</p>";
       }
     }
 
     async function restoreOrderStock(order) {
       if (!order || !Array.isArray(order.items) || !order.items.length) return;
 
-      const prodRes = await fetch(`${DB_URL}/products.json`);
-      const prodData = await prodRes.json();
+      var prodRes = await fetch(DB_URL + "/products.json");
+      var prodData = await prodRes.json();
       if (!prodData) return;
 
-      const entries = Object.entries(prodData);
+      var entries = Object.entries(prodData);
 
-      for (const item of order.items) {
-        const addQty = Math.max(1, parseInt(item.qty, 10) || 1);
-        let matchedEntry = null;
+      for (var i = 0; i < order.items.length; i++) {
+        var item = order.items[i];
+        var addQty = Math.max(1, parseInt(item.qty, 10) || 1);
+        var matchedEntry = null;
 
         if (item.id && prodData[item.id]) {
           matchedEntry = [item.id, prodData[item.id]];
         } else if (item.name) {
-          const targetName = String(item.name).trim().toLowerCase();
-          matchedEntry = entries.find(([, p]) => p && String(p.name || "").trim().toLowerCase() === targetName) || null;
+          var targetName = String(item.name).trim().toLowerCase();
+          for (var j = 0; j < entries.length; j++) {
+            var pObj = entries[j][1];
+            if (pObj && String(pObj.name || "").trim().toLowerCase() === targetName) {
+              matchedEntry = entries[j];
+              break;
+            }
+          }
         }
 
         if (matchedEntry) {
-          const [prodId, prodObj] = matchedEntry;
-          const currentStock = Math.max(0, parseInt(prodObj.stock, 10) || 0);
-          const nextStock = currentStock + addQty;
-          await fetch(`${DB_URL}/products/${prodId}.json`, {
+          var prodId = matchedEntry[0];
+          var currentStock = Math.max(0, parseInt(matchedEntry[1].stock, 10) || 0);
+          var nextStock = currentStock + addQty;
+          await fetch(DB_URL + "/products/" + prodId + ".json", {
             method: "PATCH",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ stock: nextStock })
@@ -455,8 +424,8 @@
       }
     }
 
-    window.markShipped = async function(id) {
-      await fetch(`${DB_URL}/orders/${id}.json`, {
+    window.markShipped = async function (id) {
+      await fetch(DB_URL + "/orders/" + id + ".json", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ shipped: true, shippedAt: Date.now() })
@@ -464,44 +433,80 @@
       await loadOrders();
     };
 
-    window.deleteOrder = async function(id) {
+    window.deleteOrder = async function (id) {
       if (!confirm("Bu sipariş kaydını silmek ve ürün adetlerini stoğa geri eklemek istiyor musunuz?")) return;
-      const targetOrder = allOrders.find((o) => o.id === id);
+      var targetOrder = allOrders.find(function (o) { return o.id === id; });
       await restoreOrderStock(targetOrder);
-      await fetch(`${DB_URL}/orders/${id}.json`, { method: "DELETE" });
+      await fetch(DB_URL + "/orders/" + id + ".json", { method: "DELETE" });
       await loadOrders();
       await loadProducts();
     };
 
-    bagPhoto.addEventListener("change", (e) => {
-      const file = e.target.files[0];
+    function handlePhoto(e) {
+      var file = e.target.files && e.target.files[0];
       if (!file) return;
 
-      const reader = new FileReader();
-      reader.onload = (event) => {
-        const img = new Image();
-        img.onload = () => {
-          const maxWidth = 800;
-          const scale = img.width > maxWidth ? maxWidth / img.width : 1;
-          const canvas = document.createElement("canvas");
+      var reader = new FileReader();
+      reader.onload = function (event) {
+        var img = new Image();
+        img.onload = function () {
+          var maxWidth = 800;
+          var scale = img.width > maxWidth ? maxWidth / img.width : 1;
+          var canvas = document.createElement("canvas");
           canvas.width = Math.round(img.width * scale);
           canvas.height = Math.round(img.height * scale);
-          const ctx = canvas.getContext("2d");
+          var ctx = canvas.getContext("2d");
           ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
           compressedBase64 = canvas.toDataURL("image/jpeg", 0.78);
-          previewImg.src = compressedBase64;
-          previewBox.classList.remove("hidden");
+          byId("previewImg").src = compressedBase64;
+          byId("previewBox").classList.remove("hidden");
         };
         img.src = event.target.result;
       };
       reader.readAsDataURL(file);
-    });
+    }
 
-    saveBtn.addEventListener("click", async () => {
-      const name = bagName.value.trim();
-      const price = bagPrice.value.trim();
-      const stockRaw = bagStock.value.trim();
-      const stock = stockRaw === "" ? 1 : Math.max(0, parseInt(stockRaw, 10) || 0);
-      const desc = bagDesc.value.trim();
+    async function saveProduct() {
+      var name = byId("bagName").value.trim();
+      var price = byId("bagPrice").value.trim();
+      var stockRaw = byId("bagStock").value.trim();
+      var stock = stockRaw === "" ? 1 : Math.max(0, parseInt(stockRaw, 10) || 0);
+      var desc = byId("bagDesc").value.trim();
+      var saveMsg = byId("saveMsg");
+      var saveBtn = byId("saveBtn");
 
       saveMsg.classList.remove("error");
+      if (!name || !price || !compressedBase64) {
+        saveMsg.classList.add("error");
+        saveMsg.textContent = "Lütfen çanta adı, fiyat ve fotoğraf seçin.";
+        return;
+      }
+
+      saveBtn.disabled = true;
+      saveMsg.textContent = "Kaydediliyor...";
+
+      try {
+        var res = await fetch(DB_URL + "/products.json", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            name: name,
+            price: price,
+            stock: stock,
+            inCartCount: 0,
+            desc: desc,
+            image: compressedBase64,
+            createdAt: Date.now()
+          })
+        });
+
+        if (!res.ok) throw new Error("Kayıt başarısız");
+
+        byId("bagName").value = "";
+        byId("bagPrice").value = "";
+        byId("bagStock").value = "";
+        byId("bagDesc").value = "";
+        byId("bagPhoto").value = "";
+        compressedBase64 = "";
+        byId("previewBox").classList.add("hidden");
+        saveMsg.textC
