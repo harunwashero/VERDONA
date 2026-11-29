@@ -241,7 +241,6 @@
       border-radius: 18px;
       color: var(--muted);
     }
-    /* Compact dynamic cart popover */
     .drawer-backdrop {
       position: fixed;
       inset: 0;
@@ -295,7 +294,7 @@
     }
     .drawer-items {
       overflow-y: auto;
-      max-height: min(340px, calc(100dvh - 235px));
+      max-height: min(340px, calc(100dvh - 265px));
       padding: 6px 0;
       transition: max-height 0.25s ease;
     }
@@ -334,6 +333,15 @@
       font-size: 13px;
       cursor: pointer;
     }
+    .drawer-total {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 14px;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+    .drawer-total strong { color: var(--gold-light); font-size: 16px; }
     .drawer-foot {
       border-top: 1px solid var(--border);
       padding-top: 12px;
@@ -444,6 +452,16 @@
       color: var(--text);
       font-size: 14px;
     }
+    .card-note {
+      font-size: 12px;
+      color: var(--muted);
+      background: rgba(200, 169, 126, 0.08);
+      border: 1px solid rgba(200, 169, 126, 0.22);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      line-height: 1.45;
+    }
     .row-2 {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -515,6 +533,10 @@
     </div>
     <div class="drawer-items" id="cartItems"></div>
     <div class="drawer-foot">
+      <div class="drawer-total">
+        <span>Ara Toplam</span>
+        <strong id="drawerTotal">0 TL</strong>
+      </div>
       <button class="checkout-btn" id="checkoutBtn" type="button">Siparişi Tamamla</button>
     </div>
   </aside>
@@ -556,9 +578,16 @@
       </div>
 
       <div id="cardPanel" style="display:none;">
+        <div class="card-note">
+          Kart bilgileriniz tarayıcıda veya veritabanında saklanmaz. Siparişiniz kart talebi olarak kaydedilir ve onay sonrası ödeme bağlantısı/bilgisi iletilir.
+        </div>
         <div class="field-group">
-          <label for="cardNumber">Kart Numarası</label>
-          <input id="cardNumber" type="text" placeholder="0000 0000 0000 0000" maxlength="19" />
+          <label for="cardHolder">Kart Üzerindeki İsim</label>
+          <input id="cardHolder" type="text" placeholder="Örn: AYŞE YILMAZ" />
+        </div>
+        <div class="field-group">
+          <label for="cardNumber">Kart Numarası (İlk/Son Hane Kontrolü)</label>
+          <input id="cardNumber" type="text" inputmode="numeric" placeholder="0000 0000 0000 0000" maxlength="19" />
         </div>
         <div class="row-2">
           <div class="field-group">
@@ -567,7 +596,7 @@
           </div>
           <div class="field-group">
             <label for="cardCvv">CVV</label>
-            <input id="cardCvv" type="text" placeholder="123" maxlength="4" />
+            <input id="cardCvv" type="text" inputmode="numeric" placeholder="123" maxlength="4" />
           </div>
         </div>
       </div>
@@ -582,6 +611,7 @@
     const productGrid = document.getElementById("productGrid");
     const cartCountEl = document.getElementById("cartCount");
     const cartItemsEl = document.getElementById("cartItems");
+    const drawerTotalEl = document.getElementById("drawerTotal");
     const cartDrawer = document.getElementById("cartDrawer");
     const drawerBackdrop = document.getElementById("drawerBackdrop");
     const openCartBtn = document.getElementById("openCartBtn");
@@ -604,6 +634,20 @@
     let cart = JSON.parse(localStorage.getItem("verdona_cart") || "[]");
     let selectedMethod = "IBAN / Havale";
 
+    function parsePriceNumber(raw) {
+      const cleaned = String(raw || "").replace(/[^\d.,]/g, "").replace(/\.(?=\d{3}(\D|$))/g, "").replace(",", ".");
+      const num = parseFloat(cleaned);
+      return Number.isFinite(num) ? num : 0;
+    }
+
+    function formatTL(amount) {
+      return amount.toLocaleString("tr-TR", { maximumFractionDigits: 0 }) + " TL";
+    }
+
+    function calcCartTotal() {
+      return cart.reduce((sum, item) => sum + parsePriceNumber(item.price) * (Number(item.qty) || 1), 0);
+    }
+
     function saveCart() {
       localStorage.setItem("verdona_cart", JSON.stringify(cart));
       renderCart();
@@ -612,6 +656,7 @@
     function updateCartBadge() {
       const totalQty = cart.reduce((sum, item) => sum + item.qty, 0);
       cartCountEl.textContent = totalQty;
+      drawerTotalEl.textContent = formatTL(calcCartTotal());
     }
 
     async function adjustInCartCount(productId, delta) {
@@ -740,8 +785,10 @@
       closeDrawer();
       orderSuccess.style.display = "none";
       confirmOrderBtn.style.display = "block";
+      const totalText = formatTL(calcCartTotal());
       modalSummary.innerHTML = "<strong>Seçilen Ürünler:</strong><br>" +
-        cart.map((i) => `• ${escapeHtml(i.name)} (${i.qty} adet) — ${escapeHtml(i.price)}`).join("<br>");
+        cart.map((i) => `• ${escapeHtml(i.name)} (${i.qty} adet) — ${escapeHtml(i.price)}`).join("<br>") +
+        `<div style="margin-top:8px; padding-top:8px; border-top:1px solid rgba(200,169,126,0.2);"><strong>Toplam Tutar:</strong> <span style="color:var(--gold-light);">${escapeHtml(totalText)}</span></div>`;
       checkoutModal.classList.add("open");
     });
 
@@ -789,8 +836,22 @@
         return;
       }
 
+      if (selectedMethod === "Kredi / Banka Kartı") {
+        const holder = document.getElementById("cardHolder").value.trim();
+        const digits = document.getElementById("cardNumber").value.replace(/\D/g, "");
+        const expiry = document.getElementById("cardExpiry").value.trim();
+        const cvv = document.getElementById("cardCvv").value.replace(/\D/g, "");
+
+        if (!holder || digits.length < 15 || !expiry || cvv.length < 3) {
+          alert("Lütfen kart sahibini, kart numarasını, son kullanma tarihini ve CVV kodunu eksiksiz girin.");
+          return;
+        }
+      }
+
       confirmOrderBtn.disabled = true;
       confirmOrderBtn.textContent = "Kaydediliyor...";
+
+      const totalAmount = calcCartTotal();
 
       try {
         await fetch(`${DB_URL}/orders.json`, {
@@ -801,6 +862,7 @@
             customerPhone: phone,
             customerAddress: address,
             paymentMethod: selectedMethod,
+            totalAmount,
             shipped: false,
             items: cart.map(({ id, name, price, qty }) => ({ id, name, price, qty })),
             createdAt: Date.now()
@@ -827,12 +889,17 @@
           }
         }
 
+        document.getElementById("cardHolder").value = "";
+        document.getElementById("cardNumber").value = "";
+        document.getElementById("cardExpiry").value = "";
+        document.getElementById("cardCvv").value = "";
+
         cart = [];
         saveCart();
         await loadProducts();
         confirmOrderBtn.style.display = "none";
         orderSuccess.style.display = "block";
-        orderSuccess.innerHTML = `Sipariş talebiniz alındı, teşekkür ederiz.<br><span style="color:var(--muted); font-size:12px;">Ödeme yöntemi: ${escapeHtml(selectedMethod)}</span>`;
+        orderSuccess.innerHTML = `Sipariş talebiniz alındı, teşekkür ederiz.<br><span style="color:var(--muted); font-size:12px;">Ödeme yöntemi: ${escapeHtml(selectedMethod)} • Toplam: ${escapeHtml(formatTL(totalAmount))}</span>`;
       } catch {
         alert("Sipariş kaydedilirken bir sorun oluştu.");
       } finally {
