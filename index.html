@@ -1,55 +1,519 @@
 <!doctype html>
 <html lang="tr">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#0B0B0C"><meta name="description" content="VERDONA — Zamansız çanta tasarımları. Her detayda senin imzan.">
-<title>VERDONA — Zamansız Çanta Tasarımları</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;1,500;1,600&display=swap" rel="stylesheet">
-<style>
-:root{--ink:#0B0B0C;--gold:#C8A97E;--gold-light:#ead5b2;--paper:#f4f0e9;--muted:#a9a39a;--line:rgba(200,169,126,.2);--ease:cubic-bezier(.22,1,.36,1);--spring:cubic-bezier(.2,.85,.25,1.2)}
-*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:105px}body{margin:0;background:var(--ink);color:var(--paper);font-family:'DM Sans',sans-serif;-webkit-font-smoothing:antialiased}body.drawer-open{overflow:hidden}a{color:inherit;text-decoration:none}button{font:inherit}button,a{-webkit-tap-highlight-color:transparent}button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offset:4px}
-.announcement{height:31px;overflow:hidden;background:var(--gold);color:#15120e;display:flex;align-items:center;white-space:nowrap;font-size:9px;letter-spacing:2.3px;font-weight:700}.marquee-track{display:flex;width:max-content;animation:marquee 28s linear infinite}.marquee-group{display:flex;flex-shrink:0;align-items:center}.marquee span{padding:0 27px}.marquee .star{font-size:12px;color:#6f542f}@keyframes marquee{to{transform:translateX(-50%)}}
-.site-header{height:76px;position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-content:space-between;padding:0 clamp(20px,7vw,100px);background:rgba(11,11,12,.72);border-bottom:1px solid rgba(200,169,126,.15);backdrop-filter:blur(22px) saturate(145%);-webkit-backdrop-filter:blur(22px) saturate(145%);transition:background .45s var(--ease),height .45s var(--ease)}.logo{font-size:23px;font-weight:700;letter-spacing:5px}.main-nav{display:flex;gap:clamp(18px,3vw,42px);font-size:9px;letter-spacing:1.8px;color:#d8d1c7}.main-nav a,.locale{transition:color .3s}.main-nav a:hover,.locale:hover{color:var(--gold)}.header-actions{display:flex;align-items:center;gap:17px}.locale{font-size:10px;letter-spacing:1.2px;color:#e4ded5}.bag-trigger{width:38px;height:38px;display:grid;place-items:center;position:relative;border:1px solid rgba(200,169,126,.28);border-radius:50%;background:rgba(200,169,126,.05);color:var(--gold-light);cursor:pointer;transition:background .35s var(--ease),transform .35s var(--spring),border-color .35s}.bag-trigger:hover{background:rgba(200,169,126,.16);border-color:var(--gold);transform:translateY(-2px)}.bag-trigger svg{width:17px;height:17px}.bag-count{position:absolute;right:-5px;top:-5px;min-width:17px;height:17px;padding:0 4px;display:grid;place-items:center;border-radius:20px;background:var(--gold);color:#17130e;font-size:9px;font-weight:700;border:2px solid var(--ink)}
-.hero{min-height:min(740px,calc(100svh - 107px));position:relative;isolation:isolate;display:flex;align-items:center;padding:clamp(70px,10vw,140px) clamp(24px,10vw,150px);overflow:hidden;background:linear-gradient(90deg,rgba(8,8,8,.96) 0%,rgba(8,8,8,.78) 40%,rgba(8,8,8,.08) 100%),url('https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=1800&q=85') center 48%/cover no-repeat}.hero:before{content:"";position:absolute;z-index:-1;inset:-30%;pointer-events:none;background:radial-gradient(ellipse at 26% 55%,rgba(200,169,126,.2),transparent 35%),radial-gradient(ellipse at 80% 15%,rgba(200,169,126,.09),transparent 32%);filter:blur(30px);animation:ambient 13s ease-in-out infinite alternate}.hero:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,rgba(11,11,12,.48),transparent 28%,transparent 75%,rgba(11,11,12,.12));pointer-events:none}@keyframes ambient{from{transform:translate3d(-2%,1%,0) scale(.96);opacity:.65}to{transform:translate3d(3%,-2%,0) scale(1.08);opacity:1}}.hero-content{max-width:570px;animation:heroEnter 1.15s var(--ease) both}.hero-content>*{opacity:0;animation:heroEnter 1s var(--ease) forwards}.hero-content .eyebrow{animation-delay:.12s}.hero-content h1{animation-delay:.25s}.hero-content p{animation-delay:.4s}.hero-content .hero-actions{animation-delay:.55s}@keyframes heroEnter{from{opacity:0;transform:translateY(34px)}to{opacity:1;transform:translateY(0)}}.eyebrow{color:var(--gold);font-size:9px;letter-spacing:3.2px;font-weight:600}.hero h1{font:clamp(53px,7.5vw,94px)/1.03 'Playfair Display',serif;letter-spacing:-2px;margin:25px 0 20px}.hero h1 em,.intro h2 em,.statement h2 em{color:var(--gold);font-weight:500}.hero p{max-width:380px;color:#d0cbc3;font-size:13px;line-height:1.9}.hero-actions{display:flex;gap:12px;flex-wrap:wrap}.btn{position:relative;isolation:isolate;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:49px;padding:0 24px;background:var(--gold);color:#15120e;font-size:9px;font-weight:700;letter-spacing:1.7px;border:1px solid var(--gold);cursor:pointer;transition:transform .45s var(--spring),background .35s,border-color .35s}.btn:before,.item button:before{content:"";position:absolute;z-index:-1;top:-50%;left:-75%;width:42%;height:200%;transform:skewX(-22deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.5),transparent);animation:shimmer 3s ease-in-out infinite}.btn:hover{transform:translateY(-3px);background:var(--gold-light);border-color:var(--gold-light)}@keyframes shimmer{0%,55%{left:-80%}100%{left:140%}}.btn-ghost{background:transparent;color:var(--paper);border-color:rgba(244,240,233,.35)}.btn-ghost:hover{background:rgba(255,255,255,.08);border-color:var(--gold);color:var(--gold-light)}
-.intro{text-align:center;padding:clamp(78px,10vw,130px) 22px;border-bottom:1px solid var(--line)}.intro h2,.statement h2{font:clamp(39px,5vw,58px)/1.15 'Playfair Display',serif;margin:20px 0}.intro p{max-width:550px;margin:0 auto;color:var(--muted);line-height:1.95;font-size:12px}
-.shop{padding:clamp(70px,9vw,110px) clamp(20px,7vw,100px)}.shop-heading{display:flex;align-items:end;justify-content:space-between;gap:20px;margin-bottom:35px}.shop h2{font:clamp(35px,4.5vw,52px) 'Playfair Display',serif;margin:13px 0 0}.shop-note{color:var(--muted);font-size:10px;letter-spacing:1px}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(12px,2vw,25px)}.item{min-width:0;position:relative;padding:0 0 18px;border:1px solid transparent;transition:border-color .55s var(--ease),box-shadow .55s var(--ease),transform .55s var(--ease);opacity:0;transform:translateY(32px)}.item.is-visible{opacity:1;transform:translateY(0);transition-delay:var(--reveal-delay,0ms)}.item:hover,.item:focus-within{border-color:rgba(200,169,126,.65);box-shadow:0 0 0 1px rgba(200,169,126,.08),0 0 28px rgba(200,169,126,.12);transform:translateY(-5px)}.item-media{position:relative;overflow:hidden;background:#171614;aspect-ratio:.8}.item img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .85s var(--ease)}.item:hover img,.item:focus-within img{transform:scale(1.05)}.item-info{padding:0 13px}.item h3{font:21px 'Playfair Display',serif;margin:15px 0 5px}.item p{color:var(--gold);font-size:11px;letter-spacing:.3px;margin:0 0 13px}.item-actions{display:grid;grid-template-columns:1fr 1fr;gap:7px;max-height:0;opacity:0;overflow:hidden;transform:translateY(8px);transition:max-height .5s var(--ease),opacity .4s var(--ease),transform .5s var(--ease)}.item:hover .item-actions,.item:focus-within .item-actions,.item.is-visible .item-actions:focus-within{max-height:55px;opacity:1;transform:translateY(0)}.item button{position:relative;isolation:isolate;overflow:hidden;background:transparent;border:1px solid rgba(200,169,126,.6);color:var(--gold-light);padding:11px 5px;font-size:8px;letter-spacing:.8px;cursor:pointer;transition:background .35s,color .35s,border-color .35s}.item button:hover{background:var(--gold);color:#17130e;border-color:var(--gold)}.item button:before{animation-duration:3s}.item .quick-view{border-color:rgba(255,255,255,.22);color:#ddd}
-.statement{text-align:center;background:radial-gradient(ellipse at 50% 0%,rgba(200,169,126,.09),transparent 55%),#121211;padding:clamp(75px,9vw,110px) 20px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}.statement p{color:var(--muted);font-size:12px;line-height:1.8}footer{padding:38px clamp(20px,7vw,100px);display:flex;justify-content:space-between;align-items:center;gap:20px;color:#8f8980;font-size:9px;letter-spacing:1.2px}footer .logo{color:var(--paper)}
-/* Cart drawer */
-.drawer-backdrop{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.58);backdrop-filter:blur(5px);opacity:0;visibility:hidden;transition:opacity .4s,visibility .4s}.drawer-backdrop.open{opacity:1;visibility:visible}.cart-drawer{position:fixed;z-index:100;right:0;top:0;height:100dvh;width:min(440px,100%);display:flex;flex-direction:column;background:rgba(17,17,17,.94);border-left:1px solid rgba(200,169,126,.25);backdrop-filter:blur(28px) saturate(145%);-webkit-backdrop-filter:blur(28px) saturate(145%);transform:translateX(105%);transition:transform .65s var(--ease);box-shadow:-25px 0 70px rgba(0,0,0,.35)}.cart-drawer.open{transform:translateX(0)}.drawer-head{display:flex;align-items:center;justify-content:space-between;padding:25px 25px 21px;border-bottom:1px solid var(--line)}.drawer-head h2{font:29px 'Playfair Display',serif;margin:0}.drawer-head small{display:block;color:var(--gold);font-size:8px;letter-spacing:2px;margin-bottom:7px}.icon-btn{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--paper);font-size:19px;cursor:pointer;transition:background .3s,color .3s}.icon-btn:hover{background:var(--gold);color:#111}.cart-lines{flex:1;overflow:auto;padding:12px 25px}.empty-cart{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:var(--muted)}.empty-cart svg{width:39px;height:39px;color:var(--gold);margin-bottom:18px}.empty-cart strong{font:25px 'Playfair Display',serif;color:var(--paper);font-weight:500}.empty-cart p{font-size:11px;line-height:1.8;max-width:230px}.cart-line{display:grid;grid-template-columns:1fr auto;gap:15px;padding:17px 0;border-bottom:1px solid rgba(255,255,255,.08)}.cart-line strong{font:18px 'Playfair Display',serif}.cart-line small{display:block;color:var(--muted);font-size:10px;margin-top:6px}.cart-line .line-price{color:var(--gold);font-size:12px}.line-controls{display:flex;align-items:center;gap:9px;margin-top:12px}.line-controls button{width:25px;height:25px;border:1px solid var(--line);background:transparent;color:var(--paper);cursor:pointer}.line-controls .remove{width:auto;border:0;color:#a99d8c;font-size:10px;text-decoration:underline;margin-left:5px}.drawer-foot{padding:22px 25px 28px;border-top:1px solid var(--line)}.subtotal{display:flex;justify-content:space-between;font-size:12px;margin-bottom:7px}.subtotal strong{font-size:16px;color:var(--gold-light)}.drawer-foot p{color:var(--muted);font-size:9px;line-height:1.6;margin:0 0 17px}.checkout{width:100%}.drawer-foot .demo-note{font-size:9px;color:#827a70;text-align:center;margin:12px 0 0}.toast{position:fixed;z-index:120;left:50%;bottom:24px;transform:translate(-50%,20px);padding:12px 18px;background:#201d18;border:1px solid var(--gold);color:var(--paper);font-size:11px;opacity:0;pointer-events:none;transition:all .4s var(--ease)}.toast.show{opacity:1;transform:translate(-50%,0)}
-@media(max-width:850px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.main-nav{gap:15px}.site-header{padding:0 22px}.hero{background-position:58% center}.hero:before{opacity:.8}}
-@media(max-width:600px){.announcement{height:28px;font-size:8px}.site-header{height:67px;padding:0 18px}.logo{font-size:20px;letter-spacing:4px}.main-nav{display:none}.header-actions{gap:12px}.locale{font-size:9px}.bag-trigger{width:36px;height:36px}.hero{min-height:650px;min-height:calc(88svh - 95px);padding:76px 24px;background-position:61% center;background-image:linear-gradient(90deg,rgba(8,8,8,.93),rgba(8,8,8,.61) 55%,rgba(8,8,8,.25)),url('https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=1800&q=85')}.hero h1{font-size:clamp(51px,13vw,72px);letter-spacing:-1.5px}.hero p{font-size:12px;max-width:310px}.hero-actions{gap:9px}.btn{min-height:47px;padding:0 17px;font-size:8px}.shop{padding:70px 16px}.shop-heading{align-items:start;flex-direction:column;margin-bottom:25px}.shop-note{font-size:9px}.grid{gap:10px}.item{padding-bottom:12px}.item-info{padding:0 9px}.item h3{font-size:18px;margin-top:12px}.item p{font-size:10px}.item-actions{max-height:55px;opacity:1;transform:none;grid-template-columns:1fr}.item button{padding:10px 3px;font-size:8px}.item .quick-view{display:none}.intro h2,.statement h2{font-size:39px}footer{align-items:flex-start;flex-direction:column;padding:32px 20px}.drawer-head{padding:21px 19px}.cart-lines{padding:10px 19px}.drawer-foot{padding:18px 19px 24px}}
-@media(hover:none){.item-actions{max-height:55px;opacity:1;transform:none}.item:hover{transform:none}.item:hover img{transform:none}}
-@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}.item{opacity:1;transform:none}}
-</style>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0B0B0C" />
+  <title>VERDONA — Zamansız Çanta Tasarımları</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Playfair+Display:ital,wght@0,500;0,600;1,400&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --ink: #0B0B0C;
+      --surface: #141416;
+      --card: #19191D;
+      --text: #F5F5F7;
+      --muted: #A1A1AA;
+      --gold: #C8A97E;
+      --gold-light: #EAD5B2;
+      --border: rgba(255, 255, 255, 0.1);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--ink);
+      color: var(--text);
+      font-family: "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    .announcement {
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(90deg, #1b1610, #2b2115, #1b1610);
+      color: var(--gold-light);
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      border-bottom: 1px solid rgba(200, 169, 126, 0.22);
+      padding: 0 12px;
+      text-align: center;
+    }
+    .site-header {
+      height: 76px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(11, 11, 12, 0.85);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px;
+    }
+    .logo {
+      font-family: "Playfair Display", serif;
+      font-size: 22px;
+      letter-spacing: 0.22em;
+      color: var(--gold-light);
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .admin-link {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 12px;
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+      border-radius: 999px;
+      transition: 0.2s;
+    }
+    .admin-link:hover {
+      color: var(--gold-light);
+      border-color: rgba(200, 169, 126, 0.45);
+    }
+    .cart-btn {
+      background: var(--gold);
+      color: var(--ink);
+      border: none;
+      border-radius: 999px;
+      padding: 9px 15px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .hero {
+      min-height: min(680px, calc(100svh - 108px));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 56px 20px;
+      background: radial-gradient(circle at 50% 20%, rgba(200, 169, 126, 0.16), transparent 60%);
+    }
+    .hero-content { max-width: 720px; }
+    .eyebrow {
+      color: var(--gold);
+      text-transform: uppercase;
+      letter-spacing: 0.22em;
+      font-size: 12px;
+      margin-bottom: 14px;
+    }
+    .hero h1 {
+      font-family: "Playfair Display", serif;
+      font-size: clamp(36px, 6vw, 62px);
+      line-height: 1.08;
+      margin: 0 0 18px;
+      font-weight: 500;
+    }
+    .hero p {
+      color: var(--muted);
+      font-size: 16px;
+      line-height: 1.6;
+      margin: 0 auto 28px;
+      max-width: 540px;
+    }
+    .cta-btn {
+      display: inline-block;
+      background: linear-gradient(135deg, var(--gold-light), var(--gold));
+      color: var(--ink);
+      text-decoration: none;
+      font-weight: 700;
+      padding: 14px 26px;
+      border-radius: 999px;
+      font-size: 14px;
+    }
+    .shop {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 40px 20px 90px;
+    }
+    .shop-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+    .shop-head h2 {
+      font-family: "Playfair Display", serif;
+      font-size: 32px;
+      margin: 0;
+      font-weight: 500;
+    }
+    .shop-head p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+      gap: 22px;
+    }
+    .product-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.25s ease, border-color 0.25s ease;
+    }
+    .product-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(200, 169, 126, 0.45);
+    }
+    .product-card img {
+      width: 100%;
+      height: 300px;
+      object-fit: cover;
+      background: #111;
+      display: block;
+    }
+    .product-body {
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+    .product-title {
+      font-size: 18px;
+      font-weight: 600;
+      margin: 0 0 8px;
+    }
+    .product-desc {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.5;
+      margin: 0 0 16px;
+      flex: 1;
+    }
+    .product-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .product-price {
+      color: var(--gold-light);
+      font-weight: 700;
+      font-size: 16px;
+    }
+    .add-btn {
+      background: var(--gold);
+      color: var(--ink);
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 56px 20px;
+      border: 1px dashed var(--border);
+      border-radius: 18px;
+      color: var(--muted);
+    }
+    /* Cart drawer */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: rgba(0, 0, 0, 0.65);
+      display: none;
+    }
+    .drawer-backdrop.open { display: block; }
+    .drawer {
+      position: fixed;
+      top: 0;
+      right: -100%;
+      width: min(410px, 100vw);
+      height: 100vh;
+      z-index: 100;
+      background: var(--surface);
+      border-left: 1px solid var(--border);
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      transition: right 0.28s ease;
+    }
+    .drawer.open { right: 0; }
+    .drawer-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    .drawer-head h3 { margin: 0; font-size: 18px; }
+    .close-btn {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      cursor: pointer;
+    }
+    .drawer-items {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px 0;
+    }
+    .cart-row {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .cart-row img {
+      width: 56px;
+      height: 56px;
+      border-radius: 8px;
+      object-fit: cover;
+    }
+    .cart-info { flex: 1; }
+    .cart-name { font-size: 14px; font-weight: 600; }
+    .cart-sub { font-size: 12px; color: var(--gold-light); margin-top: 2px; }
+    .qty-controls { display: flex; align-items: center; gap: 6px; }
+    .qty-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      cursor: pointer;
+    }
+    .drawer-foot {
+      border-top: 1px solid var(--border);
+      padding-top: 14px;
+    }
+    .checkout-btn {
+      width: 100%;
+      padding: 13px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--gold-light), var(--gold));
+      color: var(--ink);
+      font-weight: 700;
+      font-size: 15px;
+      cursor: pointer;
+    }
+    @media (max-width: 600px) {
+      .announcement { font-size: 11px; }
+      .site-header { padding: 0 14px; }
+      .logo { font-size: 18px; letter-spacing: 0.16em; }
+    }
+  </style>
 </head>
 <body>
-<div class="announcement" aria-label="Duyuru"><div class="marquee-track"><div class="marquee-group"><span>VERDONA DÜNYASINA HOŞ GELDİNİZ</span><span class="star">✦</span><span>YENİ KOLEKSİYONU KEŞFEDİN</span><span class="star">✦</span><span>ZAMANSIZ TASARIM · MODERN ZARAFET</span><span class="star">✦</span></div><div class="marquee-group" aria-hidden="true"><span>VERDONA DÜNYASINA HOŞ GELDİNİZ</span><span class="star">✦</span><span>YENİ KOLEKSİYONU KEŞFEDİN</span><span class="star">✦</span><span>ZAMANSIZ TASARIM · MODERN ZARAFET</span><span class="star">✦</span></div></div></div>
-<header class="site-header"><a class="logo" href="#top" aria-label="VERDONA ana sayfa">VERDONA</a><nav class="main-nav" aria-label="Ana menü"><a href="#koleksiyon">KOLEKSİYON</a><a href="#hikaye">HİKÂYEMİZ</a><a href="#iletisim">İLETİŞİM</a></nav><div class="header-actions"><span class="locale">TR · ₺</span><button class="bag-trigger" type="button" aria-label="Sepetimi aç" aria-controls="cartDrawer" aria-expanded="false" onclick="openCart()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l1 13H4L5 8Z"/><path d="M9 9V6a3 3 0 0 1 6 0v3"/></svg><span class="bag-count" id="bagCount">0</span></button></div></header>
-<main id="top"><section class="hero"><div class="hero-content"><div class="eyebrow">FORM • FONKSİYON • ZARAFET</div><h1>Her detayda<br><em>senin imzan.</em></h1><p>Günün her anına eşlik eden, stilinize kendi yorumunu katan zamansız parçalar.</p><div class="hero-actions"><a class="btn" href="#koleksiyon">KOLEKSİYONU KEŞFET <span>↗</span></a><a class="btn btn-ghost" href="#hikaye">VERDONA'YI TANIYIN</a></div></div></section>
-<section class="intro" id="hikaye"><div class="eyebrow">VERDONA MANIFESTO</div><h2>Trendlerin ötesinde.<br><em>Kendine özgü.</em></h2><p>Görünümün en güçlü tamamlayıcısı, karakterini yansıtan detaylardır. VERDONA, günlük stil için özenle seçilmiş tasarımları bir araya getirir.</p></section>
-<section class="shop" id="koleksiyon"><div class="shop-heading"><div><div class="eyebrow">SEÇKİN PARÇALAR</div><h2>Çanta koleksiyonu</h2></div><div class="shop-note">HER ANINA EŞLİK EDEN ZAMANSIZ PARÇALAR</div></div><div class="grid">
-<article class="item" style="--reveal-delay:0ms"><div class="item-media"><img loading="lazy" src="https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=800&q=85" alt="The Signature omuz çantası"></div><div class="item-info"><h3>The Signature</h3><p>Omuz Çantası · ₺1.290</p><div class="item-actions"><button class="quick-view" onclick="quickView('The Signature','Omuz Çantası','₺1.290')">HIZLI İNCELE</button><button onclick="add('The Signature',1290)">SEPETE EKLE +</button></div></div></article>
-<article class="item" style="--reveal-delay:100ms"><div class="item-media"><img loading="lazy" src="https://images.unsplash.com/photo-1591561954557-26941169b49e?auto=format&fit=crop&w=800&q=85" alt="The Muse el çantası"></div><div class="item-info"><h3>The Muse</h3><p>El Çantası · ₺1.490</p><div class="item-actions"><button class="quick-view" onclick="quickView('The Muse','El Çantası','₺1.490')">HIZLI İNCELE</button><button onclick="add('The Muse',1490)">SEPETE EKLE +</button></div></div></article>
-<article class="item" style="--reveal-delay:200ms"><div class="item-media"><img loading="lazy" src="https://images.unsplash.com/photo-1548036328-c9fa89d128fa?auto=format&fit=crop&w=800&q=85" alt="The Daily çapraz çanta"></div><div class="item-info"><h3>The Daily</h3><p>Çapraz Çanta · ₺1.190</p><div class="item-actions"><button class="quick-view" onclick="quickView('The Daily','Çapraz Çanta','₺1.190')">HIZLI İNCELE</button><button onclick="add('The Daily',1190)">SEPETE EKLE +</button></div></div></article>
-<article class="item" style="--reveal-delay:300ms"><div class="item-media"><img loading="lazy" src="https://images.unsplash.com/photo-1566150905458-1bf1fc113f0d?auto=format&fit=crop&w=800&q=85" alt="The Evening mini çanta"></div><div class="item-info"><h3>The Evening</h3><p>Mini Çanta · ₺990</p><div class="item-actions"><button class="quick-view" onclick="quickView('The Evening','Mini Çanta','₺990')">HIZLI İNCELE</button><button onclick="add('The Evening',990)">SEPETE EKLE +</button></div></div></article>
-</div></section>
-<section class="statement"><div class="eyebrow">LESS, BUT BETTER</div><h2>Az ama <em>öz.</em></h2><p>İyi tasarım, kendini anlatmak için fazlasına ihtiyaç duymaz.</p></section></main>
-<footer id="iletisim"><b class="logo">VERDONA</b><span>YOUR STYLE. YOUR STORY. · © 2026 VERDONA</span><a href="https://www.instagram.com/" target="_blank" rel="noopener">INSTAGRAM ↗</a></footer>
-<div class="drawer-backdrop" id="drawerBackdrop" onclick="closeCart()"></div><aside class="cart-drawer" id="cartDrawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle" aria-hidden="true"><div class="drawer-head"><div><small>VERDONA PRIVATE SELECTION</small><h2 id="drawerTitle">Sepetim <span id="drawerCount" style="color:var(--gold);font-size:17px">(0)</span></h2></div><button class="icon-btn" type="button" aria-label="Sepeti kapat" onclick="closeCart()">×</button></div><div class="cart-lines" id="cartLines"><div class="empty-cart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M5 8h14l1 13H4L5 8Z"/><path d="M9 9V6a3 3 0 0 1 6 0v3"/></svg><strong>Henüz bir şey seçmediniz.</strong><p>Size eşlik edecek zamansız parçaları keşfetmeye başlayın.</p><button class="btn" onclick="closeCart();document.querySelector('#koleksiyon').scrollIntoView({behavior:'smooth'})">KOLEKSİYONU KEŞFET ↗</button></div></div><div class="drawer-foot"><div class="subtotal"><span>Ara toplam</span><strong id="subtotal">₺0</strong></div><p>Kargo ve teslimat bilgileri sipariş aşamasında hesaplanır.</p><button class="btn checkout" onclick="checkoutNotice()">SİPARİŞE DEVAM ET ↗</button><p class="demo-note">Güvenli ödeme altyapısı henüz etkinleştirilmedi.</p></div></aside><div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script>
-const products=[{name:'The Signature',price:1290},{name:'The Muse',price:1490},{name:'The Daily',price:1190},{name:'The Evening',price:990}];let cart=[];let toastTimer;
-const money=n=>'₺'+n.toLocaleString('tr-TR');
-function openCart(){const d=document.getElementById('cartDrawer');d.classList.add('open');document.getElementById('drawerBackdrop').classList.add('open');d.setAttribute('aria-hidden','false');document.querySelector('.bag-trigger').setAttribute('aria-expanded','true');document.body.classList.add('drawer-open');setTimeout(()=>d.querySelector('.icon-btn').focus(),250)}
-function closeCart(){const d=document.getElementById('cartDrawer');d.classList.remove('open');document.getElementById('drawerBackdrop').classList.remove('open');d.setAttribute('aria-hidden','true');document.querySelector('.bag-trigger').setAttribute('aria-expanded','false');document.body.classList.remove('drawer-open');document.querySelector('.bag-trigger').focus()}
-function add(name,price){const found=cart.find(x=>x.name===name);if(found)found.qty++;else cart.push({name,price,qty:1});renderCart();showToast(name+' sepetinize eklendi');}
-function changeQty(name,delta){const p=cart.find(x=>x.name===name);if(!p)return;p.qty+=delta;if(p.qty<=0)cart=cart.filter(x=>x.name!==name);renderCart()}
-function removeItem(name){cart=cart.filter(x=>x.name!==name);renderCart()}
-function renderCart(){const count=cart.reduce((s,p)=>s+p.qty,0),total=cart.reduce((s,p)=>s+p.price*p.qty,0);document.getElementById('bagCount').textContent=count;document.getElementById('drawerCount').textContent='('+count+')';document.getElementById('subtotal').textContent=money(total);const lines=document.getElementById('cartLines');if(!cart.length){lines.innerHTML='<div class="empty-cart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M5 8h14l1 13H4L5 8Z"/><path d="M9 9V6a3 3 0 0 1 6 0v3"/></svg><strong>Henüz bir şey seçmediniz.</strong><p>Size eşlik edecek zamansız parçaları keşfetmeye başlayın.</p><button class="btn" onclick="closeCart();document.querySelector(\'#koleksiyon\').scrollIntoView({behavior:\'smooth\'})">KOLEKSİYONU KEŞFET ↗</button></div>';return}lines.innerHTML=cart.map(p=>`<div class="cart-line"><div><strong>${p.name}</strong><small>VERDONA · Zamansız tasarım</small><div class="line-controls"><button aria-label="${p.name} adet azalt" onclick="changeQty('${p.name}',-1)">−</button><span>${p.qty}</span><button aria-label="${p.name} adet artır" onclick="changeQty('${p.name}',1)">+</button><button class="remove" onclick="removeItem('${p.name}')">Kaldır</button></div></div><span class="line-price">${money(p.price*p.qty)}</span></div>`).join('')}
-function showToast(message){const t=document.getElementById('toast');t.textContent=message;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2400)}
-function quickView(name,type,price){showToast(name+' · '+type+' · '+price)}
-function checkoutNotice(){showToast('Online ödeme bağlantısı henüz kurulmadı.');}
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.getElementById('cartDrawer').classList.contains('open'))closeCart()});
-const cards=document.querySelectorAll('.item');if('IntersectionObserver'in window){const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add('is-visible');observer.unobserve(entry.target)}}),{threshold:.12,rootMargin:'0px 0px -35px 0px'});cards.forEach(card=>observer.observe(card))}else cards.forEach(card=>card.classList.add('is-visible'));
-</script>
-</body></html>
+  <div class="announcement">VERDONA — Yeni Koleksiyon Yayında • Hızlı &amp; Güvenli Gönderim</div>
+
+  <header class="site-header">
+    <a class="logo" href="#top">VERDONA</a>
+    <div class="nav-right">
+      <a class="admin-link" href="admin.html">Admin</a>
+      <button class="cart-btn" id="openCartBtn" type="button">Sepet (<span id="cartCount">0</span>)</button>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="hero-content">
+        <div class="eyebrow">VERDONA ATELIER</div>
+        <h1>Her detayda senin imzan.</h1>
+        <p>Zamansız çizgiler, özenli işçilik ve modern silüetlerle tasarlanan özel çanta koleksiyonunu keşfedin.</p>
+        <a class="cta-btn" href="#koleksiyon">Koleksiyonu İncele</a>
+      </div>
+    </section>
+
+    <section class="shop" id="koleksiyon">
+      <div class="shop-head">
+        <div>
+          <h2>Koleksiyon</h2>
+          <p>Panelden eklenen güncel çanta modelleri canlı olarak listelenir.</p>
+        </div>
+      </div>
+
+      <div class="grid" id="productGrid">
+        <div class="empty-state">Ürünler yükleniyor...</div>
+      </div>
+    </section>
+  </main>
+
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+  <aside class="drawer" id="cartDrawer" aria-label="Sepet">
+    <div class="drawer-head">
+      <h3>Sepetiniz</h3>
+      <button class="close-btn" id="closeCartBtn" type="button">Kapat</button>
+    </div>
+    <div class="drawer-items" id="cartItems"></div>
+    <div class="drawer-foot">
+      <button class="checkout-btn" id="checkoutBtn" type="button">Siparişi Tamamla</button>
+    </div>
+  </aside>
+
+  <script>
+    const DB_URL = "https://verdona-c6925-default-rtdb.firebaseio.com";
+    const productGrid = document.getElementById("productGrid");
+    const cartCountEl = document.getElementById("cartCount");
+    const cartItemsEl = document.getElementById("cartItems");
+    const cartDrawer = document.getElementById("cartDrawer");
+    const drawerBackdrop = document.getElementById("drawerBackdrop");
+    const openCartBtn = document.getElementById("openCartBtn");
+    const closeCartBtn = document.getElementById("closeCartBtn");
+    const checkoutBtn = document.getElementById("checkoutBtn");
+
+    let products = [];
+    let cart = JSON.parse(localStorage.getItem("verdona_cart") || "[]");
+
+    function saveCart() {
+      localStorage.setItem("verdona_cart", JSON.stringify(cart));
+      renderCart();
+    }
+
+    function updateCartBadge() {
+      const totalQty = cart.reduce((sum, item) => sum + item.qty, 0);
+      cartCountEl.textContent = totalQty;
+    }
+
+    function renderCart() {
+      updateCartBadge();
+      if (!cart.length) {
+        cartItemsEl.innerHTML = '<p style="color:#A1A1AA; text-align:center; margin-top:28px;">Sepetiniz şu an boş.</p>';
+        return;
+      }
+
+      cartItemsEl.innerHTML = "";
+      cart.forEach((item, idx) => {
+        const row = document.createElement("div");
+        row.className = "cart-row";
+        row.innerHTML = `
+          <img src="${item.image}" alt="${escapeHtml(item.name)}" />
+          <div class="cart-info">
+            <div class="cart-name">${escapeHtml(item.name)}</div>
+            <div class="cart-sub">${escapeHtml(item.price)}</div>
+          </div>
+          <div class="qty-controls">
+            <button class="qty-btn" type="button" onclick="changeQty(${idx}, -1)">-</button>
+            <span>${item.qty}</span>
+            <button class="qty-btn" type="button" onclick="changeQty(${idx}, 1)">+</button>
+          </div>
+        `;
+        cartItemsEl.appendChild(row);
+      });
+    }
+
+    window.changeQty = function(index, delta) {
+      if (!cart[index]) return;
+      cart[index].qty += delta;
+      if (cart[index].qty <= 0) {
+        cart.splice(index, 1);
+      }
+      saveCart();
+    };
+
+    window.addToCart = function(id) {
+      const found = products.find((p) => p.id === id);
+      if (!found) return;
+
+      const existing = cart.find((c) => c.id === id);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        cart.push({
+          id: found.id,
+          name: found.name,
+          price: found.price,
+          image: found.image,
+          qty: 1
+        });
+      }
+      saveCart();
+      openDrawer();
+    };
+
+    function openDrawer() {
+      cartDrawer.classList.add("open");
+      drawerBackdrop.classList.add("open");
+    }
+
+    function closeDrawer() {
+      cartDrawer.classList.remove("open");
+      drawerBackdrop.classList.remove("open");
+    }
+
+    openCartBtn.addEventListener("click", openDrawer);
+    closeCartBtn.addEventListener("click", closeDrawer);
+    drawerBackdrop.addEventListener("click", closeDrawer);
+
+    checkoutBtn.addEventListener("click", () => {
+      if (!cart.length) {
+        alert("Sepetiniz boş.");
+        return;
+      }
+      const summary = cart.map((i) => `- ${i.name} (${i.qty} adet) — ${i.price}`).join("\n");
+      alert("VERDONA Sipariş Özeti:\n\n" + summary + "\n\nÖdeme/IBAN ekranını dilediğiniz bilgilere göre özelleştirebiliriz.");
+    });
+
+    async function loadProducts() {
+      try {
+        const res = await fetch(`${DB_URL}/products.json`);
+        const data = await res.json();
+
+        if (!data) {
+          products = [];
+          productGrid.innerHTML = '<div class="empty-state">Henüz ürün eklenmemiş. Admin panelinden ilk çantayı ekleyebilirsiniz.</div>';
+          return;
+        }
+
+        products = Object.entries(data)
+          .map(([id, val]) => ({ id, ...val }))
+          .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+        productGrid.innerHTML = "";
+        products.forEach((item) => {
+          const card = document.createElement("article");
+          card.className = "product-card";
+          card.innerHTML = `
+            <img src="${item.image}" alt="${escapeHtml(item.name)}" />
+            <div class="product-body">
+              <h3 class="product-title">${escapeHtml(item.name)}</h3>
+              <p class="product-desc">${escapeHtml(item.desc || "")}</p>
+              <div class="product-bottom">
+                <span class="product-price">${escapeHtml(item.price)}</span>
+                <button class="add-btn" type="button" onclick="addToCart('${item.id}')">Sepete Ekle</button>
+              </div>
+            </div>
+          `;
+          productGrid.appendChild(card);
+        });
+      } catch (err) {
+        productGrid.innerHTML = '<div class="empty-state">Ürünler yüklenirken bir sorun oluştu.</div>';
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, (m) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    renderCart();
+    loadProducts();
+  </script>
+</body>
+</html>
