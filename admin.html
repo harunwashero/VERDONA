@@ -24,76 +24,27 @@
       cursor: pointer; margin-top: 14px; touch-action: manipulation;
     }
     button:disabled { opacity: 0.5; cursor: not-allowed; }
-    .nav-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      margin-bottom: 18px;
-    }
+    .nav-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 18px; }
     .nav-tab-btn {
-      margin-top: 0;
-      padding: 12px 10px;
-      background: #1e1c17;
-      color: #e8cfa0;
-      border: 1px solid rgba(226, 192, 125, 0.35);
-      border-radius: 12px;
-      font-size: 13px;
-      font-weight: 700;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      min-height: 64px;
+      margin-top: 0; padding: 12px 10px; background: #1e1c17; color: #e8cfa0;
+      border: 1px solid rgba(226, 192, 125, 0.35); border-radius: 12px; font-size: 13px;
+      font-weight: 700; display: flex; flex-direction: column; align-items: center;
+      justify-content: center; gap: 6px; min-height: 64px;
     }
-    .nav-tab-btn.active {
-      background: #e2c07d;
-      color: #111;
-      border-color: #e2c07d;
-    }
+    .nav-tab-btn.active { background: #e2c07d; color: #111; border-color: #e2c07d; }
     .count-badge {
-      background: #e2c07d;
-      color: #111;
-      font-size: 12px;
-      font-weight: 800;
-      padding: 2px 9px;
-      border-radius: 999px;
+      background: #e2c07d; color: #111; font-size: 12px; font-weight: 800;
+      padding: 2px 9px; border-radius: 999px;
     }
-    .nav-tab-btn.active .count-badge {
-      background: #111;
-      color: #e2c07d;
-    }
-    .stats-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 12px;
-    }
-    .stat-box {
-      background: #141414;
-      border: 1px solid #2b2b2b;
-      border-radius: 12px;
-      padding: 14px;
-    }
+    .nav-tab-btn.active .count-badge { background: #111; color: #e2c07d; }
+    .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .stat-box { background: #141414; border: 1px solid #2b2b2b; border-radius: 12px; padding: 14px; }
     .stat-label { font-size: 12px; color: #a3a3a3; margin-bottom: 6px; }
     .stat-value { font-size: 19px; font-weight: 700; color: #e2c07d; }
     .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
-    .btn-shipped {
-      width: auto;
-      margin-top: 0;
-      padding: 8px 12px;
-      font-size: 12px;
-      background: #15803d;
-      color: #fff;
-    }
+    .btn-shipped { width: auto; margin-top: 0; padding: 8px 12px; font-size: 12px; background: #15803d; color: #fff; }
     .btn-danger { background: #b91c1c; color: #fff; margin-top: 8px; padding: 9px; font-size: 13px; }
-    .btn-small-danger {
-      width: auto;
-      margin-top: 0;
-      padding: 8px 12px;
-      font-size: 12px;
-      background: #b91c1c;
-      color: #fff;
-    }
+    .btn-small-danger { width: auto; margin-top: 0; padding: 8px 12px; font-size: 12px; background: #b91c1c; color: #fff; }
     .preview-box { margin-top: 12px; text-align: center; }
     .preview-box img { max-width: 100%; max-height: 240px; border-radius: 12px; object-fit: cover; border: 1px solid #333; }
     .status { margin-top: 10px; font-size: 14px; color: #4ade80; min-height: 20px; }
@@ -131,12 +82,10 @@
     <div id="loginBox" class="card">
       <h1>VERDONA YÖNETİCİ PANELİ</h1>
       <p style="color:#aaa; font-size:14px; margin:0 0 10px;">Yönetim paneline erişmek için şifrenizi girin.</p>
-      <form id="loginForm" onsubmit="return doAdminLogin(event);">
-        <label for="passInput">Admin Şifresi</label>
-        <input id="passInput" type="password" placeholder="Şifrenizi yazın" />
-        <button id="loginBtn" type="submit">Giriş Yap</button>
-        <div id="loginMsg" class="status error"></div>
-      </form>
+      <label for="passInput">Admin Şifresi</label>
+      <input id="passInput" type="password" placeholder="Şifrenizi yazın" />
+      <button id="loginBtn" type="button" onclick="doAdminLogin()">Giriş Yap</button>
+      <div id="loginMsg" class="status error"></div>
     </div>
 
     <div id="panelBox" class="hidden">
@@ -230,6 +179,19 @@
 
     function byId(id) { return document.getElementById(id); }
 
+    function doAdminLogin() {
+      var passEl = byId("passInput");
+      var msgEl = byId("loginMsg");
+      var val = passEl ? passEl.value : "";
+      if (val === ADMIN_PASS) {
+        try { sessionStorage.setItem("verdona_auth", "1"); } catch (err) {}
+        if (msgEl) msgEl.textContent = "";
+        openPanel();
+      } else {
+        if (msgEl) msgEl.textContent = "Şifre hatalı, tekrar deneyin.";
+      }
+    }
+
     function escapeHtml(str) {
       return String(str == null ? "" : str).replace(/[&<>"']/g, function (m) {
         return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m];
@@ -250,7 +212,6 @@
       byId("sectionOrders").classList.toggle("hidden", tab !== "orders");
       byId("sectionUpload").classList.toggle("hidden", tab !== "upload");
       byId("sectionStats").classList.toggle("hidden", tab !== "stats");
-
       byId("tabOrdersBtn").classList.toggle("active", tab === "orders");
       byId("tabUploadBtn").classList.toggle("active", tab === "upload");
       byId("tabStatsBtn").classList.toggle("active", tab === "stats");
@@ -268,49 +229,27 @@
       loadProducts();
     }
 
-    function doAdminLogin(e) {
-      if (e && e.preventDefault) e.preventDefault();
-      var val = byId("passInput").value;
-      if (val === ADMIN_PASS) {
-        try { sessionStorage.setItem("verdona_auth", "1"); } catch (err) {}
-        byId("loginMsg").textContent = "";
-        openPanel();
-      } else {
-        byId("loginMsg").textContent = "Şifre hatalı, tekrar deneyin.";
-      }
-      return false;
-    }
-
     function updateStats(orders) {
       var now = new Date();
       var currentMonth = now.getMonth();
       var currentYear = now.getFullYear();
-
-      var monthly = 0;
-      var yearly = 0;
-      var totalRevenue = 0;
-      var shippedCount = 0;
+      var monthly = 0, yearly = 0, totalRevenue = 0, shippedCount = 0;
 
       for (var i = 0; i < orders.length; i++) {
         var order = orders[i];
         if (order.shipped) shippedCount += 1;
-
         var orderTotal = 0;
         if (Array.isArray(order.items)) {
           for (var j = 0; j < order.items.length; j++) {
-            var item = order.items[j];
-            orderTotal += parsePriceNumber(item.price) * (Number(item.qty) || 1);
+            orderTotal += parsePriceNumber(order.items[j].price) * (Number(order.items[j].qty) || 1);
           }
         }
         totalRevenue += orderTotal;
-
         if (order.createdAt) {
           var d = new Date(order.createdAt);
           if (d.getFullYear() === currentYear) {
             yearly += orderTotal;
-            if (d.getMonth() === currentMonth) {
-              monthly += orderTotal;
-            }
+            if (d.getMonth() === currentMonth) monthly += orderTotal;
           }
         }
       }
@@ -353,7 +292,6 @@
               return "• " + escapeHtml(it.name) + " (" + escapeHtml(String(it.qty || 1)) + " adet) — " + escapeHtml(String(it.price || ""));
             }).join("<br>");
           }
-
           var shippedBadge = order.shipped
             ? '<span class="shipped-badge">Gönderildi</span>'
             : '<span class="order-badge">Bekliyor</span>';
@@ -361,10 +299,7 @@
           html += '<div class="order-item">' +
             '<div class="order-head">' +
               '<span class="order-name">' + escapeHtml(order.customerName || "Müşteri") + '</span>' +
-              '<div class="badges">' +
-                shippedBadge +
-                '<span class="order-badge">' + escapeHtml(order.paymentMethod || "Ödeme") + '</span>' +
-              '</div>' +
+              '<div class="badges">' + shippedBadge + '<span class="order-badge">' + escapeHtml(order.paymentMethod || "Ödeme") + '</span></div>' +
             '</div>' +
             '<div class="order-meta">' +
               '<strong>Tel:</strong> ' + escapeHtml(order.customerPhone || "-") + '<br>' +
@@ -387,11 +322,9 @@
 
     async function restoreOrderStock(order) {
       if (!order || !Array.isArray(order.items) || !order.items.length) return;
-
       var prodRes = await fetch(DB_URL + "/products.json");
       var prodData = await prodRes.json();
       if (!prodData) return;
-
       var entries = Object.entries(prodData);
 
       for (var i = 0; i < order.items.length; i++) {
@@ -446,7 +379,6 @@
     function handlePhoto(e) {
       var file = e.target.files && e.target.files[0];
       if (!file) return;
-
       var reader = new FileReader();
       reader.onload = function (event) {
         var img = new Image();
@@ -491,16 +423,10 @@
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            name: name,
-            price: price,
-            stock: stock,
-            inCartCount: 0,
-            desc: desc,
-            image: compressedBase64,
-            createdAt: Date.now()
+            name: name, price: price, stock: stock, inCartCount: 0,
+            desc: desc, image: compressedBase64, createdAt: Date.now()
           })
         });
-
         if (!res.ok) throw new Error("Kayıt başarısız");
 
         byId("bagName").value = "";
@@ -509,4 +435,21 @@
         byId("bagDesc").value = "";
         byId("bagPhoto").value = "";
         compressedBase64 = "";
-        byId("previewBox").classLis
+        byId("previewBox").classList.add("hidden");
+        saveMsg.textContent = "Çanta yayına alındı!";
+        await loadProducts();
+      } catch (err) {
+        saveMsg.classList.add("error");
+        saveMsg.textContent = "Hata oluştu: " + err.message;
+      } finally {
+        saveBtn.disabled = false;
+      }
+    }
+
+    window.deleteProduct = async function (id) {
+      if (!confirm("Bu ürünü yayından kaldırmak istiyor musunuz?")) return;
+      await fetch(DB_URL + "/products/" + id + ".json", { method: "DELETE" });
+      await loadProducts();
+    };
+
+    async
