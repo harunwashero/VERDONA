@@ -596,7 +596,6 @@
     </section>
   </main>
 
-  <!-- Müşteri Hesap / Giriş / Kayıt Modalı -->
   <div class="modal-backdrop" id="accountModal">
     <div class="modal-card">
       <div class="modal-top">
@@ -685,7 +684,6 @@
     </div>
   </div>
 
-  <!-- Sepet Kutusu -->
   <div class="drawer-backdrop" id="drawerBackdrop"></div>
   <aside class="drawer" id="cartDrawer" aria-label="Sepet">
     <div class="drawer-head">
@@ -702,7 +700,6 @@
     </div>
   </aside>
 
-  <!-- Sipariş & Ödeme Modalı -->
   <div class="modal-backdrop" id="checkoutModal">
     <div class="modal-card">
       <div class="modal-top">
@@ -771,8 +768,7 @@
 
   <script>
     const DB_URL = "https://verdona-c6925-default-rtdb.firebaseio.com";
-    // Gerçek e-posta gönderim servisi bağlandığında "/api/send-email" yapılabilir
-    const EMAIL_API_URL = "";
+    const EMAIL_API_URL = "/api/send-email";
 
     const productGrid = document.getElementById("productGrid");
     const cartCountEl = document.getElementById("cartCount");
@@ -897,24 +893,28 @@
         return;
       }
 
-      pendingRegEmailCode = genSixDigitCode();
+      const code = genSixDigitCode();
       verifiedEmailForReg = "";
+      sendRegEmailCodeBtn.disabled = true;
+      regEmailVerifyMsg.textContent = "E-posta gönderiliyor...";
 
-      if (EMAIL_API_URL) {
-        try {
-          await fetch(EMAIL_API_URL, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ email, code: pendingRegEmailCode })
-          });
-          regEmailVerifyMsg.classList.add("ok");
-          regEmailVerifyMsg.textContent = `Doğrulama kodu ${email} adresine gönderildi.`;
-        } catch {
-          regEmailVerifyMsg.textContent = "E-posta gönderilirken sorun oluştu.";
+      try {
+        const res = await fetch(EMAIL_API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email, code })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.error || "E-posta gönderilemedi.");
         }
-      } else {
+        pendingRegEmailCode = code;
         regEmailVerifyMsg.classList.add("ok");
-        regEmailVerifyMsg.textContent = `Anlık doğrulama kodu (${email}): ${pendingRegEmailCode}`;
+        regEmailVerifyMsg.textContent = `Doğrulama kodu ${email} adresine gönderildi.`;
+      } catch (err) {
+        regEmailVerifyMsg.textContent = err.message || "E-posta gönderilirken sorun oluştu.";
+      } finally {
+        sendRegEmailCodeBtn.disabled = false;
       }
     });
 
@@ -929,7 +929,7 @@
       if (code === pendingRegEmailCode) {
         verifiedEmailForReg = email;
         regEmailVerifyMsg.classList.add("ok");
-        regEmailVerifyMsg.textContent = "E-posta adresi anında doğrulandı ✓";
+        regEmailVerifyMsg.textContent = "E-posta adresi doğrulandı ✓";
       } else {
         regEmailVerifyMsg.textContent = "Doğrulama kodu hatalı.";
       }
