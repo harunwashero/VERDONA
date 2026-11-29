@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VERDONA — Admin Paneli</title>
+  <style>
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: #111; color: #f5f5f5; padding: 20px; }
+    .container { max-width: 540px; margin: 0 auto; }
+    .card { background: #1b1b1b; border: 1px solid #2e2e2e; border-radius: 16px; padding: 20px; margin-bottom: 18px; }
+    h1, h2 { margin: 0 0 12px; font-weight: 600; }
+    h1 { font-size: 22px; letter-spacing: 1px; color: #e2c07d; }
+    h2 { font-size: 17px; }
+    label { display: block; font-size: 13px; color: #bdbdbd; margin: 12px 0 6px; }
+    input, textarea {
+      width: 100%; padding: 12px; border-radius: 10px; border: 1px solid #383838;
+      background: #121212; color: #fff; font-size: 15px;
+    }
+    textarea { min-height: 80px; resize: vertical; }
+    button {
+      width: 100%; padding: 13px; border: none; border-radius: 10px;
+      background: #e2c07d; color: #111; font-weight: 700; font-size: 15px;
+      cursor: pointer; margin-top: 14px;
+    }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-danger { background: #b91c1c; color: #fff; margin-top: 8px; padding: 9px; font-size: 13px; }
+    .preview-box { margin-top: 12px; text-align: center; }
+    .preview-box img { max-width: 100%; max-height: 240px; border-radius: 12px; object-fit: cover; border: 1px solid #333; }
+    .status { margin-top: 10px; font-size: 14px; color: #4ade80; min-height: 20px; }
+    .error { color: #f87171; }
+    .product-item { display: flex; gap: 12px; align-items: center; padding: 12px 0; border-bottom: 1px solid #2a2a2a; }
+    .product-item:last-child { border-bottom: none; }
+    .product-item img { width: 64px; height: 64px; border-radius: 10px; object-fit: cover; }
+    .product-info { flex: 1; }
+    .product-title { font-weight: 600; font-size: 15px; }
+    .product-price { color: #e2c07d; font-size: 14px; margin-top: 3px; }
+    .hidden { display: none; }
+    .top-link { display: inline-block; margin-bottom: 14px; color: #e2c07d; text-decoration: none; font-size: 14px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <a class="top-link" href="index.html">← Vitrine Git (verdona.com.tr)</a>
+
+    <div id="loginBox" class="card">
+      <h1>VERDONA ADMIN</h1>
+      <p style="color:#aaa; font-size:14px; margin:0 0 10px;">Yönetim paneline erişmek için şifrenizi girin.</p>
+      <label for="passInput">Admin Şifresi</label>
+      <input id="passInput" type="password" placeholder="Şifrenizi yazın" />
+      <button id="loginBtn" type="button">Giriş Yap</button>
+      <div id="loginMsg" class="status error"></div>
+    </div>
+
+    <div id="panelBox" class="hidden">
+      <div class="card">
+        <h1>Yeni Çanta Ekle</h1>
+        <label for="bagName">Çanta Adı</label>
+        <input id="bagName" type="text" placeholder="Örn: VERDONA Milano Deri Çanta" />
+
+        <label for="bagPrice">Fiyat (TL)</label>
+        <input id="bagPrice" type="text" placeholder="Örn: 2.450 TL" />
+
+        <label for="bagDesc">Açıklama / Renk Bilgisi</label>
+        <textarea id="bagDesc" placeholder="Örn: Bordo suni deri, omuz ve çapraz askılı"></textarea>
+
+        <label for="bagPhoto">Galeriden Fotoğraf Seç</label>
+        <input id="bagPhoto" type="file" accept="image/*" />
+
+        <div id="previewBox" class="preview-box hidden">
+          <img id="previewImg" alt="Önizleme" />
+        </div>
+
+        <button id="saveBtn" type="button">Ürünü Yayına Al</button>
+        <div id="saveMsg" class="status"></div>
+      </div>
+
+      <div class="card">
+        <h2>Yayındaki Çantalar</h2>
+        <div id="productList">Yükleniyor...</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const ADMIN_PASS = "WazEsx159++";
+    const DB_URL = "https://verdona-c6925-default-rtdb.firebaseio.com";
+
+    const loginBox = document.getElementById("loginBox");
+    const panelBox = document.getElementById("panelBox");
+    const passInput = document.getElementById("passInput");
+    const loginBtn = document.getElementById("loginBtn");
+    const loginMsg = document.getElementById("loginMsg");
+
+    const bagName = document.getElementById("bagName");
+    const bagPrice = document.getElementById("bagPrice");
+    const bagDesc = document.getElementById("bagDesc");
+    const bagPhoto = document.getElementById("bagPhoto");
+    const previewBox = document.getElementById("previewBox");
+    const previewImg = document.getElementById("previewImg");
+    const saveBtn = document.getElementById("saveBtn");
+    const saveMsg = document.getElementById("saveMsg");
+    const productList = document.getElementById("productList");
+
+    let compressedBase64 = "";
+
+    function openPanel() {
+      loginBox.classList.add("hidden");
+      panelBox.classList.remove("hidden");
+      loadProducts();
+    }
+
+    if (sessionStorage.getItem("verdona_auth") === "1") {
+      openPanel();
+    }
+
+    loginBtn.addEventListener("click", () => {
+      if (passInput.value === ADMIN_PASS) {
+        sessionStorage.setItem("verdona_auth", "1");
+        loginMsg.textContent = "";
+        openPanel();
+      } else {
+        loginMsg.textContent = "Şifre hatalı, tekrar deneyin.";
+      }
+    });
+
+    bagPhoto.addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        const img = new Image();
+        img.onload = () => {
+          const maxWidth = 800;
+          const scale = img.width > maxWidth ? maxWidth / img.width : 1;
+          const canvas = document.createElement("canvas");
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          compressedBase64 = canvas.toDataURL("image/jpeg", 0.78);
+          previewImg.src = compressedBase64;
+          previewBox.classList.remove("hidden");
+        };
+        img.src = event.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    saveBtn.addEventListener("click", async () => {
+      const name = bagName.value.trim();
+      const price = bagPrice.value.trim();
+      const desc = bagDesc.value.trim();
+
+      saveMsg.classList.remove("error");
+      if (!name || !price || !compressedBase64) {
+        saveMsg.classList.add("error");
+        saveMsg.textContent = "Lütfen çanta adı, fiyat ve fotoğraf seçin.";
+        return;
+      }
+
+      saveBtn.disabled = true;
+      saveMsg.textContent = "Kaydediliyor...";
+
+      try {
+        const res = await fetch(`${DB_URL}/products.json`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            name,
+            price,
+            desc,
+            image: compressedBase64,
+            createdAt: Date.now()
+          })
+        });
+
+        if (!res.ok) throw new Error("Kayıt başarısız");
+
+        bagName.value = "";
+        bagPrice.value = "";
+        bagDesc.value = "";
+        bagPhoto.value = "";
+        compressedBase64 = "";
+        previewBox.classList.add("hidden");
+        saveMsg.textContent = "Çanta yayına alındı!";
+        await loadProducts();
+      } catch (err) {
+        saveMsg.classList.add("error");
+        saveMsg.textContent = "Hata oluştu: " + err.message;
+      } finally {
+        saveBtn.disabled = false;
+      }
+    });
+
+    async function loadProducts() {
+      productList.innerHTML = "Yükleniyor...";
+      try {
+        const res = await fetch(`${DB_URL}/products.json`);
+        const data = await res.json();
+        if (!data) {
+          productList.innerHTML = "<p style='color:#999;'>Henüz ürün eklenmemiş.</p>";
+          return;
+        }
+
+        const items = Object.entries(data)
+          .map(([id, val]) => ({ id, ...val }))
+          .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+        productList.innerHTML = "";
+        items.forEach((item) => {
+          const div = document.createElement("div");
+          div.className = "product-item";
+          div.innerHTML = `
+            <img src="${item.image}" alt="${item.name}" />
+            <div class="product-info">
+              <div class="product-title">${escapeHtml(item.name)}</div>
+              <div class="product-price">${escapeHtml(item.price)}</div>
+              <button class="btn-danger" type="button" onclick="deleteProduct('${item.id}')">Sil</button>
+            </div>
+          `;
+          productList.appendChild(div);
+        });
+      } catch (err) {
+        productList.innerHTML = "<p style='color:#f87171;'>Ürünler listelenemedi.</p>";
+      }
+    }
+
+    window.deleteProduct = async function(id) {
+      if (!confirm("Bu çantayı yayından kaldırmak istiyor musunuz?")) return;
+      await fetch(`${DB_URL}/products/${id}.json`, { method: "DELETE" });
+      await loadProducts();
+    };
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, (m) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+  </script>
+</body>
+</html>
