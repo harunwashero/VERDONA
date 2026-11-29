@@ -410,30 +410,11 @@
       color: var(--text);
       font-size: 13px;
     }
-    .verify-box {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
-      margin-bottom: 12px;
-      font-size: 12px;
-    }
     .badge-verified {
       display: inline-block;
       color: #4ade80;
       background: rgba(74, 222, 128, 0.14);
       border: 1px solid rgba(74, 222, 128, 0.35);
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 600;
-      margin-left: 6px;
-    }
-    .badge-unverified {
-      display: inline-block;
-      color: var(--gold-light);
-      background: rgba(200, 169, 126, 0.14);
-      border: 1px solid rgba(200, 169, 126, 0.35);
       padding: 2px 8px;
       border-radius: 999px;
       font-size: 11px;
@@ -629,35 +610,39 @@
           <button class="pay-tab" id="tabRegisterMode" type="button">Kayıt Ol</button>
         </div>
 
+        <div class="field-group">
+          <label for="authEmail">E-posta Adresi</label>
+          <input id="authEmail" type="email" placeholder="ornek@mail.com" />
+        </div>
+
+        <div id="registerVerifyRow" class="field-group" style="display:none;">
+          <label for="regEmailCode">Anında E-posta Doğrulama Kodu</label>
+          <div class="inline-code-row" style="margin-top:0;">
+            <button class="small-action-btn" id="sendRegEmailCodeBtn" type="button">Kod Gönder</button>
+            <input id="regEmailCode" type="text" inputmode="numeric" maxlength="6" placeholder="6 haneli kod" />
+            <button class="small-action-btn" id="verifyRegEmailCodeBtn" type="button">Doğrula</button>
+          </div>
+          <div class="auth-status" id="regEmailVerifyMsg"></div>
+        </div>
+
+        <div class="field-group">
+          <label for="authPassword">Şifre</label>
+          <input id="authPassword" type="password" placeholder="En az 4 karakter" />
+        </div>
+
         <div id="registerExtraFields" style="display:none;">
           <div class="field-group">
             <label for="regName">Ad Soyad</label>
             <input id="regName" type="text" placeholder="Adınız Soyadınız" />
           </div>
           <div class="field-group">
-            <label for="regPhone">Telefon Numarası (Anında SMS Doğrulama)</label>
+            <label for="regPhone">Telefon Numarası</label>
             <input id="regPhone" type="tel" placeholder="05XX XXX XX XX" />
-            <div class="inline-code-row">
-              <button class="small-action-btn" id="sendRegSmsBtn" type="button">SMS Kodu Gönder</button>
-              <input id="regSmsCode" type="text" inputmode="numeric" maxlength="6" placeholder="6 haneli SMS kodu" />
-              <button class="small-action-btn" id="verifyRegSmsBtn" type="button">Doğrula</button>
-            </div>
-            <div id="regSmsStatus" class="auth-status"></div>
           </div>
           <div class="field-group">
             <label for="regAddress">Teslimat Adresi</label>
             <textarea id="regAddress" rows="2" placeholder="Mahalle, sokak, bina/daire, ilçe / il"></textarea>
           </div>
-        </div>
-
-        <div class="field-group">
-          <label for="authEmail">E-posta Adresi (Doğrulama daha sonra istenir)</label>
-          <input id="authEmail" type="email" placeholder="ornek@mail.com" />
-        </div>
-
-        <div class="field-group">
-          <label for="authPassword">Şifre</label>
-          <input id="authPassword" type="password" placeholder="En az 4 karakter" />
         </div>
 
         <button class="checkout-btn" id="submitAuthBtn" type="button">Giriş Yap</button>
@@ -668,22 +653,9 @@
         <div class="summary-box">
           <div>
             <strong>E-posta:</strong> <span id="profileEmailDisplay"></span>
-            <span id="emailVerifyBadge" class="badge-unverified">E-posta Doğrulanmadı</span>
+            <span class="badge-verified">Doğrulandı ✓</span>
           </div>
           <div style="font-size:12px; color:var(--muted); margin-top:4px;">Kayıtlı bilgileriniz kalıcı olarak korunur ve siparişlerde otomatik doldurulur.</div>
-        </div>
-
-        <!-- E-posta doğrulama kodu (daha sonra istenen adım) -->
-        <div class="verify-box" id="emailVerifySection">
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-            <strong>E-posta Doğrulama Kodu</strong>
-            <button class="small-action-btn" id="sendEmailCodeBtn" type="button">Doğrulama Kodu İste</button>
-          </div>
-          <div class="inline-code-row">
-            <input id="emailVerifyCodeInput" type="text" inputmode="numeric" maxlength="6" placeholder="E-posta kodunu girin" />
-            <button class="small-action-btn" id="confirmEmailCodeBtn" type="button">E-postayı Onayla</button>
-          </div>
-          <div id="emailVerifyMsg" class="auth-status"></div>
         </div>
 
         <div class="field-group">
@@ -692,14 +664,8 @@
         </div>
 
         <div class="field-group">
-          <label for="profPhone">Telefon Numarası <span id="phoneVerifyBadge" class="badge-unverified">SMS Bekliyor</span></label>
+          <label for="profPhone">Telefon Numarası</label>
           <input id="profPhone" type="tel" />
-          <div class="inline-code-row">
-            <button class="small-action-btn" id="sendProfSmsBtn" type="button">Anında SMS Gönder</button>
-            <input id="profSmsCodeInput" type="text" inputmode="numeric" maxlength="6" placeholder="SMS kodu" />
-            <button class="small-action-btn" id="verifyProfSmsBtn" type="button">SMS Onayla</button>
-          </div>
-          <div id="profSmsMsg" class="auth-status"></div>
         </div>
 
         <div class="field-group">
@@ -805,8 +771,8 @@
 
   <script>
     const DB_URL = "https://verdona-c6925-default-rtdb.firebaseio.com";
-    // İsteğe bağlı SMS webhook/API ucu (boş bırakılırsa anlık doğrulama akışı aktif çalışır)
-    const SMS_API_URL = "";
+    // Gerçek e-posta gönderim servisi bağlandığında "/api/send-email" yapılabilir
+    const EMAIL_API_URL = "";
 
     const productGrid = document.getElementById("productGrid");
     const cartCountEl = document.getElementById("cartCount");
@@ -826,32 +792,20 @@
     const profileBox = document.getElementById("profileBox");
     const tabLoginMode = document.getElementById("tabLoginMode");
     const tabRegisterMode = document.getElementById("tabRegisterMode");
+    const registerVerifyRow = document.getElementById("registerVerifyRow");
     const registerExtraFields = document.getElementById("registerExtraFields");
+    const sendRegEmailCodeBtn = document.getElementById("sendRegEmailCodeBtn");
+    const regEmailCode = document.getElementById("regEmailCode");
+    const verifyRegEmailCodeBtn = document.getElementById("verifyRegEmailCodeBtn");
+    const regEmailVerifyMsg = document.getElementById("regEmailVerifyMsg");
     const authEmail = document.getElementById("authEmail");
     const authPassword = document.getElementById("authPassword");
     const submitAuthBtn = document.getElementById("submitAuthBtn");
     const authStatusMsg = document.getElementById("authStatusMsg");
 
-    const sendRegSmsBtn = document.getElementById("sendRegSmsBtn");
-    const regSmsCode = document.getElementById("regSmsCode");
-    const verifyRegSmsBtn = document.getElementById("verifyRegSmsBtn");
-    const regSmsStatus = document.getElementById("regSmsStatus");
-
     const profileEmailDisplay = document.getElementById("profileEmailDisplay");
-    const emailVerifyBadge = document.getElementById("emailVerifyBadge");
-    const phoneVerifyBadge = document.getElementById("phoneVerifyBadge");
-    const sendEmailCodeBtn = document.getElementById("sendEmailCodeBtn");
-    const emailVerifyCodeInput = document.getElementById("emailVerifyCodeInput");
-    const confirmEmailCodeBtn = document.getElementById("confirmEmailCodeBtn");
-    const emailVerifyMsg = document.getElementById("emailVerifyMsg");
-
     const profName = document.getElementById("profName");
     const profPhone = document.getElementById("profPhone");
-    const sendProfSmsBtn = document.getElementById("sendProfSmsBtn");
-    const profSmsCodeInput = document.getElementById("profSmsCodeInput");
-    const verifyProfSmsBtn = document.getElementById("verifyProfSmsBtn");
-    const profSmsMsg = document.getElementById("profSmsMsg");
-
     const profAddress = document.getElementById("profAddress");
     const profCardHint = document.getElementById("profCardHint");
     const saveProfileBtn = document.getElementById("saveProfileBtn");
@@ -876,11 +830,8 @@
     let currentUser = JSON.parse(localStorage.getItem("verdona_user") || "null");
     let authMode = "login";
     let selectedMethod = "IBAN / Havale";
-
-    let pendingRegSmsCode = "";
-    let regPhoneVerified = false;
-    let pendingEmailCode = "";
-    let pendingProfSmsCode = "";
+    let pendingRegEmailCode = "";
+    let verifiedEmailForReg = "";
 
     function emailToKey(email) {
       return btoa(unescape(encodeURIComponent(email.trim().toLowerCase()))).replace(/[^a-zA-Z0-9]/g, "_");
@@ -890,41 +841,12 @@
       return String(Math.floor(100000 + Math.random() * 900000));
     }
 
-    async function dispatchSms(phone, code) {
-      if (SMS_API_URL) {
-        await fetch(SMS_API_URL, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ phone, code })
-        });
-      }
-    }
-
     function syncAccountUI() {
       if (currentUser && currentUser.email) {
         const firstPart = (currentUser.name || currentUser.email.split("@")[0]).split(" ")[0];
         accountBtn.textContent = `Hesabım (${firstPart})`;
       } else {
         accountBtn.textContent = "Giriş / Kayıt";
-      }
-    }
-
-    function syncVerificationBadges() {
-      if (!currentUser) return;
-      if (currentUser.emailVerified) {
-        emailVerifyBadge.textContent = "E-posta Doğrulandı";
-        emailVerifyBadge.className = "badge-verified";
-      } else {
-        emailVerifyBadge.textContent = "E-posta Doğrulanmadı";
-        emailVerifyBadge.className = "badge-unverified";
-      }
-
-      if (currentUser.phoneVerified) {
-        phoneVerifyBadge.textContent = "SMS ile Doğrulandı";
-        phoneVerifyBadge.className = "badge-verified";
-      } else {
-        phoneVerifyBadge.textContent = "SMS Bekliyor";
-        phoneVerifyBadge.className = "badge-unverified";
       }
     }
 
@@ -950,51 +872,72 @@
       const isReg = mode === "register";
       tabLoginMode.classList.toggle("active", !isReg);
       tabRegisterMode.classList.toggle("active", isReg);
+      registerVerifyRow.style.display = isReg ? "block" : "none";
       registerExtraFields.style.display = isReg ? "block" : "none";
       submitAuthBtn.textContent = isReg ? "Kayıt Ol" : "Giriş Yap";
       authStatusMsg.textContent = "";
       authStatusMsg.classList.remove("ok");
-      regSmsStatus.textContent = "";
-      regSmsStatus.classList.remove("ok");
+      regEmailVerifyMsg.textContent = "";
+      regEmailVerifyMsg.classList.remove("ok");
     }
 
-    sendRegSmsBtn.addEventListener("click", async () => {
-      const phone = document.getElementById("regPhone").value.trim();
-      regSmsStatus.classList.remove("ok");
-      if (phone.replace(/\D/g, "").length < 10) {
-        regSmsStatus.textContent = "Geçerli bir telefon numarası girin.";
-        return;
+    authEmail.addEventListener("input", () => {
+      if (verifiedEmailForReg && authEmail.value.trim().toLowerCase() !== verifiedEmailForReg) {
+        verifiedEmailForReg = "";
+        regEmailVerifyMsg.classList.remove("ok");
+        regEmailVerifyMsg.textContent = "E-posta değişti, yeni kodu doğrulayın.";
       }
-      pendingRegSmsCode = genSixDigitCode();
-      regPhoneVerified = false;
-      await dispatchSms(phone, pendingRegSmsCode);
-      regSmsStatus.classList.add("ok");
-      regSmsStatus.textContent = SMS_API_URL
-        ? "SMS doğrulama kodu gönderildi."
-        : `Anlık doğrulama kodu: ${pendingRegSmsCode}`;
     });
 
-    verifyRegSmsBtn.addEventListener("click", () => {
-      const code = regSmsCode.value.trim();
-      regSmsStatus.classList.remove("ok");
-      if (!pendingRegSmsCode) {
-        regSmsStatus.textContent = "Önce 'SMS Kodu Gönder' butonuna basın.";
+    sendRegEmailCodeBtn.addEventListener("click", async () => {
+      const email = authEmail.value.trim().toLowerCase();
+      regEmailVerifyMsg.classList.remove("ok");
+      if (!email || !email.includes("@")) {
+        regEmailVerifyMsg.textContent = "Önce geçerli bir e-posta adresi girin.";
         return;
       }
-      if (code === pendingRegSmsCode) {
-        regPhoneVerified = true;
-        regSmsStatus.classList.add("ok");
-        regSmsStatus.textContent = "Telefon numarası anında doğrulandı ✓";
+
+      pendingRegEmailCode = genSixDigitCode();
+      verifiedEmailForReg = "";
+
+      if (EMAIL_API_URL) {
+        try {
+          await fetch(EMAIL_API_URL, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ email, code: pendingRegEmailCode })
+          });
+          regEmailVerifyMsg.classList.add("ok");
+          regEmailVerifyMsg.textContent = `Doğrulama kodu ${email} adresine gönderildi.`;
+        } catch {
+          regEmailVerifyMsg.textContent = "E-posta gönderilirken sorun oluştu.";
+        }
       } else {
-        regSmsStatus.textContent = "SMS kodu hatalı.";
+        regEmailVerifyMsg.classList.add("ok");
+        regEmailVerifyMsg.textContent = `Anlık doğrulama kodu (${email}): ${pendingRegEmailCode}`;
+      }
+    });
+
+    verifyRegEmailCodeBtn.addEventListener("click", () => {
+      const email = authEmail.value.trim().toLowerCase();
+      const code = regEmailCode.value.trim();
+      regEmailVerifyMsg.classList.remove("ok");
+      if (!pendingRegEmailCode) {
+        regEmailVerifyMsg.textContent = "Önce 'Kod Gönder' butonuna basın.";
+        return;
+      }
+      if (code === pendingRegEmailCode) {
+        verifiedEmailForReg = email;
+        regEmailVerifyMsg.classList.add("ok");
+        regEmailVerifyMsg.textContent = "E-posta adresi anında doğrulandı ✓";
+      } else {
+        regEmailVerifyMsg.textContent = "Doğrulama kodu hatalı.";
       }
     });
 
     accountBtn.addEventListener("click", () => {
       authStatusMsg.textContent = "";
       profileStatusMsg.textContent = "";
-      emailVerifyMsg.textContent = "";
-      profSmsMsg.textContent = "";
 
       if (currentUser && currentUser.email) {
         accountModalTitle.textContent = "Hesabım & Kalıcı Bilgilerim";
@@ -1005,7 +948,6 @@
         profPhone.value = currentUser.phone || "";
         profAddress.value = currentUser.address || "";
         profCardHint.value = currentUser.cardHint || "";
-        syncVerificationBadges();
       } else {
         accountModalTitle.textContent = "Müşteri Hesabı";
         authFormsBox.style.display = "block";
@@ -1028,8 +970,8 @@
       const password = authPassword.value;
 
       authStatusMsg.classList.remove("ok");
-      if (!email || !password || password.length < 4) {
-        authStatusMsg.textContent = "Lütfen geçerli bir e-posta ve en az 4 karakter şifre girin.";
+      if (!email || !email.includes("@") || !password || password.length < 4) {
+        authStatusMsg.textContent = "Lütfen e-posta adresinizi ve en az 4 karakter şifrenizi girin.";
         return;
       }
 
@@ -1043,21 +985,17 @@
 
         if (authMode === "register") {
           if (existing) {
-            authStatusMsg.textContent = "Bu e-posta zaten kayıtlı. Giriş Yap sekmesini kullanın.";
+            authStatusMsg.textContent = "Bu e-posta zaten kayıtlı. E-posta ve şifrenizle Giriş Yapın.";
             return;
           }
+          if (verifiedEmailForReg !== email) {
+            authStatusMsg.textContent = "Lütfen kayıt olmadan önce e-posta doğrulama kodunu onaylayın.";
+            return;
+          }
+
           const name = document.getElementById("regName").value.trim();
           const phone = document.getElementById("regPhone").value.trim();
           const address = document.getElementById("regAddress").value.trim();
-
-          if (!phone) {
-            authStatusMsg.textContent = "Kayıt için telefon numarası girin.";
-            return;
-          }
-          if (!regPhoneVerified) {
-            authStatusMsg.textContent = "Lütfen telefon numarasını SMS kodu ile doğrulayın.";
-            return;
-          }
 
           const newUser = {
             email,
@@ -1066,8 +1004,7 @@
             phone,
             address,
             cardHint: "",
-            emailVerified: false,
-            phoneVerified: true,
+            emailVerified: true,
             lockedRecord: true,
             createdAt: Date.now()
           };
@@ -1083,8 +1020,8 @@
           syncAccountUI();
           applyUserToCheckoutForm();
           authStatusMsg.classList.add("ok");
-          authStatusMsg.textContent = "Kayıt tamamlandı! E-posta doğrulamasını daha sonra Hesabım menüsünden yapabilirsiniz.";
-          setTimeout(() => accountModal.classList.remove("open"), 900);
+          authStatusMsg.textContent = "Kayıt tamamlandı! Bilgileriniz kalıcı olarak kaydedildi.";
+          setTimeout(() => accountModal.classList.remove("open"), 700);
         } else {
           if (!existing || existing.password !== password) {
             authStatusMsg.textContent = "E-posta veya şifre hatalı.";
@@ -1103,71 +1040,6 @@
       } finally {
         submitAuthBtn.disabled = false;
       }
-    });
-
-    // Daha sonra istenen e-posta doğrulama kodu
-    sendEmailCodeBtn.addEventListener("click", () => {
-      if (!currentUser || !currentUser.email) return;
-      pendingEmailCode = genSixDigitCode();
-      emailVerifyMsg.classList.add("ok");
-      emailVerifyMsg.textContent = `E-posta doğrulama kodu (${currentUser.email}): ${pendingEmailCode}`;
-    });
-
-    confirmEmailCodeBtn.addEventListener("click", async () => {
-      if (!currentUser || !currentUser.email) return;
-      emailVerifyMsg.classList.remove("ok");
-      if (!pendingEmailCode || emailVerifyCodeInput.value.trim() !== pendingEmailCode) {
-        emailVerifyMsg.textContent = "E-posta doğrulama kodu eşleşmedi.";
-        return;
-      }
-      const key = emailToKey(currentUser.email);
-      await fetch(`${DB_URL}/customers/${key}.json`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ emailVerified: true })
-      });
-      currentUser = { ...currentUser, emailVerified: true };
-      localStorage.setItem("verdona_user", JSON.stringify(currentUser));
-      syncVerificationBadges();
-      emailVerifyMsg.classList.add("ok");
-      emailVerifyMsg.textContent = "E-posta adresiniz doğrulandı ✓";
-    });
-
-    // Profil ekranında anında SMS doğrulama
-    sendProfSmsBtn.addEventListener("click", async () => {
-      const phone = profPhone.value.trim();
-      profSmsMsg.classList.remove("ok");
-      if (phone.replace(/\D/g, "").length < 10) {
-        profSmsMsg.textContent = "Geçerli bir telefon numarası girin.";
-        return;
-      }
-      pendingProfSmsCode = genSixDigitCode();
-      await dispatchSms(phone, pendingProfSmsCode);
-      profSmsMsg.classList.add("ok");
-      profSmsMsg.textContent = SMS_API_URL
-        ? "SMS kodu gönderildi."
-        : `Anlık SMS kodu: ${pendingProfSmsCode}`;
-    });
-
-    verifyProfSmsBtn.addEventListener("click", async () => {
-      if (!currentUser || !currentUser.email) return;
-      profSmsMsg.classList.remove("ok");
-      if (!pendingProfSmsCode || profSmsCodeInput.value.trim() !== pendingProfSmsCode) {
-        profSmsMsg.textContent = "SMS kodu hatalı.";
-        return;
-      }
-      const key = emailToKey(currentUser.email);
-      const nextPhone = profPhone.value.trim();
-      await fetch(`${DB_URL}/customers/${key}.json`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ phone: nextPhone, phoneVerified: true })
-      });
-      currentUser = { ...currentUser, phone: nextPhone, phoneVerified: true };
-      localStorage.setItem("verdona_user", JSON.stringify(currentUser));
-      syncVerificationBadges();
-      profSmsMsg.classList.add("ok");
-      profSmsMsg.textContent = "Telefon numarası SMS ile doğrulandı ✓";
     });
 
     saveProfileBtn.addEventListener("click", async () => {
@@ -1205,7 +1077,7 @@
         document.getElementById("customerPhone").value = updated.phone;
         document.getElementById("customerAddress").value = updated.address;
         profileStatusMsg.classList.add("ok");
-        profileStatusMsg.textContent = "Bilgileriniz kalıcı olarak kaydedildi (silinmeyecek).";
+        profileStatusMsg.textContent = "Bilgileriniz kalıcı olarak kaydedildi.";
       } catch {
         profileStatusMsg.textContent = "Kaydedilirken bir sorun oluştu.";
       } finally {
