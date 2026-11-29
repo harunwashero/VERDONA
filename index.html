@@ -15,6 +15,8 @@
     .btn-dark { background: #23232b; color: #fff; border: 1px solid rgba(226,192,125,0.25); }
     .btn-gold { background: #e2c07d; color: #111; }
     .btn-del { background: #7f1d1d; color: #fecaca; padding: 6px 10px; font-size: 12px; border-radius: 8px; }
+    .btn-copy { padding: 5px 11px; font-size: 12px; background: #23232b; color: #e2c07d; border: 1px solid rgba(226,192,125,0.35); border-radius: 8px; }
+    .info-line { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
     .wrap { max-width: 1120px; margin: 20px auto; padding: 0 16px; }
     .hero { background: #17171c; border: 1px solid rgba(226,192,125,0.22); border-radius: 16px; padding: 22px; margin-bottom: 20px; }
     .hero h1 { font-size: 26px; margin: 6px 0; }
@@ -36,7 +38,7 @@
     .modal-top { display: flex; justify-content: space-between; align-items: center; }
     input, textarea { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid #34343e; background: #101014; color: #fff; font-size: 14px; }
     label { font-size: 13px; color: #d4d2dc; display: grid; gap: 5px; }
-    .box { background: #111116; border: 1px solid rgba(226,192,125,0.2); border-radius: 12px; padding: 12px; font-size: 13px; display: grid; gap: 6px; }
+    .box { background: #111116; border: 1px solid rgba(226,192,125,0.2); border-radius: 12px; padding: 12px; font-size: 13px; display: grid; gap: 8px; }
 
     .cart-card { background: #111116; border: 1px solid rgba(226,192,125,0.2); border-radius: 12px; padding: 10px; display: grid; grid-template-columns: 54px 1fr; gap: 10px; align-items: center; margin-bottom: 8px; }
     .cart-thumb { width: 54px; height: 54px; border-radius: 8px; object-fit: cover; background: #222; }
@@ -130,8 +132,14 @@
       </div>
 
       <div class="box">
-        <div><strong>Alıcı:</strong> Harun BEKTAŞOĞLU</div>
-        <div><strong>IBAN:</strong> TR450006701000000054774412</div>
+        <div class="info-line">
+          <span><strong>Alıcı:</strong> Harun BEKTAŞOĞLU</span>
+          <button id="btnCopyName" class="btn-copy" type="button">İsmi Kopyala</button>
+        </div>
+        <div class="info-line">
+          <span><strong>IBAN:</strong> TR450006701000000054774412</span>
+          <button id="btnCopyIban" class="btn-copy" type="button">IBAN Kopyala</button>
+        </div>
       </div>
 
       <label>Ad Soyad <input id="oName" type="text" /></label>
@@ -154,6 +162,26 @@
       try { USER = JSON.parse(localStorage.getItem("verdona_user") || "null"); } catch (e) {}
 
       function $(id) { return document.getElementById(id); }
+
+      function copyText(text, btn, defaultLabel) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () {
+            btn.textContent = "Kopyalandı";
+            setTimeout(function () { btn.textContent = defaultLabel; }, 1400);
+          }).catch(function () {});
+          return;
+        }
+        var ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand("copy"); } catch (e) {}
+        document.body.removeChild(ta);
+        btn.textContent = "Kopyalandı";
+        setTimeout(function () { btn.textContent = defaultLabel; }, 1400);
+      }
 
       function pNum(v) {
         var s = String(v == null ? "0" : v).replace(/[^\d.,]/g, "");
@@ -312,6 +340,8 @@
         if ($("btnCart")) $("btnCart").onclick = openCart;
         if ($("closeAccBtn")) $("closeAccBtn").onclick = closeModals;
         if ($("closeCartBtn")) $("closeCartBtn").onclick = closeModals;
+        if ($("btnCopyName")) $("btnCopyName").onclick = function () { copyText("Harun BEKTAŞOĞLU", this, "İsmi Kopyala"); };
+        if ($("btnCopyIban")) $("btnCopyIban").onclick = function () { copyText("TR450006701000000054774412", this, "IBAN Kopyala"); };
 
         if ($("mLogin")) $("mLogin").onclick = function () {
           MODE = "login";
@@ -396,125 +426,4 @@
           var addr = $("oAddr") ? $("oAddr").value.trim() : "";
           var msg = $("orderMsg");
           if (!CART.length) { if (msg) msg.textContent = "Sepet boş."; return; }
-          if (!name || !phone || !addr) { if (msg) msg.textContent = "Ad, telefon ve adres girin."; return; }
-
-          fetch(DB + "/orders.json", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              customerEmail: (USER && USER.email) || "Misafir",
-              customerName: name,
-              customerPhone: phone,
-              customerAddress: addr,
-              paymentMethod: "IBAN / Havale",
-              shipped: false,
-              items: CART,
-              createdAt: Date.now()
-            })
-          }).then(function () {
-            for (var i = 0; i < CART.length; i++) {
-              var item = CART[i];
-              var prod = PRODS.find(function (x) { return x.id === item.id; });
-              if (prod && prod.id) {
-                var nextStock = Math.max(0, getStock(prod) - Number(item.qty || 1));
-                prod.stock = nextStock;
-                fetch(DB + "/products/" + prod.id + ".json", {
-                  method: "PATCH",
-                  headers: { "Content-Type": "application/json" },
-                  body: JSON.stringify({ stock: nextStock })
-                }).catch(function () {});
-              }
-            }
-            CART = [];
-            saveCart();
-            if (msg) msg.textContent = "Siparişiniz alındı.";
-          });
-        };
-
-        document.addEventListener("click", function (e) {
-          var t = e.target;
-          if (!t) return;
-          if (t.classList && t.classList.contains("modal-bg")) { closeModals(); return; }
-
-          var addBtn = t.closest && t.closest(".p-add");
-          if (addBtn) {
-            var id = addBtn.getAttribute("data-id");
-            var p = PRODS.find(function (x) { return x.id === id; });
-            if (!p) return;
-            var st = getStock(p);
-            var ex = CART.find(function (x) { return x.id === id; });
-            var cur = ex ? Number(ex.qty || 1) : 0;
-            if (st <= 0 || cur + 1 > st) return;
-            if (ex) { ex.qty = cur + 1; if (p.image) ex.image = p.image; }
-            else CART.push({ id: p.id, name: p.name, price: p.price, image: p.image || "", qty: 1 });
-            saveCart();
-            openCart();
-            return;
-          }
-
-          var minusBtn = t.closest && t.closest(".c-minus");
-          if (minusBtn) {
-            var idx1 = Number(minusBtn.getAttribute("data-idx"));
-            var next1 = Number(CART[idx1].qty || 1) - 1;
-            if (next1 <= 0) CART.splice(idx1, 1);
-            else CART[idx1].qty = next1;
-            saveCart();
-            return;
-          }
-
-          var plusBtn = t.closest && t.closest(".c-plus");
-          if (plusBtn) {
-            var idx2 = Number(plusBtn.getAttribute("data-idx"));
-            var prod2 = PRODS.find(function (x) { return x.id === CART[idx2].id; });
-            var max2 = prod2 ? getStock(prod2) : 999;
-            var next2 = Number(CART[idx2].qty || 1) + 1;
-            if (next2 > max2) return;
-            CART[idx2].qty = next2;
-            saveCart();
-            return;
-          }
-
-          var delBtn = t.closest && t.closest(".c-del");
-          if (delBtn) {
-            var idx3 = Number(delBtn.getAttribute("data-idx"));
-            CART.splice(idx3, 1);
-            saveCart();
-          }
-        });
-      }
-
-      bindButtons();
-      syncUser();
-      drawCart();
-      drawProds();
-
-      fetch(DB + "/products.json")
-        .then(function (r) {
-          if (!r.ok) throw new Error("HTTP " + r.status);
-          return r.json();
-        })
-        .then(function (d) {
-          if (!d) {
-            PRODS = [];
-            if ($("dbStatus")) $("dbStatus").innerHTML = '<span class="muted">Veritabanı bağlı: /products.json içinde kayıt yok.</span>';
-            drawProds();
-            return;
-          }
-          PRODS = Object.keys(d).map(function (k) {
-            var item = d[k] || {};
-            item.id = k;
-            return item;
-          });
-          if ($("dbStatus")) $("dbStatus").innerHTML = '<span class="ok">Veritabanı bağlantısı aktif (' + PRODS.length + ' ürün)</span>';
-          drawProds();
-          drawCart();
-        })
-        .catch(function (err) {
-          PRODS = [];
-          if ($("dbStatus")) $("dbStatus").innerHTML = '<span class="err">Veritabanı bağlantı hatası: ' + (err && err.message ? err.message : "erişilemedi") + '</span>';
-          drawProds();
-        });
-    })();
-  </script>
-</body>
-</html>
+          if (!name || !phone || !
