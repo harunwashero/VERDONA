@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VERDONA — Admin Paneli</title>
+  <title>VERDONA — Yönetici Paneli</title>
   <style>
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body { margin: 0; background: #111; color: #f5f5f5; padding: 20px; }
-    .container { max-width: 560px; margin: 0 auto; }
+    .container { max-width: 600px; margin: 0 auto; }
     .card { background: #1b1b1b; border: 1px solid #2e2e2e; border-radius: 16px; padding: 20px; margin-bottom: 18px; }
     h1, h2 { margin: 0 0 12px; font-weight: 600; }
     h1 { font-size: 22px; letter-spacing: 1px; color: #e2c07d; }
@@ -24,8 +24,76 @@
       cursor: pointer; margin-top: 14px;
     }
     button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .nav-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .nav-tab-btn {
+      margin-top: 0;
+      padding: 12px 10px;
+      background: #1e1c17;
+      color: #e8cfa0;
+      border: 1px solid rgba(226, 192, 125, 0.35);
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 64px;
+    }
+    .nav-tab-btn.active {
+      background: #e2c07d;
+      color: #111;
+      border-color: #e2c07d;
+    }
+    .count-badge {
+      background: #e2c07d;
+      color: #111;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+    .nav-tab-btn.active .count-badge {
+      background: #111;
+      color: #e2c07d;
+    }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+    .stat-box {
+      background: #141414;
+      border: 1px solid #2b2b2b;
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .stat-label { font-size: 12px; color: #a3a3a3; margin-bottom: 6px; }
+    .stat-value { font-size: 19px; font-weight: 700; color: #e2c07d; }
+    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+    .btn-shipped {
+      width: auto;
+      margin-top: 0;
+      padding: 8px 12px;
+      font-size: 12px;
+      background: #15803d;
+      color: #fff;
+    }
     .btn-danger { background: #b91c1c; color: #fff; margin-top: 8px; padding: 9px; font-size: 13px; }
-    .btn-small-danger { width: auto; margin-top: 10px; padding: 7px 12px; font-size: 12px; background: #b91c1c; color: #fff; }
+    .btn-small-danger {
+      width: auto;
+      margin-top: 0;
+      padding: 8px 12px;
+      font-size: 12px;
+      background: #b91c1c;
+      color: #fff;
+    }
     .preview-box { margin-top: 12px; text-align: center; }
     .preview-box img { max-width: 100%; max-height: 240px; border-radius: 12px; object-fit: cover; border: 1px solid #333; }
     .status { margin-top: 10px; font-size: 14px; color: #4ade80; min-height: 20px; }
@@ -40,11 +108,17 @@
     .order-item:last-child { border-bottom: none; }
     .order-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
     .order-name { font-weight: 700; color: #e2c07d; font-size: 15px; }
+    .badges { display: flex; gap: 6px; flex-wrap: wrap; }
     .order-badge { font-size: 12px; background: #26221a; color: #e2c07d; border: 1px solid rgba(226, 192, 125, 0.35); padding: 3px 8px; border-radius: 999px; }
+    .shipped-badge { font-size: 12px; background: rgba(21, 128, 61, 0.25); color: #4ade80; border: 1px solid rgba(74, 222, 128, 0.4); padding: 3px 8px; border-radius: 999px; }
     .order-meta { color: #cfcfcf; font-size: 13px; margin-top: 4px; }
     .order-items-box { background: #141414; border: 1px solid #262626; border-radius: 10px; padding: 9px 11px; margin-top: 8px; font-size: 13px; color: #f5f5f5; }
     .hidden { display: none; }
     .top-link { display: inline-block; margin-bottom: 14px; color: #e2c07d; text-decoration: none; font-size: 14px; }
+    @media (max-width: 500px) {
+      .nav-grid { grid-template-columns: 1fr; }
+      .stats-grid { grid-template-columns: 1fr; }
+    }
   </style>
 </head>
 <body>
@@ -52,7 +126,7 @@
     <a class="top-link" href="index.html">← Vitrine Git (verdona.com.tr)</a>
 
     <div id="loginBox" class="card">
-      <h1>VERDONA ADMIN</h1>
+      <h1>VERDONA YÖNETİCİ PANELİ</h1>
       <p style="color:#aaa; font-size:14px; margin:0 0 10px;">Yönetim paneline erişmek için şifrenizi girin.</p>
       <label for="passInput">Admin Şifresi</label>
       <input id="passInput" type="password" placeholder="Şifrenizi yazın" />
@@ -61,37 +135,85 @@
     </div>
 
     <div id="panelBox" class="hidden">
-      <div class="card">
+      <div class="nav-grid">
+        <button class="nav-tab-btn active" id="tabOrdersBtn" type="button">
+          <span>Gelen Siparişler</span>
+          <span class="count-badge" id="orderCountBadge">0</span>
+        </button>
+        <button class="nav-tab-btn" id="tabUploadBtn" type="button">
+          <span>Ürün Yükle</span>
+        </button>
+        <button class="nav-tab-btn" id="tabStatsBtn" type="button">
+          <span>İstatistikler</span>
+        </button>
+      </div>
+
+      <!-- 1. GELEN SİPARİŞLER -->
+      <section id="sectionOrders" class="card">
         <h2>Gelen Siparişler</h2>
         <div id="orderList">Yükleniyor...</div>
-      </div>
+      </section>
 
-      <div class="card">
-        <h1>Yeni Çanta Ekle</h1>
-        <label for="bagName">Çanta Adı</label>
-        <input id="bagName" type="text" placeholder="Örn: VERDONA Milano Deri Çanta" />
+      <!-- 2. ÜRÜN YÜKLE -->
+      <section id="sectionUpload" class="hidden">
+        <div class="card">
+          <h1>Yeni Çanta Ekle</h1>
+          <label for="bagName">Çanta Adı</label>
+          <input id="bagName" type="text" placeholder="Örn: VERDONA Milano Deri Çanta" />
 
-        <label for="bagPrice">Fiyat (TL)</label>
-        <input id="bagPrice" type="text" placeholder="Örn: 2.450 TL" />
+          <label for="bagPrice">Fiyat (TL)</label>
+          <input id="bagPrice" type="text" placeholder="Örn: 2.450 TL" />
 
-        <label for="bagDesc">Açıklama / Renk Bilgisi</label>
-        <textarea id="bagDesc" placeholder="Örn: Bordo suni deri, omuz ve çapraz askılı"></textarea>
+          <label for="bagDesc">Açıklama / Renk Bilgisi</label>
+          <textarea id="bagDesc" placeholder="Örn: Bordo suni deri, omuz ve çapraz askılı"></textarea>
 
-        <label for="bagPhoto">Galeriden Fotoğraf Seç</label>
-        <input id="bagPhoto" type="file" accept="image/*" />
+          <label for="bagPhoto">Galeriden Fotoğraf Seç</label>
+          <input id="bagPhoto" type="file" accept="image/*" />
 
-        <div id="previewBox" class="preview-box hidden">
-          <img id="previewImg" alt="Önizleme" />
+          <div id="previewBox" class="preview-box hidden">
+            <img id="previewImg" alt="Önizleme" />
+          </div>
+
+          <button id="saveBtn" type="button">Ürünü Yayına Al</button>
+          <div id="saveMsg" class="status"></div>
         </div>
 
-        <button id="saveBtn" type="button">Ürünü Yayına Al</button>
-        <div id="saveMsg" class="status"></div>
-      </div>
+        <div class="card">
+          <h2>Yayındaki Çantalar</h2>
+          <div id="productList">Yükleniyor...</div>
+        </div>
+      </section>
 
-      <div class="card">
-        <h2>Yayındaki Çantalar</h2>
-        <div id="productList">Yükleniyor...</div>
-      </div>
+      <!-- 3. İSTATİSTİKLER -->
+      <section id="sectionStats" class="card hidden">
+        <h2>Mağaza İstatistikleri</h2>
+        <div class="stats-grid">
+          <div class="stat-box">
+            <div class="stat-label">Aylık Ciro</div>
+            <div class="stat-value" id="statMonthly">0 TL</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Yıllık Ciro</div>
+            <div class="stat-value" id="statYearly">0 TL</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Toplam Kazanç</div>
+            <div class="stat-value" id="statTotalRevenue">0 TL</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Toplam Sipariş Adedi</div>
+            <div class="stat-value" id="statTotalOrders">0</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Gönderilmiş Sipariş</div>
+            <div class="stat-value" id="statShippedOrders">0</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Bekleyen Sipariş</div>
+            <div class="stat-value" id="statPendingOrders">0</div>
+          </div>
+        </div>
+      </section>
     </div>
   </div>
 
@@ -105,7 +227,16 @@
     const loginBtn = document.getElementById("loginBtn");
     const loginMsg = document.getElementById("loginMsg");
 
+    const tabOrdersBtn = document.getElementById("tabOrdersBtn");
+    const tabUploadBtn = document.getElementById("tabUploadBtn");
+    const tabStatsBtn = document.getElementById("tabStatsBtn");
+    const sectionOrders = document.getElementById("sectionOrders");
+    const sectionUpload = document.getElementById("sectionUpload");
+    const sectionStats = document.getElementById("sectionStats");
+
+    const orderCountBadge = document.getElementById("orderCountBadge");
     const orderList = document.getElementById("orderList");
+
     const bagName = document.getElementById("bagName");
     const bagPrice = document.getElementById("bagPrice");
     const bagDesc = document.getElementById("bagDesc");
@@ -116,7 +247,32 @@
     const saveMsg = document.getElementById("saveMsg");
     const productList = document.getElementById("productList");
 
+    const statMonthly = document.getElementById("statMonthly");
+    const statYearly = document.getElementById("statYearly");
+    const statTotalRevenue = document.getElementById("statTotalRevenue");
+    const statTotalOrders = document.getElementById("statTotalOrders");
+    const statShippedOrders = document.getElementById("statShippedOrders");
+    const statPendingOrders = document.getElementById("statPendingOrders");
+
     let compressedBase64 = "";
+    let allOrders = [];
+
+    function switchTab(tab) {
+      sectionOrders.classList.toggle("hidden", tab !== "orders");
+      sectionUpload.classList.toggle("hidden", tab !== "upload");
+      sectionStats.classList.toggle("hidden", tab !== "stats");
+
+      tabOrdersBtn.classList.toggle("active", tab === "orders");
+      tabUploadBtn.classList.toggle("active", tab === "upload");
+      tabStatsBtn.classList.toggle("active", tab === "stats");
+    }
+
+    tabOrdersBtn.addEventListener("click", () => switchTab("orders"));
+    tabUploadBtn.addEventListener("click", () => switchTab("upload"));
+    tabStatsBtn.addEventListener("click", () => {
+      updateStats(allOrders);
+      switchTab("stats");
+    });
 
     function openPanel() {
       loginBox.classList.add("hidden");
@@ -139,22 +295,76 @@
       }
     });
 
+    function parsePriceNumber(raw) {
+      const cleaned = String(raw || "").replace(/[^\d.,]/g, "").replace(/\.(?=\d{3}(\D|$))/g, "").replace(",", ".");
+      const num = parseFloat(cleaned);
+      return Number.isFinite(num) ? num : 0;
+    }
+
+    function formatTL(amount) {
+      return amount.toLocaleString("tr-TR", { maximumFractionDigits: 0 }) + " TL";
+    }
+
+    function updateStats(orders) {
+      const now = new Date();
+      const currentMonth = now.getMonth();
+      const currentYear = now.getFullYear();
+
+      let monthly = 0;
+      let yearly = 0;
+      let totalRevenue = 0;
+      let shippedCount = 0;
+
+      orders.forEach((order) => {
+        if (order.shipped) shippedCount += 1;
+
+        const orderTotal = Array.isArray(order.items)
+          ? order.items.reduce((sum, item) => sum + parsePriceNumber(item.price) * (Number(item.qty) || 1), 0)
+          : 0;
+
+        totalRevenue += orderTotal;
+
+        if (order.createdAt) {
+          const d = new Date(order.createdAt);
+          if (d.getFullYear() === currentYear) {
+            yearly += orderTotal;
+            if (d.getMonth() === currentMonth) {
+              monthly += orderTotal;
+            }
+          }
+        }
+      });
+
+      statMonthly.textContent = formatTL(monthly);
+      statYearly.textContent = formatTL(yearly);
+      statTotalRevenue.textContent = formatTL(totalRevenue);
+      statTotalOrders.textContent = String(orders.length);
+      statShippedOrders.textContent = String(shippedCount);
+      statPendingOrders.textContent = String(Math.max(0, orders.length - shippedCount));
+    }
+
     async function loadOrders() {
       orderList.innerHTML = "Yükleniyor...";
       try {
         const res = await fetch(`${DB_URL}/orders.json`);
         const data = await res.json();
         if (!data) {
+          allOrders = [];
+          orderCountBadge.textContent = "0";
           orderList.innerHTML = "<p style='color:#999;'>Henüz gelen sipariş yok.</p>";
+          updateStats([]);
           return;
         }
 
-        const orders = Object.entries(data)
+        allOrders = Object.entries(data)
           .map(([id, val]) => ({ id, ...val }))
           .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
 
+        orderCountBadge.textContent = String(allOrders.length);
+        updateStats(allOrders);
+
         orderList.innerHTML = "";
-        orders.forEach((order) => {
+        allOrders.forEach((order) => {
           const dateText = order.createdAt
             ? new Date(order.createdAt).toLocaleString("tr-TR")
             : "";
@@ -162,12 +372,19 @@
             ? order.items.map((i) => `• ${escapeHtml(i.name)} (${escapeHtml(String(i.qty || 1))} adet) — ${escapeHtml(String(i.price || ""))}`).join("<br>")
             : "Ürün detayı bulunamadı.";
 
+          const shippedBadge = order.shipped
+            ? `<span class="shipped-badge">Gönderildi</span>`
+            : `<span class="order-badge">Bekliyor</span>`;
+
           const div = document.createElement("div");
           div.className = "order-item";
           div.innerHTML = `
             <div class="order-head">
               <span class="order-name">${escapeHtml(order.customerName || "Müşteri")}</span>
-              <span class="order-badge">${escapeHtml(order.paymentMethod || "Ödeme")}</span>
+              <div class="badges">
+                ${shippedBadge}
+                <span class="order-badge">${escapeHtml(order.paymentMethod || "Ödeme")}</span>
+              </div>
             </div>
             <div class="order-meta">
               <strong>Tel:</strong> ${escapeHtml(order.customerPhone || "-")}<br>
@@ -175,14 +392,27 @@
               ${dateText ? `<strong>Tarih:</strong> ${escapeHtml(dateText)}` : ""}
             </div>
             <div class="order-items-box">${itemsHtml}</div>
-            <button class="btn-small-danger" type="button" onclick="deleteOrder('${order.id}')">Siparişi Sil</button>
+            <div class="btn-row">
+              ${!order.shipped ? `<button class="btn-shipped" type="button" onclick="markShipped('${order.id}')">Gönderildi İşaretle</button>` : ""}
+              <button class="btn-small-danger" type="button" onclick="deleteOrder('${order.id}')">Siparişi Sil</button>
+            </div>
           `;
           orderList.appendChild(div);
         });
       } catch (err) {
+        orderCountBadge.textContent = "!";
         orderList.innerHTML = "<p style='color:#f87171;'>Siparişler yüklenemedi.</p>";
       }
     }
+
+    window.markShipped = async function(id) {
+      await fetch(`${DB_URL}/orders/${id}.json`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ shipped: true, shippedAt: Date.now() })
+      });
+      await loadOrders();
+    };
 
     window.deleteOrder = async function(id) {
       if (!confirm("Bu sipariş kaydını silmek istiyor musunuz?")) return;
