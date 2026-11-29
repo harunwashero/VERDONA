@@ -131,10 +131,12 @@
     <div id="loginBox" class="card">
       <h1>VERDONA YÖNETİCİ PANELİ</h1>
       <p style="color:#aaa; font-size:14px; margin:0 0 10px;">Yönetim paneline erişmek için şifrenizi girin.</p>
-      <label for="passInput">Admin Şifresi</label>
-      <input id="passInput" type="password" placeholder="Şifrenizi yazın" />
-      <button id="loginBtn" type="button" onclick="adminLogin()">Giriş Yap</button>
-      <div id="loginMsg" class="status error"></div>
+      <form id="loginForm" onsubmit="return doAdminLogin(event);">
+        <label for="passInput">Admin Şifresi</label>
+        <input id="passInput" type="password" placeholder="Şifrenizi yazın" />
+        <button id="loginBtn" type="submit">Giriş Yap</button>
+        <div id="loginMsg" class="status error"></div>
+      </form>
     </div>
 
     <div id="panelBox" class="hidden">
@@ -151,13 +153,11 @@
         </button>
       </div>
 
-      <!-- 1. GELEN SİPARİŞLER -->
       <section id="sectionOrders" class="card">
         <h2>Gelen Siparişler</h2>
         <div id="orderList">Yükleniyor...</div>
       </section>
 
-      <!-- 2. ÜRÜN YÜKLE -->
       <section id="sectionUpload" class="hidden">
         <div class="card">
           <h1>Yeni Çanta Ekle</h1>
@@ -190,7 +190,6 @@
         </div>
       </section>
 
-      <!-- 3. İSTATİSTİKLER -->
       <section id="sectionStats" class="card hidden">
         <h2>Mağaza İstatistikleri</h2>
         <div class="stats-grid">
@@ -269,15 +268,17 @@
       loadProducts();
     }
 
-    function adminLogin() {
-      var inputVal = byId("passInput").value;
-      if (inputVal === ADMIN_PASS) {
-        try { sessionStorage.setItem("verdona_auth", "1"); } catch (e) {}
+    function doAdminLogin(e) {
+      if (e && e.preventDefault) e.preventDefault();
+      var val = byId("passInput").value;
+      if (val === ADMIN_PASS) {
+        try { sessionStorage.setItem("verdona_auth", "1"); } catch (err) {}
         byId("loginMsg").textContent = "";
         openPanel();
       } else {
         byId("loginMsg").textContent = "Şifre hatalı, tekrar deneyin.";
       }
+      return false;
     }
 
     function updateStats(orders) {
@@ -508,5 +509,4 @@
         byId("bagDesc").value = "";
         byId("bagPhoto").value = "";
         compressedBase64 = "";
-        byId("previewBox").classList.add("hidden");
-        saveMsg.textC
+        byId("previewBox").classLis
