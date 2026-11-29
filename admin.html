@@ -5,74 +5,36 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>VERDONA — Yönetici Paneli</title>
   <style>
-    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    * { box-sizing: border-box; font-family: sans-serif; }
     body { margin: 0; background: #111; color: #f5f5f5; padding: 20px; }
     .container { max-width: 600px; margin: 0 auto; }
     .card { background: #1b1b1b; border: 1px solid #2e2e2e; border-radius: 16px; padding: 20px; margin-bottom: 18px; }
     h1, h2 { margin: 0 0 12px; font-weight: 600; }
-    h1 { font-size: 22px; letter-spacing: 1px; color: #e2c07d; }
+    h1 { font-size: 22px; color: #e2c07d; }
     h2 { font-size: 17px; color: #f5f5f5; }
     label { display: block; font-size: 13px; color: #bdbdbd; margin: 12px 0 6px; }
-    input, textarea {
-      width: 100%; padding: 12px; border-radius: 10px; border: 1px solid #383838;
-      background: #121212; color: #fff; font-size: 15px;
-    }
+    input, textarea { width: 100%; padding: 12px; border-radius: 10px; border: 1px solid #383838; background: #121212; color: #fff; font-size: 15px; }
     textarea { min-height: 80px; resize: vertical; }
-    button {
-      width: 100%; padding: 13px; border: none; border-radius: 10px;
-      background: #e2c07d; color: #111; font-weight: 700; font-size: 15px;
-      cursor: pointer; margin-top: 14px; touch-action: manipulation;
-    }
-    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    button { width: 100%; padding: 13px; border: none; border-radius: 10px; background: #e2c07d; color: #111; font-weight: 700; font-size: 15px; cursor: pointer; margin-top: 14px; }
     .nav-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 18px; }
-    .nav-tab-btn {
-      margin-top: 0; padding: 12px 10px; background: #1e1c17; color: #e8cfa0;
-      border: 1px solid rgba(226, 192, 125, 0.35); border-radius: 12px; font-size: 13px;
-      font-weight: 700; display: flex; flex-direction: column; align-items: center;
-      justify-content: center; gap: 6px; min-height: 64px;
-    }
-    .nav-tab-btn.active { background: #e2c07d; color: #111; border-color: #e2c07d; }
-    .count-badge {
-      background: #e2c07d; color: #111; font-size: 12px; font-weight: 800;
-      padding: 2px 9px; border-radius: 999px;
-    }
-    .nav-tab-btn.active .count-badge { background: #111; color: #e2c07d; }
+    .nav-tab-btn { margin-top: 0; padding: 12px 10px; background: #1e1c17; color: #e8cfa0; border: 1px solid rgba(226,192,125,0.35); border-radius: 12px; font-size: 13px; font-weight: 700; }
+    .nav-tab-btn.active { background: #e2c07d; color: #111; }
     .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
     .stat-box { background: #141414; border: 1px solid #2b2b2b; border-radius: 12px; padding: 14px; }
     .stat-label { font-size: 12px; color: #a3a3a3; margin-bottom: 6px; }
     .stat-value { font-size: 19px; font-weight: 700; color: #e2c07d; }
     .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
     .btn-shipped { width: auto; margin-top: 0; padding: 8px 12px; font-size: 12px; background: #15803d; color: #fff; }
-    .btn-danger { background: #b91c1c; color: #fff; margin-top: 8px; padding: 9px; font-size: 13px; }
     .btn-small-danger { width: auto; margin-top: 0; padding: 8px 12px; font-size: 12px; background: #b91c1c; color: #fff; }
-    .preview-box { margin-top: 12px; text-align: center; }
-    .preview-box img { max-width: 100%; max-height: 240px; border-radius: 12px; object-fit: cover; border: 1px solid #333; }
+    .btn-danger { background: #b91c1c; color: #fff; margin-top: 8px; padding: 9px; font-size: 13px; }
     .status { margin-top: 10px; font-size: 14px; color: #4ade80; min-height: 20px; }
     .error { color: #f87171; }
     .product-item { display: flex; gap: 12px; align-items: center; padding: 12px 0; border-bottom: 1px solid #2a2a2a; }
-    .product-item:last-child { border-bottom: none; }
     .product-item img { width: 64px; height: 64px; border-radius: 10px; object-fit: cover; }
-    .product-info { flex: 1; }
-    .product-title { font-weight: 600; font-size: 15px; }
-    .product-price { color: #e2c07d; font-size: 14px; margin-top: 3px; }
-    .product-stock { font-size: 13px; color: #4ade80; margin-top: 3px; }
-    .product-stock.out { color: #f87171; font-weight: 600; }
-    .product-incart { font-size: 12px; color: #e2c07d; margin-top: 3px; }
     .order-item { padding: 14px 0; border-bottom: 1px solid #2a2a2a; font-size: 14px; line-height: 1.5; }
-    .order-item:last-child { border-bottom: none; }
-    .order-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .order-name { font-weight: 700; color: #e2c07d; font-size: 15px; }
-    .badges { display: flex; gap: 6px; flex-wrap: wrap; }
-    .order-badge { font-size: 12px; background: #26221a; color: #e2c07d; border: 1px solid rgba(226, 192, 125, 0.35); padding: 3px 8px; border-radius: 999px; }
-    .shipped-badge { font-size: 12px; background: rgba(21, 128, 61, 0.25); color: #4ade80; border: 1px solid rgba(74, 222, 128, 0.4); padding: 3px 8px; border-radius: 999px; }
-    .order-meta { color: #cfcfcf; font-size: 13px; margin-top: 4px; }
-    .order-items-box { background: #141414; border: 1px solid #262626; border-radius: 10px; padding: 9px 11px; margin-top: 8px; font-size: 13px; color: #f5f5f5; }
     .hidden { display: none; }
     .top-link { display: inline-block; margin-bottom: 14px; color: #e2c07d; text-decoration: none; font-size: 14px; }
-    @media (max-width: 500px) {
-      .nav-grid { grid-template-columns: 1fr; }
-      .stats-grid { grid-template-columns: 1fr; }
-    }
+    .preview-box img { max-width: 100%; max-height: 240px; border-radius: 12px; margin-top: 12px; }
   </style>
 </head>
 <body>
@@ -81,25 +43,18 @@
 
     <div id="loginBox" class="card">
       <h1>VERDONA YÖNETİCİ PANELİ</h1>
-      <p style="color:#aaa; font-size:14px; margin:0 0 10px;">Yönetim paneline erişmek için şifrenizi girin.</p>
+      <p style="color:#aaa; font-size:14px;">Yönetim paneline erişmek için şifrenizi girin.</p>
       <label for="passInput">Admin Şifresi</label>
       <input id="passInput" type="password" placeholder="Şifrenizi yazın" />
-      <button id="loginBtn" type="button" onclick="doAdminLogin()">Giriş Yap</button>
+      <button type="button" onclick="girisiKontrolEt()">Giriş Yap</button>
       <div id="loginMsg" class="status error"></div>
     </div>
 
     <div id="panelBox" class="hidden">
       <div class="nav-grid">
-        <button class="nav-tab-btn active" id="tabOrdersBtn" type="button" onclick="switchTab('orders')">
-          <span>Gelen Siparişler</span>
-          <span class="count-badge" id="orderCountBadge">0</span>
-        </button>
-        <button class="nav-tab-btn" id="tabUploadBtn" type="button" onclick="switchTab('upload')">
-          <span>Ürün Yükle</span>
-        </button>
-        <button class="nav-tab-btn" id="tabStatsBtn" type="button" onclick="openStatsTab()">
-          <span>İstatistikler</span>
-        </button>
+        <button class="nav-tab-btn active" id="tabOrdersBtn" type="button" onclick="sekmeAc('orders')">Gelen Siparişler (<span id="orderCountBadge">0</span>)</button>
+        <button class="nav-tab-btn" id="tabUploadBtn" type="button" onclick="sekmeAc('upload')">Ürün Yükle</button>
+        <button class="nav-tab-btn" id="tabStatsBtn" type="button" onclick="sekmeAc('stats')">İstatistikler</button>
       </div>
 
       <section id="sectionOrders" class="card">
@@ -112,24 +67,16 @@
           <h1>Yeni Çanta Ekle</h1>
           <label for="bagName">Çanta Adı</label>
           <input id="bagName" type="text" placeholder="Örn: VERDONA Milano Deri Çanta" />
-
           <label for="bagPrice">Fiyat (TL)</label>
           <input id="bagPrice" type="text" placeholder="Örn: 2.450 TL" />
-
           <label for="bagStock">Stok Adedi</label>
           <input id="bagStock" type="number" min="0" step="1" placeholder="Örn: 5" />
-
           <label for="bagDesc">Açıklama / Renk Bilgisi</label>
-          <textarea id="bagDesc" placeholder="Örn: Bordo suni deri, omuz ve çapraz askılı"></textarea>
-
+          <textarea id="bagDesc" placeholder="Örn: Bordo suni deri"></textarea>
           <label for="bagPhoto">Galeriden Fotoğraf Seç</label>
-          <input id="bagPhoto" type="file" accept="image/*" onchange="handlePhoto(event)" />
-
-          <div id="previewBox" class="preview-box hidden">
-            <img id="previewImg" alt="Önizleme" />
-          </div>
-
-          <button id="saveBtn" type="button" onclick="saveProduct()">Ürünü Yayına Al</button>
+          <input id="bagPhoto" type="file" accept="image/*" onchange="fotoHazirla(event)" />
+          <div id="previewBox" class="preview-box hidden"><img id="previewImg" alt="Önizleme" /></div>
+          <button id="saveBtn" type="button" onclick="urunKaydet()">Ürünü Yayına Al</button>
           <div id="saveMsg" class="status"></div>
         </div>
 
@@ -142,314 +89,211 @@
       <section id="sectionStats" class="card hidden">
         <h2>Mağaza İstatistikleri</h2>
         <div class="stats-grid">
-          <div class="stat-box">
-            <div class="stat-label">Aylık Ciro</div>
-            <div class="stat-value" id="statMonthly">0 TL</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-label">Yıllık Ciro</div>
-            <div class="stat-value" id="statYearly">0 TL</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-label">Toplam Kazanç</div>
-            <div class="stat-value" id="statTotalRevenue">0 TL</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-label">Toplam Sipariş Adedi</div>
-            <div class="stat-value" id="statTotalOrders">0</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-label">Gönderilmiş Sipariş</div>
-            <div class="stat-value" id="statShippedOrders">0</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-label">Bekleyen Sipariş</div>
-            <div class="stat-value" id="statPendingOrders">0</div>
-          </div>
+          <div class="stat-box"><div class="stat-label">Aylık Ciro</div><div class="stat-value" id="statMonthly">0 TL</div></div>
+          <div class="stat-box"><div class="stat-label">Yıllık Ciro</div><div class="stat-value" id="statYearly">0 TL</div></div>
+          <div class="stat-box"><div class="stat-label">Toplam Kazanç</div><div class="stat-value" id="statTotalRevenue">0 TL</div></div>
+          <div class="stat-box"><div class="stat-label">Toplam Sipariş</div><div class="stat-value" id="statTotalOrders">0</div></div>
         </div>
       </section>
     </div>
   </div>
 
   <script>
-    var ADMIN_PASS = "WazEsx159++";
     var DB_URL = "https://verdona-c6925-default-rtdb.firebaseio.com";
-    var compressedBase64 = "";
-    var allOrders = [];
+    var gorselVerisi = "";
+    var siparisListesi = [];
 
-    function byId(id) { return document.getElementById(id); }
-
-    function doAdminLogin() {
-      var passEl = byId("passInput");
-      var msgEl = byId("loginMsg");
-      var val = passEl ? passEl.value : "";
-      if (val === ADMIN_PASS) {
-        try { sessionStorage.setItem("verdona_auth", "1"); } catch (err) {}
-        if (msgEl) msgEl.textContent = "";
-        openPanel();
+    function girisiKontrolEt() {
+      var sifre = document.getElementById("passInput").value;
+      var mesaj = document.getElementById("loginMsg");
+      if (sifre === "WazEsx159++") {
+        mesaj.textContent = "";
+        document.getElementById("loginBox").classList.add("hidden");
+        document.getElementById("panelBox").classList.remove("hidden");
+        siparisleriYukle();
+        urunleriYukle();
       } else {
-        if (msgEl) msgEl.textContent = "Şifre hatalı, tekrar deneyin.";
+        mesaj.textContent = "Şifre hatalı, tekrar deneyin.";
       }
     }
 
-    function escapeHtml(str) {
-      return String(str == null ? "" : str).replace(/[&<>"']/g, function (m) {
-        return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m];
-      });
+    function sekmeAc(ad) {
+      document.getElementById("sectionOrders").classList.toggle("hidden", ad !== "orders");
+      document.getElementById("sectionUpload").classList.toggle("hidden", ad !== "upload");
+      document.getElementById("sectionStats").classList.toggle("hidden", ad !== "stats");
+      document.getElementById("tabOrdersBtn").classList.toggle("active", ad === "orders");
+      document.getElementById("tabUploadBtn").classList.toggle("active", ad === "upload");
+      document.getElementById("tabStatsBtn").classList.toggle("active", ad === "stats");
+      if (ad === "stats") istatistikGuncelle();
     }
 
-    function parsePriceNumber(raw) {
-      var cleaned = String(raw || "").replace(/[^\d.,]/g, "").replace(/\.(?=\d{3}(\D|$))/g, "").replace(",", ".");
-      var num = parseFloat(cleaned);
-      return Number.isFinite(num) ? num : 0;
+    function fiyatSayi(v) {
+      var s = String(v || "0").replace(/[^\d.,]/g, "").replace(/\.(?=\d{3}(\D|$))/g, "").replace(",", ".");
+      var n = parseFloat(s);
+      return isFinite(n) ? n : 0;
     }
 
-    function formatTL(amount) {
-      return Number(amount || 0).toLocaleString("tr-TR", { maximumFractionDigits: 0 }) + " TL";
+    function tlYaz(n) {
+      return Number(n || 0).toLocaleString("tr-TR", { maximumFractionDigits: 0 }) + " TL";
     }
 
-    function switchTab(tab) {
-      byId("sectionOrders").classList.toggle("hidden", tab !== "orders");
-      byId("sectionUpload").classList.toggle("hidden", tab !== "upload");
-      byId("sectionStats").classList.toggle("hidden", tab !== "stats");
-      byId("tabOrdersBtn").classList.toggle("active", tab === "orders");
-      byId("tabUploadBtn").classList.toggle("active", tab === "upload");
-      byId("tabStatsBtn").classList.toggle("active", tab === "stats");
-    }
-
-    function openStatsTab() {
-      updateStats(allOrders);
-      switchTab("stats");
-    }
-
-    function openPanel() {
-      byId("loginBox").classList.add("hidden");
-      byId("panelBox").classList.remove("hidden");
-      loadOrders();
-      loadProducts();
-    }
-
-    function updateStats(orders) {
-      var now = new Date();
-      var currentMonth = now.getMonth();
-      var currentYear = now.getFullYear();
-      var monthly = 0, yearly = 0, totalRevenue = 0, shippedCount = 0;
-
-      for (var i = 0; i < orders.length; i++) {
-        var order = orders[i];
-        if (order.shipped) shippedCount += 1;
-        var orderTotal = 0;
-        if (Array.isArray(order.items)) {
-          for (var j = 0; j < order.items.length; j++) {
-            orderTotal += parsePriceNumber(order.items[j].price) * (Number(order.items[j].qty) || 1);
-          }
+    function istatistikGuncelle() {
+      var simdi = new Date(), ay = simdi.getMonth(), yil = simdi.getFullYear();
+      var aylik = 0, yillik = 0, toplam = 0;
+      for (var i = 0; i < siparisListesi.length; i++) {
+        var o = siparisListesi[i], tutar = 0;
+        if (Array.isArray(o.items)) {
+          for (var j = 0; j < o.items.length; j++) tutar += fiyatSayi(o.items[j].price) * (Number(o.items[j].qty) || 1);
         }
-        totalRevenue += orderTotal;
-        if (order.createdAt) {
-          var d = new Date(order.createdAt);
-          if (d.getFullYear() === currentYear) {
-            yearly += orderTotal;
-            if (d.getMonth() === currentMonth) monthly += orderTotal;
-          }
+        toplam += tutar;
+        if (o.createdAt) {
+          var d = new Date(o.createdAt);
+          if (d.getFullYear() === yil) { yillik += tutar; if (d.getMonth() === ay) aylik += tutar; }
         }
       }
-
-      byId("statMonthly").textContent = formatTL(monthly);
-      byId("statYearly").textContent = formatTL(yearly);
-      byId("statTotalRevenue").textContent = formatTL(totalRevenue);
-      byId("statTotalOrders").textContent = String(orders.length);
-      byId("statShippedOrders").textContent = String(shippedCount);
-      byId("statPendingOrders").textContent = String(Math.max(0, orders.length - shippedCount));
+      document.getElementById("statMonthly").textContent = tlYaz(aylik);
+      document.getElementById("statYearly").textContent = tlYaz(yillik);
+      document.getElementById("statTotalRevenue").textContent = tlYaz(toplam);
+      document.getElementById("statTotalOrders").textContent = String(siparisListesi.length);
     }
 
-    async function loadOrders() {
-      byId("orderList").innerHTML = "Yükleniyor...";
+    async function siparisleriYukle() {
+      var kutu = document.getElementById("orderList");
+      kutu.innerHTML = "Yükleniyor...";
       try {
-        var res = await fetch(DB_URL + "/orders.json");
-        var data = await res.json();
-        if (!data) {
-          allOrders = [];
-          byId("orderCountBadge").textContent = "0";
-          byId("orderList").innerHTML = "<p style='color:#999;'>Henüz gelen sipariş yok.</p>";
-          updateStats([]);
+        var r = await fetch(DB_URL + "/orders.json");
+        var d = await r.json();
+        if (!d) {
+          siparisListesi = [];
+          document.getElementById("orderCountBadge").textContent = "0";
+          kutu.innerHTML = "<p style='color:#999;'>Henüz gelen sipariş yok.</p>";
+          istatistikGuncelle();
           return;
         }
+        siparisListesi = Object.keys(d).map(function (k) { return Object.assign({ id: k }, d[k]); }).reverse();
+        document.getElementById("orderCountBadge").textContent = String(siparisListesi.length);
+        istatistikGuncelle();
 
-        allOrders = Object.entries(data)
-          .map(function (entry) { return Object.assign({ id: entry[0] }, entry[1]); })
-          .sort(function (a, b) { return (b.createdAt || 0) - (a.createdAt || 0); });
-
-        byId("orderCountBadge").textContent = String(allOrders.length);
-        updateStats(allOrders);
-
-        var html = "";
-        for (var i = 0; i < allOrders.length; i++) {
-          var order = allOrders[i];
-          var dateText = order.createdAt ? new Date(order.createdAt).toLocaleString("tr-TR") : "";
-          var itemsHtml = "Ürün detayı bulunamadı.";
-          if (Array.isArray(order.items) && order.items.length) {
-            itemsHtml = order.items.map(function (it) {
-              return "• " + escapeHtml(it.name) + " (" + escapeHtml(String(it.qty || 1)) + " adet) — " + escapeHtml(String(it.price || ""));
-            }).join("<br>");
-          }
-          var shippedBadge = order.shipped
-            ? '<span class="shipped-badge">Gönderildi</span>'
-            : '<span class="order-badge">Bekliyor</span>';
-
-          html += '<div class="order-item">' +
-            '<div class="order-head">' +
-              '<span class="order-name">' + escapeHtml(order.customerName || "Müşteri") + '</span>' +
-              '<div class="badges">' + shippedBadge + '<span class="order-badge">' + escapeHtml(order.paymentMethod || "Ödeme") + '</span></div>' +
-            '</div>' +
-            '<div class="order-meta">' +
-              '<strong>Tel:</strong> ' + escapeHtml(order.customerPhone || "-") + '<br>' +
-              '<strong>Adres:</strong> ' + escapeHtml(order.customerAddress || "-") + '<br>' +
-              (dateText ? '<strong>Tarih:</strong> ' + escapeHtml(dateText) : '') +
-            '</div>' +
-            '<div class="order-items-box">' + itemsHtml + '</div>' +
-            '<div class="btn-row">' +
-              (!order.shipped ? '<button class="btn-shipped" type="button" onclick="markShipped(\'' + escapeHtml(order.id) + '\')">Gönderildi İşaretle</button>' : '') +
-              '<button class="btn-small-danger" type="button" onclick="deleteOrder(\'' + escapeHtml(order.id) + '\')">Siparişi Sil</button>' +
-            '</div>' +
-          '</div>';
+        var h = "";
+        for (var i = 0; i < siparisListesi.length; i++) {
+          var o = siparisListesi[i];
+          var urunler = Array.isArray(o.items) ? o.items.map(function (it) { return (it.name || "") + " (" + (it.qty || 1) + " adet)"; }).join(", ") : "";
+          h += "<div class='order-item'><strong>" + (o.customerName || "Müşteri") + "</strong> — " + (o.customerPhone || "") + "<br>" +
+            "<span style='color:#bbb;'>" + (o.customerAddress || "") + "</span><br>" +
+            "<span style='color:#e2c07d;'>" + urunler + "</span>" +
+            "<div class='btn-row'>" +
+            (!o.shipped ? "<button class='btn-shipped' type='button' onclick=\"kargolandi('" + o.id + "')\">Gönderildi</button>" : "<span style='color:#4ade80;'>Gönderildi</span>") +
+            "<button class='btn-small-danger' type='button' onclick=\"siparisSil('" + o.id + "')\">Siparişi Sil</button>" +
+            "</div></div>";
         }
-        byId("orderList").innerHTML = html;
-      } catch (err) {
-        byId("orderCountBadge").textContent = "!";
-        byId("orderList").innerHTML = "<p style='color:#f87171;'>Siparişler yüklenemedi.</p>";
+        kutu.innerHTML = h;
+      } catch (e) {
+        kutu.innerHTML = "<p class='error'>Siparişler yüklenemedi.</p>";
       }
     }
 
-    async function restoreOrderStock(order) {
-      if (!order || !Array.isArray(order.items) || !order.items.length) return;
-      var prodRes = await fetch(DB_URL + "/products.json");
-      var prodData = await prodRes.json();
-      if (!prodData) return;
-      var entries = Object.entries(prodData);
+    async function kargolandi(id) {
+      await fetch(DB_URL + "/orders/" + id + ".json", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ shipped: true }) });
+      siparisleriYukle();
+    }
 
-      for (var i = 0; i < order.items.length; i++) {
-        var item = order.items[i];
-        var addQty = Math.max(1, parseInt(item.qty, 10) || 1);
-        var matchedEntry = null;
-
-        if (item.id && prodData[item.id]) {
-          matchedEntry = [item.id, prodData[item.id]];
-        } else if (item.name) {
-          var targetName = String(item.name).trim().toLowerCase();
-          for (var j = 0; j < entries.length; j++) {
-            var pObj = entries[j][1];
-            if (pObj && String(pObj.name || "").trim().toLowerCase() === targetName) {
-              matchedEntry = entries[j];
-              break;
+    async function siparisSil(id) {
+      if (!confirm("Sipariş silinsin ve stoklar geri eklensin mi?")) return;
+      var hedef = siparisListesi.find(function (x) { return x.id === id; });
+      if (hedef && Array.isArray(hedef.items)) {
+        var pr = await fetch(DB_URL + "/products.json");
+        var pd = await pr.json();
+        if (pd) {
+          for (var i = 0; i < hedef.items.length; i++) {
+            var it = hedef.items[i];
+            var adet = Math.max(1, parseInt(it.qty, 10) || 1);
+            var uid = it.id && pd[it.id] ? it.id : Object.keys(pd).find(function (k) { return pd[k] && pd[k].name === it.name; });
+            if (uid) {
+              var yeniStok = Math.max(0, parseInt(pd[uid].stock, 10) || 0) + adet;
+              await fetch(DB_URL + "/products/" + uid + ".json", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ stock: yeniStok }) });
             }
           }
         }
-
-        if (matchedEntry) {
-          var prodId = matchedEntry[0];
-          var currentStock = Math.max(0, parseInt(matchedEntry[1].stock, 10) || 0);
-          var nextStock = currentStock + addQty;
-          await fetch(DB_URL + "/products/" + prodId + ".json", {
-            method: "PATCH",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ stock: nextStock })
-          });
-        }
       }
+      await fetch(DB_URL + "/orders/" + id + ".json", { method: "DELETE" });
+      siparisleriYukle();
+      urunleriYukle();
     }
 
-    window.markShipped = async function (id) {
-      await fetch(DB_URL + "/orders/" + id + ".json", {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ shipped: true, shippedAt: Date.now() })
-      });
-      await loadOrders();
-    };
-
-    window.deleteOrder = async function (id) {
-      if (!confirm("Bu sipariş kaydını silmek ve ürün adetlerini stoğa geri eklemek istiyor musunuz?")) return;
-      var targetOrder = allOrders.find(function (o) { return o.id === id; });
-      await restoreOrderStock(targetOrder);
-      await fetch(DB_URL + "/orders/" + id + ".json", { method: "DELETE" });
-      await loadOrders();
-      await loadProducts();
-    };
-
-    function handlePhoto(e) {
-      var file = e.target.files && e.target.files[0];
-      if (!file) return;
-      var reader = new FileReader();
-      reader.onload = function (event) {
+    function fotoHazirla(e) {
+      var f = e.target.files && e.target.files[0];
+      if (!f) return;
+      var rd = new FileReader();
+      rd.onload = function (ev) {
         var img = new Image();
         img.onload = function () {
-          var maxWidth = 800;
-          var scale = img.width > maxWidth ? maxWidth / img.width : 1;
-          var canvas = document.createElement("canvas");
-          canvas.width = Math.round(img.width * scale);
-          canvas.height = Math.round(img.height * scale);
-          var ctx = canvas.getContext("2d");
-          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-          compressedBase64 = canvas.toDataURL("image/jpeg", 0.78);
-          byId("previewImg").src = compressedBase64;
-          byId("previewBox").classList.remove("hidden");
+          var oran = img.width > 800 ? 800 / img.width : 1;
+          var cv = document.createElement("canvas");
+          cv.width = Math.round(img.width * oran);
+          cv.height = Math.round(img.height * oran);
+          cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height);
+          gorselVerisi = cv.toDataURL("image/jpeg", 0.78);
+          document.getElementById("previewImg").src = gorselVerisi;
+          document.getElementById("previewBox").classList.remove("hidden");
         };
-        img.src = event.target.result;
+        img.src = ev.target.result;
       };
-      reader.readAsDataURL(file);
+      rd.readAsDataURL(f);
     }
 
-    async function saveProduct() {
-      var name = byId("bagName").value.trim();
-      var price = byId("bagPrice").value.trim();
-      var stockRaw = byId("bagStock").value.trim();
-      var stock = stockRaw === "" ? 1 : Math.max(0, parseInt(stockRaw, 10) || 0);
-      var desc = byId("bagDesc").value.trim();
-      var saveMsg = byId("saveMsg");
-      var saveBtn = byId("saveBtn");
-
-      saveMsg.classList.remove("error");
-      if (!name || !price || !compressedBase64) {
-        saveMsg.classList.add("error");
-        saveMsg.textContent = "Lütfen çanta adı, fiyat ve fotoğraf seçin.";
-        return;
-      }
-
-      saveBtn.disabled = true;
-      saveMsg.textContent = "Kaydediliyor...";
-
-      try {
-        var res = await fetch(DB_URL + "/products.json", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            name: name, price: price, stock: stock, inCartCount: 0,
-            desc: desc, image: compressedBase64, createdAt: Date.now()
-          })
-        });
-        if (!res.ok) throw new Error("Kayıt başarısız");
-
-        byId("bagName").value = "";
-        byId("bagPrice").value = "";
-        byId("bagStock").value = "";
-        byId("bagDesc").value = "";
-        byId("bagPhoto").value = "";
-        compressedBase64 = "";
-        byId("previewBox").classList.add("hidden");
-        saveMsg.textContent = "Çanta yayına alındı!";
-        await loadProducts();
-      } catch (err) {
-        saveMsg.classList.add("error");
-        saveMsg.textContent = "Hata oluştu: " + err.message;
-      } finally {
-        saveBtn.disabled = false;
-      }
+    async function urunKaydet() {
+      var ad = document.getElementById("bagName").value.trim();
+      var fiyat = document.getElementById("bagPrice").value.trim();
+      var stok = Math.max(0, parseInt(document.getElementById("bagStock").value, 10) || 1);
+      var aciklama = document.getElementById("bagDesc").value.trim();
+      var msg = document.getElementById("saveMsg");
+      if (!ad || !fiyat || !gorselVerisi) { msg.textContent = "Ad, fiyat ve fotoğraf zorunlu."; return; }
+      msg.textContent = "Kaydediliyor...";
+      await fetch(DB_URL + "/products.json", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: ad, price: fiyat, stock: stok, desc: aciklama, image: gorselVerisi, createdAt: Date.now() })
+      });
+      document.getElementById("bagName").value = "";
+      document.getElementById("bagPrice").value = "";
+      document.getElementById("bagStock").value = "";
+      document.getElementById("bagDesc").value = "";
+      document.getElementById("bagPhoto").value = "";
+      gorselVerisi = "";
+      document.getElementById("previewBox").classList.add("hidden");
+      msg.textContent = "Ürün eklendi.";
+      urunleriYukle();
     }
 
-    window.deleteProduct = async function (id) {
-      if (!confirm("Bu ürünü yayından kaldırmak istiyor musunuz?")) return;
+    async function urunSil(id) {
+      if (!confirm("Ürün silinsin mi?")) return;
       await fetch(DB_URL + "/products/" + id + ".json", { method: "DELETE" });
-      await loadProducts();
-    };
+      urunleriYukle();
+    }
 
-    async
+    async function urunleriYukle() {
+      var kutu = document.getElementById("productList");
+      kutu.innerHTML = "Yükleniyor...";
+      try {
+        var r = await fetch(DB_URL + "/products.json");
+        var d = await r.json();
+        if (!d) { kutu.innerHTML = "<p style='color:#999;'>Henüz ürün yok.</p>"; return; }
+        var keys = Object.keys(d).reverse();
+        var h = "";
+        for (var i = 0; i < keys.length; i++) {
+          var id = keys[i], p = d[id];
+          h += "<div class='product-item'>" +
+            (p.image ? "<img src='" + p.image + "' alt='' />" : "") +
+            "<div style='flex:1;'><div><strong>" + (p.name || "") + "</strong></div>" +
+            "<div style='color:#e2c07d;'>" + (p.price || "") + "</div>" +
+            "<div style='color:#4ade80;font-size:13px;'>Stok: " + (p.stock || 0) + " adet</div>" +
+            "<button class='btn-danger' type='button' onclick=\"urunSil('" + id + "')\">Sil</button></div></div>";
+        }
+        kutu.innerHTML = h;
+      } catch (e) {
+        kutu.innerHTML = "<p class='error'>Ürünler yüklenemedi.</p>";
+      }
+    }
+  </script>
+</body>
+</html>
