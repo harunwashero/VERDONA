@@ -163,6 +163,13 @@
         return String(email || "").trim().toLowerCase().replace(/[^a-z0-9]/g, "_");
       }
 
+      function normalizePhone(phone) {
+        var digits = String(phone || "").replace(/\D/g, "");
+        if (digits.indexOf("90") === 0 && digits.length === 12) digits = digits.slice(2);
+        if (digits.indexOf("0") === 0 && digits.length === 11) digits = digits.slice(1);
+        return digits;
+      }
+
       function genCode() {
         return String(Math.floor(100000 + Math.random() * 900000));
       }
@@ -358,6 +365,18 @@
         openAcc();
       }
 
+      function isPhoneUsedByOther(allCustomers, normPhone, selfKey) {
+        if (!allCustomers || !normPhone) return false;
+        var keys = Object.keys(allCustomers);
+        for (var i = 0; i < keys.length; i++) {
+          var k = keys[i];
+          if (selfKey && k === selfKey) continue;
+          var c = allCustomers[k];
+          if (c && normalizePhone(c.phone) === normPhone) return true;
+        }
+        return false;
+      }
+
       function bindButtons() {
         if ($("btnAcc")) $("btnAcc").onclick = openAcc;
         if ($("btnCart")) $("btnCart").onclick = openCart;
@@ -402,23 +421,32 @@
             if (msg) msg.textContent = "Şifre en az 4 karakter olmalı.";
             return;
           }
-          if (MODE === "register" && (!name || !phone || !address)) {
-            if (msg) msg.textContent = "Ad soyad, telefon ve adres zorunlu.";
-            return;
+          if (MODE === "register") {
+            var normP = normalizePhone(phone);
+            if (!name || !normP || normP.length < 10 || !address) {
+              if (msg) msg.textContent = "Ad soyad, geçerli telefon (10 hane) ve adres zorunlu.";
+              return;
+            }
           }
 
           var key = emailKey(email);
           if (msg) msg.textContent = "İşleniyor...";
 
-          fetch(DB + "/customers/" + key + ".json")
+          fetch(DB + "/customers.json")
             .then(function (r) {
               if (!r.ok) throw new Error("HTTP " + r.status);
               return r.json();
             })
-            .then(function (existing) {
+            .then(function (allCust) {
+              var existing = (allCust && allCust[key]) ? allCust[key] : null;
               if (MODE === "register") {
                 if (existing && existing.email) {
                   if (msg) msg.textContent = "Bu e-posta adresi zaten kayıtlı.";
+                  return;
+                }
+                var normPhoneVal = normalizePhone(phone);
+                if (isPhoneUsedByOther(allCust, normPhoneVal, key)) {
+                  if (msg) msg.textContent = "Bu telefon numarası zaten başka bir hesapta kayıtlı.";
                   return;
                 }
                 var code = genCode();
@@ -429,7 +457,7 @@
                     email: email,
                     password: password,
                     name: name,
-                    phone: phone,
+                    phone: normPhoneVal,
                     address: address,
                     cardHint: "",
                     verified: true,
@@ -478,13 +506,25 @@
             return;
           }
           if (msg) msg.textContent = "Hesap oluşturuluyor...";
-          fetch(DB + "/customers/" + PENDING_REG.key + ".json", {
-            method: "PUT",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(PENDING_REG.data)
-          })
+          fetch(DB + "/customers.json")
             .then(function (r) {
               if (!r.ok) throw new Error("HTTP " + r.status);
+              return r.json();
+            })
+            .then(function (allCust) {
+              if (isPhoneUsedByOther(allCust, PENDING_REG.data.phone, PENDING_REG.key)) {
+                if (msg) msg.textContent = "Bu telefon numarası zaten başka bir hesapta kayıtlı.";
+                return null;
+              }
+              return fetch(DB + "/customers/" + PENDING_REG.key + ".json", {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(PENDING_REG.data)
+              });
+            })
+            .then(function (putRes) {
+              if (!putRes) return;
+              if (!putRes.ok) throw new Error("HTTP " + putRes.status);
               var saved = PENDING_REG.data;
               finalizeCustomer(saved);
             })
@@ -497,19 +537,37 @@
           if (!USER || !USER.email) return;
           var msg = $("profMsg");
           var key = emailKey(USER.email);
+          var rawPhone = $("pPhone") ? $("pPhone").value.trim() : "";
+          var normPhoneVal = normalizePhone(rawPhone);
           var updated = {
             name: $("pName") ? $("pName").value.trim() : "",
-            phone: $("pPhone") ? $("pPhone").value.trim() : "",
+            phone: normPhoneVal,
             address: $("pAddr") ? $("pAddr").value.trim() : "",
             cardHint: $("pCard") ? $("pCard").value.trim() : ""
           };
-          if (msg) msg.textContent = "Kaydediliyor...";
-          fetch(DB + "/customers/" + key + ".json", {
-            method: "PATCH",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(updated)
-          })
+          if (!updated.name || !normPhoneVal || normPhoneVal.length < 10 || !updated.address) {
+            if (msg) { msg.className = "err"; msg.textContent = "Ad soyad, geçerli telefon ve adres zorunlu."; }
+            return;
+          }
+          if (msg) { msg.className = "ok"; msg.textContent = "Kaydediliyor..."; }
+          fetch(DB + "/customers.json")
             .then(function (r) {
+              if (!r.ok) throw new Error("HTTP " + r.status);
+              return r.json();
+            })
+            .then(function (allCust) {
+              if (isPhoneUsedByOther(allCust, normPhoneVal, key)) {
+                if (msg) { msg.className = "err"; msg.textContent = "Bu telefon numarası zaten başka bir hesapta kayıtlı."; }
+                return null;
+              }
+              return fetch(DB + "/customers/" + key + ".json", {
+                method: "PATCH",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(updated)
+              });
+            })
+            .then(function (r) {
+              if (!r) return;
               if (!r.ok) throw new Error("HTTP " + r.status);
               USER.name = updated.name;
               USER.phone = updated.phone;
@@ -517,10 +575,10 @@
               USER.cardHint = updated.cardHint;
               try { localStorage.setItem("verdona_user", JSON.stringify(USER)); } catch (e) {}
               syncUser();
-              if (msg) msg.textContent = "Bilgileriniz kaydedildi.";
+              if (msg) { msg.className = "ok"; msg.textContent = "Bilgileriniz kaydedildi."; }
             })
             .catch(function () {
-              if (msg) msg.textContent = "Kaydedilemedi.";
+              if (msg) { msg.className = "err"; msg.textContent = "Kaydedilemedi."; }
             });
         };
 
