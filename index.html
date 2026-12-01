@@ -3,43 +3,444 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VERDONA</title>
+  <title>VERDONA — Luxury Atelier</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
+    :root {
+      --bg: #08080b;
+      --surface: #111117;
+      --surface-2: #171720;
+      --gold: #e4c17a;
+      --gold-soft: rgba(228, 193, 122, 0.24);
+      --gold-glow: rgba(228, 193, 122, 0.14);
+      --text: #f8f6f0;
+      --muted: #b2b0bc;
+      --ok: #4ade80;
+      --err: #f87171;
+      --warn: #e4c17a;
+    }
+
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { font-family: sans-serif; background: #0d0d10; color: #f6f4ef; padding-bottom: 60px; }
-    header { background: #151519; border-bottom: 1px solid rgba(226,192,125,0.22); padding: 14px 18px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-    .brand { font-size: 20px; font-weight: 800; letter-spacing: 3px; color: #e2c07d; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: radial-gradient(circle at 50% -10%, rgba(228, 193, 122, 0.08), transparent 45%), var(--bg);
+      color: var(--text);
+      padding-bottom: 72px;
+      overflow-x: hidden;
+    }
+
+    h1, h2, .serif {
+      font-family: 'Cormorant Garamond', serif;
+      letter-spacing: 0.4px;
+    }
+
+    /* Üst Bar */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(11, 11, 15, 0.82);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--gold-soft);
+      padding: 14px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand {
+      font-size: 21px;
+      font-weight: 800;
+      letter-spacing: 4px;
+      background: linear-gradient(120deg, #fff0c7 0%, #e4c17a 48%, #b78d3e 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
     .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-    button { cursor: pointer; border: none; border-radius: 999px; padding: 10px 14px; font-size: 14px; font-weight: 700; touch-action: manipulation; }
-    button:disabled { opacity: 0.45; cursor: not-allowed; }
-    .btn-dark { background: #23232b; color: #fff; border: 1px solid rgba(226,192,125,0.25); }
-    .btn-gold { background: #e2c07d; color: #111; }
-    .btn-del { background: #7f1d1d; color: #fecaca; padding: 6px 10px; font-size: 12px; border-radius: 8px; }
-    .btn-copy { padding: 5px 11px; font-size: 12px; background: #23232b; color: #e2c07d; border: 1px solid rgba(226,192,125,0.35); border-radius: 8px; }
+
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 999px;
+      padding: 10px 15px;
+      font-size: 13.5px;
+      font-weight: 700;
+      touch-action: manipulation;
+      transition: transform 0.22s ease, box-shadow 0.25s ease, background 0.25s ease, opacity 0.2s ease;
+    }
+    button:active { transform: scale(0.97); }
+    button:disabled { opacity: 0.42; cursor: not-allowed; }
+
+    .btn-dark {
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text);
+      border: 1px solid var(--gold-soft);
+    }
+    .btn-dark:hover:not(:disabled) {
+      background: rgba(228, 193, 122, 0.12);
+      border-color: var(--gold);
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, #f3d697 0%, #dcaF5b 100%);
+      color: #111;
+      box-shadow: 0 6px 22px rgba(228, 193, 122, 0.22);
+    }
+    .btn-gold:hover:not(:disabled) {
+      box-shadow: 0 8px 28px rgba(228, 193, 122, 0.36);
+      transform: translateY(-1px);
+    }
+
+    .btn-del {
+      background: rgba(127, 29, 29, 0.55);
+      color: #fecaca;
+      border: 1px solid rgba(248, 113, 113, 0.35);
+      padding: 6px 11px;
+      font-size: 12px;
+      border-radius: 9px;
+    }
+
+    .btn-copy {
+      padding: 5px 11px;
+      font-size: 12px;
+      background: #20202b;
+      color: var(--gold);
+      border: 1px solid var(--gold-soft);
+      border-radius: 8px;
+    }
+
     .info-line { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .wrap { max-width: 1120px; margin: 20px auto; padding: 0 16px; }
-    .hero { background: #17171c; border: 1px solid rgba(226,192,125,0.22); border-radius: 16px; padding: 22px; margin-bottom: 20px; }
-    .hero h1 { font-size: 26px; margin: 6px 0; }
-    .hero p { color: #b5b3bd; font-size: 14px; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; margin-top: 14px; }
-    .card { background: #17171c; border: 1px solid rgba(226,192,125,0.22); border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; }
-    .card img { width: 100%; height: 200px; object-fit: cover; display: block; background: #111; }
-    .card-body { padding: 14px; display: grid; gap: 6px; }
-    .card-foot { padding: 0 14px 14px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    .price { color: #e2c07d; font-weight: 800; }
-    .muted { color: #b5b3bd; font-size: 13px; }
-    .ok { color: #4ade80; font-size: 12px; font-weight: 700; }
-    .warn { color: #e2c07d; font-size: 12px; font-weight: 700; }
-    .err { color: #f87171; font-size: 12px; font-weight: 700; }
-    .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.8); display: none; align-items: center; justify-content: center; padding: 14px; z-index: 999; }
+    .wrap { max-width: 1160px; margin: 22px auto; padding: 0 16px; }
+
+    /* Sinematik Animasyonlu Hero */
+    .hero {
+      position: relative;
+      overflow: hidden;
+      border-radius: 24px;
+      border: 1px solid var(--gold-soft);
+      min-height: 360px;
+      display: flex;
+      align-items: flex-end;
+      padding: 28px 24px;
+      margin-bottom: 30px;
+      background: #0d0d12;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    }
+
+    .hero-anim-layer {
+      position: absolute;
+      inset: -12%;
+      background:
+        radial-gradient(circle at 22% 28%, rgba(228, 193, 122, 0.24), transparent 42%),
+        radial-gradient(circle at 78% 65%, rgba(168, 85, 108, 0.18), transparent 48%),
+        linear-gradient(145deg, #101018 0%, #19161d 55%, #0c0c10 100%);
+      animation: kenBurnsDrift 16s ease-in-out infinite alternate;
+      z-index: 0;
+    }
+
+    .hero-shimmer {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(115deg, transparent 35%, rgba(255, 236, 190, 0.08) 50%, transparent 65%);
+      transform: translateX(-100%);
+      animation: lightSweep 7s ease-in-out infinite;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .hero-vignette {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(8, 8, 11, 0.18) 0%, rgba(8, 8, 11, 0.88) 100%);
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      max-width: 620px;
+      display: grid;
+      gap: 10px;
+      animation: fadeUpEnter 0.85s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .eyebrow {
+      font-size: 11.5px;
+      font-weight: 800;
+      letter-spacing: 3.5px;
+      color: var(--gold);
+      text-transform: uppercase;
+    }
+
+    .hero h1 {
+      font-size: clamp(34px, 6vw, 54px);
+      line-height: 1.04;
+      font-weight: 600;
+      color: #fffdf8;
+    }
+
+    .hero p {
+      color: var(--muted);
+      font-size: 14.5px;
+      line-height: 1.55;
+    }
+
+    /* Animasyonlu Video Vitrin Bandı */
+    .cinema-band {
+      margin-bottom: 34px;
+      display: grid;
+      gap: 14px;
+    }
+
+    .cinema-card {
+      position: relative;
+      border-radius: 20px;
+      overflow: hidden;
+      border: 1px solid var(--gold-soft);
+      background: var(--surface);
+      aspect-ratio: 16 / 9;
+      max-height: 440px;
+      width: 100%;
+    }
+
+    .cinema-card video,
+    .cinema-card .motion-stage {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .motion-stage {
+      position: relative;
+      background:
+        radial-gradient(circle at 30% 35%, rgba(228, 193, 122, 0.22), transparent 45%),
+        radial-gradient(circle at 75% 70%, rgba(244, 214, 151, 0.12), transparent 50%),
+        linear-gradient(135deg, #12121a 0%, #1d1820 50%, #0e0e14 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .orbit-ring {
+      position: absolute;
+      width: 260px;
+      height: 260px;
+      border-radius: 50%;
+      border: 1px solid rgba(228, 193, 122, 0.22);
+      animation: slowSpin 24s linear infinite;
+    }
+
+    .orbit-ring::after {
+      content: "";
+      position: absolute;
+      top: -4px;
+      left: 50%;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--gold);
+      box-shadow: 0 0 14px var(--gold);
+    }
+
+    .cinema-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(8,8,11,0.12) 20%, rgba(8,8,11,0.88) 100%);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 20px 22px;
+      gap: 6px;
+      pointer-events: none;
+    }
+
+    /* Koleksiyon Grid & Kartlar */
+    .sec-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .sec-head h2 {
+      font-size: clamp(28px, 4vw, 36px);
+      font-weight: 600;
+      color: var(--gold);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(255px, 1fr));
+      gap: 20px;
+    }
+
+    .card {
+      background: linear-gradient(180deg, var(--surface) 0%, var(--surface-2) 100%);
+      border: 1px solid var(--gold-soft);
+      border-radius: 18px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s ease, box-shadow 0.35s ease;
+      animation: cardFadeIn 0.6s ease both;
+    }
+
+    .card:hover {
+      transform: translateY(-6px);
+      border-color: rgba(228, 193, 122, 0.55);
+      box-shadow: 0 18px 36px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(228, 193, 122, 0.12);
+    }
+
+    .card-media {
+      position: relative;
+      height: 230px;
+      overflow: hidden;
+      background: #0d0d12;
+    }
+
+    .card-media img,
+    .card-media video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .card:hover .card-media img,
+    .card:hover .card-media video {
+      transform: scale(1.06);
+    }
+
+    .card-body { padding: 16px; display: grid; gap: 7px; }
+    .card-title { font-size: 16px; font-weight: 700; color: #fffdf8; }
+    .card-foot {
+      padding: 0 16px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .price { color: var(--gold); font-weight: 800; font-size: 15px; }
+    .muted { color: var(--muted); font-size: 13px; line-height: 1.45; }
+    .ok { color: var(--ok); font-size: 12px; font-weight: 700; }
+    .warn { color: var(--warn); font-size: 12px; font-weight: 700; }
+    .err { color: var(--err); font-size: 12px; font-weight: 700; }
+
+    /* Modallar */
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.82);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 999;
+    }
     .modal-bg.open { display: flex; }
-    .modal { width: 100%; max-width: 460px; max-height: 88vh; overflow-y: auto; background: #17171c; border: 1px solid rgba(226,192,125,0.3); border-radius: 16px; padding: 18px; display: grid; gap: 12px; }
+
+    .modal {
+      width: 100%;
+      max-width: 468px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: #14141b;
+      border: 1px solid var(--gold-soft);
+      border-radius: 20px;
+      padding: 20px;
+      display: grid;
+      gap: 13px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
+      animation: fadeUpEnter 0.28s ease both;
+    }
+
     .modal-top { display: flex; justify-content: space-between; align-items: center; }
-    input, textarea { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid #34343e; background: #101014; color: #fff; font-size: 14px; }
-    label { font-size: 13px; color: #d4d2dc; display: grid; gap: 5px; }
-    .box { background: #111116; border: 1px solid rgba(226,192,125,0.2); border-radius: 12px; padding: 12px; font-size: 13px; display: grid; gap: 8px; }
-    .cart-card { background: #111116; border: 1px solid rgba(226,192,125,0.2); border-radius: 12px; padding: 10px; display: grid; grid-template-columns: 54px 1fr; gap: 10px; align-items: center; margin-bottom: 8px; }
-    .cart-thumb { width: 54px; height: 54px; border-radius: 8px; object-fit: cover; background: #222; }
+    .modal-top h3 { font-family: 'Cormorant Garamond', serif; font-size: 26px; color: var(--gold); }
+
+    input, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 11px;
+      border: 1px solid #30303d;
+      background: #0d0d12;
+      color: #fff;
+      font-size: 14px;
+    }
+    input:focus, textarea:focus {
+      outline: none;
+      border-color: var(--gold);
+    }
+
+    label { font-size: 12.5px; color: #dcd9e6; display: grid; gap: 5px; }
+
+    .box {
+      background: #0e0e14;
+      border: 1px solid var(--gold-soft);
+      border-radius: 13px;
+      padding: 12px;
+      font-size: 13px;
+      display: grid;
+      gap: 8px;
+    }
+
+    .cart-card {
+      background: #0e0e14;
+      border: 1px solid var(--gold-soft);
+      border-radius: 13px;
+      padding: 10px;
+      display: grid;
+      grid-template-columns: 56px 1fr;
+      gap: 11px;
+      align-items: center;
+      margin-bottom: 9px;
+    }
+
+    .cart-thumb {
+      width: 56px;
+      height: 56px;
+      border-radius: 9px;
+      object-fit: cover;
+      background: #1a1a24;
+    }
+
+    @keyframes kenBurnsDrift {
+      0% { transform: scale(1) translate3d(0, 0, 0); }
+      100% { transform: scale(1.09) translate3d(-1.8%, -1.5%, 0); }
+    }
+
+    @keyframes lightSweep {
+      0%, 65% { transform: translateX(-110%); }
+      100% { transform: translateX(130%); }
+    }
+
+    @keyframes slowSpin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    @keyframes fadeUpEnter {
+      0% { opacity: 0; transform: translateY(14px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes cardFadeIn {
+      0% { opacity: 0; transform: translateY(10px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
   </style>
 </head>
 <body>
@@ -52,20 +453,53 @@
   </header>
 
   <div class="wrap">
-    <div class="hero">
-      <div class="price">VERDONA ATELIER</div>
-      <h1>Her detayda senin imzan.</h1>
-      <p>Özel tasarım çanta koleksiyonu</p>
-    </div>
+    <!-- Lüks Hero -->
+    <section class="hero">
+      <div class="hero-anim-layer"></div>
+      <div class="hero-shimmer"></div>
+      <div class="hero-vignette"></div>
+      <div class="hero-content">
+        <div class="eyebrow">VERDONA ATELIER • İSTANBUL</div>
+        <h1>Her detayda senin imzan.</h1>
+        <p>Zamansız form, seçkin dokular ve el işçiliğiyle şekillenen özel tasarım çanta koleksiyonu.</p>
+        <div class="row" style="margin-top:6px;">
+          <a href="#koleksiyon" style="text-decoration:none;">
+            <button class="btn-gold" type="button">Koleksiyonu Keşfet</button>
+          </a>
+        </div>
+      </div>
+    </section>
 
-    <div class="row" style="justify-content:space-between;">
-      <h2 style="color:#e2c07d;font-size:20px;">Koleksiyon</h2>
-      <span id="prodCount" class="muted">Yükleniyor...</span>
-    </div>
-    <div id="dbStatus" class="muted" style="margin-top:6px;"></div>
-    <div id="prodGrid" class="grid"></div>
+    <!-- Animasyonlu Video Vitrin Alanı -->
+    <section class="cinema-band">
+      <div class="cinema-card" id="cinemaShowcase">
+        <video id="showcaseVideo" autoplay muted loop playsinline preload="metadata" style="display:none;"></video>
+        <div id="fallbackMotionStage" class="motion-stage">
+          <div class="orbit-ring"></div>
+          <div style="position:relative;z-index:2;text-align:center;padding:0 20px;">
+            <div class="eyebrow" style="margin-bottom:6px;">ATELIER MOTION</div>
+            <div class="serif" style="font-size:clamp(26px,4vw,38px);color:#fffdf8;">Işık ve Dokunun Dansı</div>
+          </div>
+        </div>
+        <div class="cinema-overlay">
+          <span class="eyebrow" style="font-size:10.5px;letter-spacing:2.5px;">SEZON FİLMİ</span>
+          <strong class="serif" style="font-size:24px;color:#fffdf8;">VERDONA Özel Seri</strong>
+          <span class="muted">İnce işçilik ve modern silüetlerin buluşması.</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Koleksiyon -->
+    <section id="koleksiyon">
+      <div class="sec-head">
+        <h2>Koleksiyon</h2>
+        <span id="prodCount" class="muted"></span>
+      </div>
+      <div id="prodGrid" class="grid"></div>
+    </section>
   </div>
 
+  <!-- Hesap Modalı -->
   <div id="accModal" class="modal-bg">
     <div class="modal">
       <div class="modal-top">
@@ -115,6 +549,7 @@
     </div>
   </div>
 
+  <!-- Sepet Modalı -->
   <div id="cartModal" class="modal-bg">
     <div class="modal">
       <div class="modal-top">
@@ -360,7 +795,7 @@
             '<div>' +
               '<div style="font-weight:700;font-size:14px;">' + (it.name || "Ürün") + '</div>' +
               '<div class="muted">Birim: ' + fTL(up) + ' — Toplam: <strong class="price">' + fTL(up * iq) + '</strong></div>' +
-              '<div class="warn" style="margin-top:3px;">Müşteri sepetinde: ' + iq + ' adet (Stok: ' + st + ')</div>' +
+              '<div class="warn" style="margin-top:3px;">Sepette: ' + iq + ' adet (Stok: ' + st + ')</div>' +
               '<div class="row" style="margin-top:8px;justify-content:space-between;">' +
                 '<div class="row" style="gap:6px;">' +
                   '<button class="btn-dark c-minus" data-idx="' + j + '" style="padding:4px 10px;" type="button">−</button>' +
@@ -384,12 +819,34 @@
         });
       }
 
+      function applyShowcaseVideo() {
+        var vid = $("showcaseVideo");
+        var stage = $("fallbackMotionStage");
+        if (!vid) return;
+        var foundVideo = "";
+        for (var i = 0; i < PRODS.length; i++) {
+          if (PRODS[i] && PRODS[i].video) {
+            foundVideo = PRODS[i].video;
+            break;
+          }
+        }
+        if (foundVideo) {
+          vid.src = foundVideo;
+          vid.style.display = "block";
+          if (stage) stage.style.display = "none";
+          vid.play().catch(function () {});
+        } else {
+          vid.style.display = "none";
+          if (stage) stage.style.display = "flex";
+        }
+      }
+
       function drawProds() {
-        if ($("prodCount")) $("prodCount").textContent = PRODS.length + " ürün";
+        if ($("prodCount")) $("prodCount").textContent = PRODS.length + " parça";
         var g = $("prodGrid");
         if (!g) return;
         if (!PRODS.length) {
-          g.innerHTML = '<p class="muted">Veritabanında henüz ürün bulunmuyor.</p>';
+          g.innerHTML = '<p class="muted">Yeni koleksiyon parçaları yakında eklenecek.</p>';
           return;
         }
         var h = "";
@@ -397,15 +854,20 @@
           var prod = PRODS[i];
           var st = getStock(prod);
           var myQty = getCartQty(prod.id);
-          var shownInCart = Math.max(myQty, Number(prod.inCartCount || 0));
+
+          var mediaHtml = "";
+          if (prod.video) {
+            mediaHtml = '<video src="' + prod.video + '" autoplay muted loop playsinline></video>';
+          } else if (prod.image) {
+            mediaHtml = '<img src="' + prod.image + '" alt="' + (prod.name || "") + '" />';
+          }
 
           h += '<div class="card">' +
-            (prod.image ? '<img src="' + prod.image + '" alt="" />' : '') +
+            (mediaHtml ? '<div class="card-media">' + mediaHtml + '</div>' : '') +
             '<div class="card-body">' +
-              '<strong>' + (prod.name || "") + '</strong>' +
+              '<div class="card-title">' + (prod.name || "") + '</div>' +
               '<span class="muted">' + (prod.desc || "") + '</span>' +
-              (st > 0 ? '<span class="ok">Stok: ' + st + ' adet</span>' : '<span class="err">Stok Tükendi (0 adet)</span>') +
-              (shownInCart > 0 ? '<span class="warn">Müşteri sepetinde: ' + shownInCart + ' adet</span>' : '') +
+              (st > 0 ? '<span class="ok">Stokta: ' + st + ' adet</span>' : '<span class="err">Tükendi</span>') +
             '</div>' +
             '<div class="card-foot"><span class="price">' + fTL(prod.price) + '</span>' +
               '<button class="btn-gold p-add" data-id="' + prod.id + '" ' + (st <= 0 || myQty >= st ? "disabled" : "") + ' type="button">' + (st <= 0 ? "Tükendi" : "Sepete Ekle") + '</button>' +
@@ -597,7 +1059,7 @@
               }
             })
             .catch(function () {
-              if (msg) msg.textContent = "Veritabanına bağlanılamadı.";
+              if (msg) msg.textContent = "İşlem sırasında bağlantı sorunu oluştu.";
             });
         };
 
@@ -821,8 +1283,8 @@
         .then(function (d) {
           if (!d) {
             PRODS = [];
-            if ($("dbStatus")) $("dbStatus").innerHTML = '<span class="muted">Veritabanı bağlı: /products.json içinde kayıt yok.</span>';
             drawProds();
+            applyShowcaseVideo();
             return;
           }
           PRODS = Object.keys(d).map(function (k) {
@@ -830,14 +1292,14 @@
             item.id = k;
             return item;
           });
-          if ($("dbStatus")) $("dbStatus").innerHTML = '<span class="ok">Veritabanı bağlantısı aktif (' + PRODS.length + ' ürün)</span>';
           drawProds();
           drawCart();
+          applyShowcaseVideo();
         })
-        .catch(function (err) {
+        .catch(function () {
           PRODS = [];
-          if ($("dbStatus")) $("dbStatus").innerHTML = '<span class="err">Veritabanı bağlantı hatası: ' + (err && err.message ? err.message : "erişilemedi") + '</span>';
           drawProds();
+          applyShowcaseVideo();
         });
     })();
   </script>
