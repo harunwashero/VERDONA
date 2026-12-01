@@ -100,6 +100,7 @@
         <div class="box">
           <div><strong>E-posta:</strong> <span id="pEmail"></span></div>
           <div class="ok">Doğrulanmış aktif hesap</div>
+          <div id="pCouponInfo" class="warn"></div>
         </div>
         <label>Ad Soyad <input id="pName" type="text" /></label>
         <label>Telefon <input id="pPhone" type="tel" /></label>
@@ -123,6 +124,17 @@
       <div id="cartList"></div>
       <div class="box">
         <div class="row" style="justify-content:space-between;">
+          <span>Ara Toplam</span>
+          <span id="cartSub">0 TL</span>
+        </div>
+        <div id="couponRow" style="display:grid;gap:6px;margin-top:4px;">
+          <div class="row" style="flex-wrap:nowrap;">
+            <input id="couponInput" type="text" placeholder="Kupon kodunuz varsa girin" />
+            <button id="applyCouponBtn" class="btn-dark" style="white-space:nowrap;" type="button">Uygula</button>
+          </div>
+          <div id="couponMsg" class="warn"></div>
+        </div>
+        <div class="row" style="justify-content:space-between;margin-top:4px;">
           <strong>Genel Toplam</strong>
           <strong id="cartSum" class="price">0 TL</strong>
         </div>
@@ -153,6 +165,7 @@
       var USER = null;
       var MODE = "login";
       var PENDING_REG = null;
+      var APPLIED_COUPON = null;
 
       try { CART = JSON.parse(localStorage.getItem("verdona_cart") || "[]"); } catch (e) {}
       try { USER = JSON.parse(localStorage.getItem("verdona_user") || "null"); } catch (e) {}
@@ -240,25 +253,78 @@
           if ($("oName") && !$("oName").value) $("oName").value = USER.name || "";
           if ($("oPhone") && !$("oPhone").value) $("oPhone").value = USER.phone || "";
           if ($("oAddr") && !$("oAddr").value) $("oAddr").value = USER.address || "";
+          if (USER.coupon && USER.coupon.code && !USER.coupon.used) {
+            if ($("couponInput") && !$("couponInput").value) $("couponInput").value = USER.coupon.code;
+            if ($("pCouponInfo")) {
+              $("pCouponInfo").textContent = "Tanımlı Özel Kupon: " + USER.coupon.code + " (-" + (USER.coupon.type === "percent" ? "%" + USER.coupon.amount : fTL(USER.coupon.amount)) + ")";
+            }
+          } else if ($("pCouponInfo")) {
+            $("pCouponInfo").textContent = "";
+          }
         }
+      }
+
+      function refreshUserState() {
+        if (!USER || !USER.email) return Promise.resolve();
+        var key = emailKey(USER.email);
+        return fetch(DB + "/customers/" + key + ".json")
+          .then(function (r) { return r.json(); })
+          .then(function (fresh) {
+            if (!fresh || fresh.blocked) {
+              USER = null;
+              APPLIED_COUPON = null;
+              try { localStorage.removeItem("verdona_user"); } catch (e) {}
+              syncUser();
+              return;
+            }
+            USER.name = fresh.name || USER.name;
+            USER.phone = fresh.phone || USER.phone;
+            USER.address = fresh.address || USER.address;
+            USER.cardHint = fresh.cardHint || "";
+            USER.coupon = fresh.coupon || null;
+            try { localStorage.setItem("verdona_user", JSON.stringify(USER)); } catch (e) {}
+            syncUser();
+          })
+          .catch(function () {});
       }
 
       function openAcc() {
         if ($("authMsg")) $("authMsg").textContent = "";
         if ($("profMsg")) $("profMsg").textContent = "";
-        if (USER && USER.email) {
-          if ($("authBox")) $("authBox").style.display = "none";
-          if ($("profBox")) $("profBox").style.display = "grid";
-          if ($("pEmail")) $("pEmail").textContent = USER.email;
-          if ($("pName")) $("pName").value = USER.name || "";
-          if ($("pPhone")) $("pPhone").value = USER.phone || "";
-          if ($("pAddr")) $("pAddr").value = USER.address || "";
-          if ($("pCard")) $("pCard").value = USER.cardHint || "";
-        } else {
-          if ($("authBox")) $("authBox").style.display = "block";
-          if ($("profBox")) $("profBox").style.display = "none";
+        refreshUserState().then(function () {
+          if (USER && USER.email) {
+            if ($("authBox")) $("authBox").style.display = "none";
+            if ($("profBox")) $("profBox").style.display = "grid";
+            if ($("pEmail")) $("pEmail").textContent = USER.email;
+            if ($("pName")) $("pName").value = USER.name || "";
+            if ($("pPhone")) $("pPhone").value = USER.phone || "";
+            if ($("pAddr")) $("pAddr").value = USER.address || "";
+            if ($("pCard")) $("pCard").value = USER.cardHint || "";
+          } else {
+            if ($("authBox")) $("authBox").style.display = "block";
+            if ($("profBox")) $("profBox").style.display = "none";
+          }
+          if ($("accModal")) $("accModal").classList.add("open");
+        });
+      }
+
+      function calcTotals() {
+        var qty = 0, sub = 0;
+        for (var i = 0; i < CART.length; i++) {
+          var q = Number(CART[i].qty || 1);
+          qty += q;
+          sub += pNum(CART[i].price) * q;
         }
-        if ($("accModal")) $("accModal").classList.add("open");
+        var discount = 0;
+        if (APPLIED_COUPON && sub > 0) {
+          if (APPLIED_COUPON.type === "percent") {
+            discount = Math.round(sub * (Number(APPLIED_COUPON.amount || 0) / 100));
+          } else {
+            discount = Number(APPLIED_COUPON.amount || 0);
+          }
+          discount = Math.min(sub, Math.max(0, discount));
+        }
+        return { qty: qty, sub: sub, discount: discount, final: Math.max(0, sub - discount) };
       }
 
       function saveCart() {
@@ -268,14 +334,10 @@
       }
 
       function drawCart() {
-        var qty = 0, sum = 0;
-        for (var i = 0; i < CART.length; i++) {
-          var q = Number(CART[i].qty || 1);
-          qty += q;
-          sum += pNum(CART[i].price) * q;
-        }
-        if ($("cartQty")) $("cartQty").textContent = qty;
-        if ($("cartSum")) $("cartSum").textContent = fTL(sum);
+        var totals = calcTotals();
+        if ($("cartQty")) $("cartQty").textContent = totals.qty;
+        if ($("cartSub")) $("cartSub").textContent = fTL(totals.sub);
+        if ($("cartSum")) $("cartSum").textContent = fTL(totals.final);
 
         var box = $("cartList");
         if (!box) return;
@@ -314,10 +376,12 @@
       }
 
       function openCart() {
-        syncUser();
-        drawCart();
-        if ($("orderMsg")) $("orderMsg").textContent = "";
-        if ($("cartModal")) $("cartModal").classList.add("open");
+        refreshUserState().then(function () {
+          syncUser();
+          drawCart();
+          if ($("orderMsg")) $("orderMsg").textContent = "";
+          if ($("cartModal")) $("cartModal").classList.add("open");
+        });
       }
 
       function drawProds() {
@@ -357,7 +421,8 @@
           name: userObj.name || "",
           phone: userObj.phone || "",
           address: userObj.address || "",
-          cardHint: userObj.cardHint || ""
+          cardHint: userObj.cardHint || "",
+          coupon: userObj.coupon || null
         };
         try { localStorage.setItem("verdona_user", JSON.stringify(USER)); } catch (e) {}
         resetVerifyUI();
@@ -384,6 +449,43 @@
         if ($("closeCartBtn")) $("closeCartBtn").onclick = closeModals;
         if ($("btnCopyName")) $("btnCopyName").onclick = function () { copyText("Harun BEKTAŞOĞLU", this, "İsmi Kopyala"); };
         if ($("btnCopyIban")) $("btnCopyIban").onclick = function () { copyText("TR450006701000000054774412", this, "IBAN Kopyala"); };
+
+        if ($("applyCouponBtn")) $("applyCouponBtn").onclick = function () {
+          var cMsg = $("couponMsg");
+          var code = ($("couponInput") ? $("couponInput").value : "").trim().toUpperCase();
+          if (!USER || !USER.email) {
+            if (cMsg) { cMsg.className = "err"; cMsg.textContent = "Kupon kullanmak için önce giriş yapın."; }
+            return;
+          }
+          if (!code) {
+            if (cMsg) { cMsg.className = "err"; cMsg.textContent = "Kupon kodu girin."; }
+            return;
+          }
+          refreshUserState().then(function () {
+            if (!USER || !USER.coupon || !USER.coupon.code) {
+              APPLIED_COUPON = null;
+              drawCart();
+              if (cMsg) { cMsg.className = "err"; cMsg.textContent = "Hesabınıza tanımlı aktif kupon bulunmuyor."; }
+              return;
+            }
+            if (USER.coupon.used) {
+              APPLIED_COUPON = null;
+              drawCart();
+              if (cMsg) { cMsg.className = "err"; cMsg.textContent = "Bu kupon daha önce kullanılmış."; }
+              return;
+            }
+            if (String(USER.coupon.code).toUpperCase() !== code) {
+              APPLIED_COUPON = null;
+              drawCart();
+              if (cMsg) { cMsg.className = "err"; cMsg.textContent = "Kupon kodu geçersiz."; }
+              return;
+            }
+            APPLIED_COUPON = USER.coupon;
+            drawCart();
+            var t = calcTotals();
+            if (cMsg) { cMsg.className = "ok"; cMsg.textContent = code + " uygulandı (-" + fTL(t.discount) + ")"; }
+          });
+        };
 
         if ($("mLogin")) $("mLogin").onclick = function () {
           MODE = "login";
@@ -441,7 +543,7 @@
               var existing = (allCust && allCust[key]) ? allCust[key] : null;
               if (MODE === "register") {
                 if (existing && existing.email) {
-                  if (msg) msg.textContent = "Bu e-posta adresi zaten kayıtlı.";
+                  if (msg) msg.textContent = existing.blocked ? "Bu hesap engellenmiştir." : "Bu e-posta adresi zaten kayıtlı.";
                   return;
                 }
                 var normPhoneVal = normalizePhone(phone);
@@ -461,6 +563,7 @@
                     address: address,
                     cardHint: "",
                     verified: true,
+                    blocked: false,
                     createdAt: Date.now()
                   }
                 };
@@ -480,6 +583,10 @@
               } else {
                 if (!existing || !existing.email) {
                   if (msg) msg.textContent = "Bu e-posta ile kayıt bulunamadı.";
+                  return;
+                }
+                if (existing.blocked) {
+                  if (msg) msg.textContent = "Hesabınız yönetici tarafından engellenmiştir.";
                   return;
                 }
                 if (existing.password !== password) {
@@ -584,6 +691,7 @@
 
         if ($("logoutBtn")) $("logoutBtn").onclick = function () {
           USER = null;
+          APPLIED_COUPON = null;
           try { localStorage.removeItem("verdona_user"); } catch (e) {}
           syncUser();
           closeModals();
@@ -594,39 +702,57 @@
           var phone = $("oPhone") ? $("oPhone").value.trim() : "";
           var addr = $("oAddr") ? $("oAddr").value.trim() : "";
           var msg = $("orderMsg");
-          if (!CART.length) { if (msg) msg.textContent = "Sepet boş."; return; }
-          if (!name || !phone || !addr) { if (msg) msg.textContent = "Ad, telefon ve adres girin."; return; }
+          if (!CART.length) { if (msg) { msg.className = "err"; msg.textContent = "Sepet boş."; } return; }
+          if (!name || !phone || !addr) { if (msg) { msg.className = "err"; msg.textContent = "Ad, telefon ve adres girin."; } return; }
 
-          fetch(DB + "/orders.json", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              customerEmail: (USER && USER.email) || "Misafir",
-              customerName: name,
-              customerPhone: phone,
-              customerAddress: addr,
-              paymentMethod: "IBAN / Havale",
-              shipped: false,
-              items: CART,
-              createdAt: Date.now()
-            })
-          }).then(function () {
-            for (var i = 0; i < CART.length; i++) {
-              var item = CART[i];
-              var prod = PRODS.find(function (x) { return x.id === item.id; });
-              if (prod && prod.id) {
-                var nextStock = Math.max(0, getStock(prod) - Number(item.qty || 1));
-                prod.stock = nextStock;
-                fetch(DB + "/products/" + prod.id + ".json", {
+          refreshUserState().then(function () {
+            var totals = calcTotals();
+            fetch(DB + "/orders.json", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                customerEmail: (USER && USER.email) || "Misafir",
+                customerName: name,
+                customerPhone: phone,
+                customerAddress: addr,
+                paymentMethod: "IBAN / Havale",
+                shipped: false,
+                items: CART,
+                subtotal: totals.sub,
+                couponCode: APPLIED_COUPON ? APPLIED_COUPON.code : "",
+                discountAmount: totals.discount,
+                finalTotal: totals.final,
+                createdAt: Date.now()
+              })
+            }).then(function () {
+              if (USER && USER.email && APPLIED_COUPON && APPLIED_COUPON.code) {
+                var uKey = emailKey(USER.email);
+                fetch(DB + "/customers/" + uKey + "/coupon.json", {
                   method: "PATCH",
                   headers: { "Content-Type": "application/json" },
-                  body: JSON.stringify({ stock: nextStock })
+                  body: JSON.stringify({ used: true, usedAt: Date.now() })
                 }).catch(function () {});
+                APPLIED_COUPON = null;
+                if ($("couponInput")) $("couponInput").value = "";
+                if ($("couponMsg")) $("couponMsg").textContent = "";
               }
-            }
-            CART = [];
-            saveCart();
-            if (msg) msg.textContent = "Siparişiniz alındı.";
+              for (var i = 0; i < CART.length; i++) {
+                var item = CART[i];
+                var prod = PRODS.find(function (x) { return x.id === item.id; });
+                if (prod && prod.id) {
+                  var nextStock = Math.max(0, getStock(prod) - Number(item.qty || 1));
+                  prod.stock = nextStock;
+                  fetch(DB + "/products/" + prod.id + ".json", {
+                    method: "PATCH",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ stock: nextStock })
+                  }).catch(function () {});
+                }
+              }
+              CART = [];
+              saveCart();
+              if (msg) { msg.className = "ok"; msg.textContent = "Siparişiniz alındı."; }
+            });
           });
         };
 
@@ -682,6 +808,7 @@
       }
 
       bindButtons();
+      refreshUserState();
       syncUser();
       drawCart();
       drawProds();
