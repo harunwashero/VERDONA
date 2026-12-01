@@ -82,17 +82,24 @@
           <label>Telefon <input id="regPhone" type="tel" placeholder="05XX XXX XX XX" /></label>
           <label>Adres <textarea id="regAddr" rows="2" placeholder="Teslimat adresiniz"></textarea></label>
         </div>
+        <div id="verifyBox" style="display:none;gap:10px;margin-bottom:10px;">
+          <div class="box">
+            <div id="verifyInfo" class="warn">E-posta doğrulama kodu bekleniyor.</div>
+          </div>
+          <label>6 Haneli Doğrulama Kodu <input id="verifyCodeInput" type="text" maxlength="6" placeholder="123456" /></label>
+        </div>
         <div style="display:grid;gap:10px;">
           <label>E-posta Adresi <input id="authEmail" type="email" placeholder="ornek@eposta.com" /></label>
           <label>Şifre <input id="authPass" type="password" placeholder="Şifreniz" /></label>
           <div id="authMsg" class="err"></div>
           <button id="authSubmit" class="btn-gold" type="button">Giriş Yap</button>
+          <button id="verifySubmitBtn" class="btn-gold" style="display:none;" type="button">Kodu Doğrula ve Kaydı Tamamla</button>
         </div>
       </div>
       <div id="profBox" style="display:none;gap:10px;">
         <div class="box">
           <div><strong>E-posta:</strong> <span id="pEmail"></span></div>
-          <div class="ok">Veritabanına bağlı aktif hesap</div>
+          <div class="ok">Doğrulanmış aktif hesap</div>
         </div>
         <label>Ad Soyad <input id="pName" type="text" /></label>
         <label>Telefon <input id="pPhone" type="tel" /></label>
@@ -145,6 +152,7 @@
       var CART = [];
       var USER = null;
       var MODE = "login";
+      var PENDING_REG = null;
 
       try { CART = JSON.parse(localStorage.getItem("verdona_cart") || "[]"); } catch (e) {}
       try { USER = JSON.parse(localStorage.getItem("verdona_user") || "null"); } catch (e) {}
@@ -153,6 +161,10 @@
 
       function emailKey(email) {
         return String(email || "").trim().toLowerCase().replace(/[^a-z0-9]/g, "_");
+      }
+
+      function genCode() {
+        return String(Math.floor(100000 + Math.random() * 900000));
       }
 
       function copyText(text, btn, label) {
@@ -205,6 +217,14 @@
       function closeModals() {
         if ($("accModal")) $("accModal").classList.remove("open");
         if ($("cartModal")) $("cartModal").classList.remove("open");
+      }
+
+      function resetVerifyUI() {
+        PENDING_REG = null;
+        if ($("verifyBox")) $("verifyBox").style.display = "none";
+        if ($("verifySubmitBtn")) $("verifySubmitBtn").style.display = "none";
+        if ($("authSubmit")) $("authSubmit").style.display = "block";
+        if ($("verifyCodeInput")) $("verifyCodeInput").value = "";
       }
 
       function syncUser() {
@@ -324,6 +344,20 @@
         g.innerHTML = h;
       }
 
+      function finalizeCustomer(userObj) {
+        USER = {
+          email: userObj.email,
+          name: userObj.name || "",
+          phone: userObj.phone || "",
+          address: userObj.address || "",
+          cardHint: userObj.cardHint || ""
+        };
+        try { localStorage.setItem("verdona_user", JSON.stringify(USER)); } catch (e) {}
+        resetVerifyUI();
+        syncUser();
+        openAcc();
+      }
+
       function bindButtons() {
         if ($("btnAcc")) $("btnAcc").onclick = openAcc;
         if ($("btnCart")) $("btnCart").onclick = openCart;
@@ -334,6 +368,7 @@
 
         if ($("mLogin")) $("mLogin").onclick = function () {
           MODE = "login";
+          resetVerifyUI();
           if ($("authMsg")) $("authMsg").textContent = "";
           $("mLogin").className = "btn-gold";
           $("mReg").className = "btn-dark";
@@ -343,11 +378,12 @@
 
         if ($("mReg")) $("mReg").onclick = function () {
           MODE = "register";
+          resetVerifyUI();
           if ($("authMsg")) $("authMsg").textContent = "";
           $("mReg").className = "btn-gold";
           $("mLogin").className = "btn-dark";
           if ($("regExtra")) $("regExtra").style.display = "grid";
-          if ($("authSubmit")) $("authSubmit").textContent = "Kayıt Ol";
+          if ($("authSubmit")) $("authSubmit").textContent = "Doğrulama Kodu Gönder";
         };
 
         if ($("authSubmit")) $("authSubmit").onclick = function () {
@@ -383,52 +419,77 @@
               if (MODE === "register") {
                 if (existing && existing.email) {
                   if (msg) msg.textContent = "Bu e-posta adresi zaten kayıtlı.";
-                  return null;
+                  return;
                 }
-                var newUser = {
-                  email: email,
-                  password: password,
-                  name: name,
-                  phone: phone,
-                  address: address,
-                  cardHint: "",
-                  createdAt: Date.now()
+                var code = genCode();
+                PENDING_REG = {
+                  key: key,
+                  code: code,
+                  data: {
+                    email: email,
+                    password: password,
+                    name: name,
+                    phone: phone,
+                    address: address,
+                    cardHint: "",
+                    verified: true,
+                    createdAt: Date.now()
+                  }
                 };
-                return fetch(DB + "/customers/" + key + ".json", {
-                  method: "PUT",
+                fetch("/api/send-email", {
+                  method: "POST",
                   headers: { "Content-Type": "application/json" },
-                  body: JSON.stringify(newUser)
-                }).then(function (r2) {
-                  if (!r2.ok) throw new Error("HTTP " + r2.status);
-                  return newUser;
-                });
+                  body: JSON.stringify({ email: email, to: email, code: code, name: name })
+                }).catch(function () {});
+
+                if ($("verifyBox")) $("verifyBox").style.display = "grid";
+                if ($("verifySubmitBtn")) $("verifySubmitBtn").style.display = "block";
+                if ($("authSubmit")) $("authSubmit").style.display = "none";
+                if ($("verifyInfo")) {
+                  $("verifyInfo").textContent = email + " adresine doğrulama kodu gönderildi. Kaydı tamamlamak için 6 haneli kodu girin.";
+                }
+                if (msg) msg.textContent = "";
               } else {
                 if (!existing || !existing.email) {
                   if (msg) msg.textContent = "Bu e-posta ile kayıt bulunamadı.";
-                  return null;
+                  return;
                 }
                 if (existing.password !== password) {
                   if (msg) msg.textContent = "Şifre hatalı.";
-                  return null;
+                  return;
                 }
-                return existing;
+                finalizeCustomer(existing);
               }
-            })
-            .then(function (userObj) {
-              if (!userObj) return;
-              USER = {
-                email: userObj.email,
-                name: userObj.name || "",
-                phone: userObj.phone || "",
-                address: userObj.address || "",
-                cardHint: userObj.cardHint || ""
-              };
-              try { localStorage.setItem("verdona_user", JSON.stringify(USER)); } catch (e) {}
-              syncUser();
-              openAcc();
             })
             .catch(function () {
               if (msg) msg.textContent = "Veritabanına bağlanılamadı.";
+            });
+        };
+
+        if ($("verifySubmitBtn")) $("verifySubmitBtn").onclick = function () {
+          var msg = $("authMsg");
+          var entered = ($("verifyCodeInput") ? $("verifyCodeInput").value : "").trim();
+          if (!PENDING_REG) {
+            if (msg) msg.textContent = "Önce doğrulama kodu gönderin.";
+            return;
+          }
+          if (!entered || entered !== PENDING_REG.code) {
+            if (msg) msg.textContent = "Doğrulama kodu hatalı.";
+            return;
+          }
+          if (msg) msg.textContent = "Hesap oluşturuluyor...";
+          fetch(DB + "/customers/" + PENDING_REG.key + ".json", {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(PENDING_REG.data)
+          })
+            .then(function (r) {
+              if (!r.ok) throw new Error("HTTP " + r.status);
+              var saved = PENDING_REG.data;
+              finalizeCustomer(saved);
+            })
+            .catch(function () {
+              if (msg) msg.textContent = "Kayıt sırasında hata oluştu.";
             });
         };
 
