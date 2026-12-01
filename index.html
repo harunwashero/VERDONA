@@ -2,8 +2,6 @@
 <html lang="tr">
 <head>
   <meta charset="UTF-8" />
-  <link rel="icon" type="image/png" href="/verdona-favicon.png">
-<link rel="apple-touch-icon" href="/verdona-favicon.png">
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>VERDONA</title>
   <style>
@@ -33,7 +31,6 @@
     .ok { color: #4ade80; font-size: 12px; font-weight: 700; }
     .warn { color: #e2c07d; font-size: 12px; font-weight: 700; }
     .err { color: #f87171; font-size: 12px; font-weight: 700; }
-
     .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.8); display: none; align-items: center; justify-content: center; padding: 14px; z-index: 999; }
     .modal-bg.open { display: flex; }
     .modal { width: 100%; max-width: 460px; max-height: 88vh; overflow-y: auto; background: #17171c; border: 1px solid rgba(226,192,125,0.3); border-radius: 16px; padding: 18px; display: grid; gap: 12px; }
@@ -41,7 +38,6 @@
     input, textarea { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid #34343e; background: #101014; color: #fff; font-size: 14px; }
     label { font-size: 13px; color: #d4d2dc; display: grid; gap: 5px; }
     .box { background: #111116; border: 1px solid rgba(226,192,125,0.2); border-radius: 12px; padding: 12px; font-size: 13px; display: grid; gap: 8px; }
-
     .cart-card { background: #111116; border: 1px solid rgba(226,192,125,0.2); border-radius: 12px; padding: 10px; display: grid; grid-template-columns: 54px 1fr; gap: 10px; align-items: center; margin-bottom: 8px; }
     .cart-thumb { width: 54px; height: 54px; border-radius: 8px; object-fit: cover; background: #222; }
   </style>
@@ -70,26 +66,22 @@
     <div id="prodGrid" class="grid"></div>
   </div>
 
-  <!-- Hesap Modal -->
   <div id="accModal" class="modal-bg">
     <div class="modal">
       <div class="modal-top">
         <h3>Hesabım</h3>
         <button id="closeAccBtn" class="btn-dark" type="button">✕</button>
       </div>
-
       <div id="authBox">
         <div class="row" style="margin-bottom:10px;">
           <button id="mLogin" class="btn-gold" type="button">Giriş Yap</button>
           <button id="mReg" class="btn-dark" type="button">Kayıt Ol</button>
         </div>
-
         <div id="regExtra" style="display:none;gap:10px;margin-bottom:10px;">
           <label>Ad Soyad <input id="regName" type="text" /></label>
           <label>Telefon <input id="regPhone" type="tel" /></label>
           <label>Adres <textarea id="regAddr" rows="2"></textarea></label>
         </div>
-
         <div style="display:grid;gap:10px;">
           <label>E-posta <input id="authEmail" type="email" /></label>
           <label>Şifre <input id="authPass" type="password" /></label>
@@ -97,7 +89,6 @@
           <button id="authSubmit" class="btn-gold" type="button">Giriş Yap</button>
         </div>
       </div>
-
       <div id="profBox" style="display:none;gap:10px;">
         <div class="box">
           <div><strong>E-posta:</strong> <span id="pEmail"></span></div>
@@ -116,23 +107,19 @@
     </div>
   </div>
 
-  <!-- Sepet & Sipariş Modal -->
   <div id="cartModal" class="modal-bg">
     <div class="modal">
       <div class="modal-top">
         <h3>Sepet & Sipariş</h3>
         <button id="closeCartBtn" class="btn-dark" type="button">✕</button>
       </div>
-
       <div id="cartList"></div>
-
       <div class="box">
         <div class="row" style="justify-content:space-between;">
           <strong>Genel Toplam</strong>
           <strong id="cartSum" class="price">0 TL</strong>
         </div>
       </div>
-
       <div class="box">
         <div class="info-line">
           <span><strong>Alıcı:</strong> Harun BEKTAŞOĞLU</span>
@@ -143,7 +130,6 @@
           <button id="btnCopyIban" class="btn-copy" type="button">IBAN Kopyala</button>
         </div>
       </div>
-
       <label>Ad Soyad <input id="oName" type="text" /></label>
       <label>Telefon <input id="oPhone" type="tel" /></label>
       <label>Teslimat Adresi <textarea id="oAddr" rows="2"></textarea></label>
@@ -165,11 +151,11 @@
 
       function $(id) { return document.getElementById(id); }
 
-      function copyText(text, btn, defaultLabel) {
+      function copyText(text, btn, label) {
         if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(text).then(function () {
             btn.textContent = "Kopyalandı";
-            setTimeout(function () { btn.textContent = defaultLabel; }, 1400);
+            setTimeout(function () { btn.textContent = label; }, 1400);
           }).catch(function () {});
           return;
         }
@@ -182,7 +168,7 @@
         try { document.execCommand("copy"); } catch (e) {}
         document.body.removeChild(ta);
         btn.textContent = "Kopyalandı";
-        setTimeout(function () { btn.textContent = defaultLabel; }, 1400);
+        setTimeout(function () { btn.textContent = label; }, 1400);
       }
 
       function pNum(v) {
@@ -218,9 +204,7 @@
       }
 
       function syncUser() {
-        if ($("btnAcc")) {
-          $("btnAcc").textContent = (USER && USER.email) ? (USER.name || "Hesabım") : "Giriş Yap";
-        }
+        if ($("btnAcc")) $("btnAcc").textContent = (USER && USER.email) ? (USER.name || "Hesabım") : "Giriş Yap";
         if (USER && USER.email) {
           if ($("oName") && !$("oName").value) $("oName").value = USER.name || "";
           if ($("oPhone") && !$("oPhone").value) $("oPhone").value = USER.phone || "";
@@ -255,9 +239,9 @@
       function drawCart() {
         var qty = 0, sum = 0;
         for (var i = 0; i < CART.length; i++) {
-          var itemQty = Number(CART[i].qty || 1);
-          qty += itemQty;
-          sum += pNum(CART[i].price) * itemQty;
+          var q = Number(CART[i].qty || 1);
+          qty += q;
+          sum += pNum(CART[i].price) * q;
         }
         if ($("cartQty")) $("cartQty").textContent = qty;
         if ($("cartSum")) $("cartSum").textContent = fTL(sum);
@@ -278,20 +262,22 @@
           var img = it.image || (found && found.image) || "";
           var st = found ? getStock(found) : 999;
 
-          h += '<div class="cart-card">';
-          h += img ? '<img class="cart-thumb" src="' + img + '" alt="" />' : '<div class="cart-thumb"></div>';
-          h += '<div>';
-          h += '<div style="font-weight:700;font-size:14px;">' + (it.name || "Ürün") + '</div>';
-          h += '<div class="muted">Birim: ' + fTL(up) + ' — Toplam: <strong class="price">' + fTL(up * iq) + '</strong></div>';
-          h += '<div class="warn" style="margin-top:3px;">Müşteri sepetinde: ' + iq + ' adet (Stok: ' + st + ')</div>';
-          h += '<div class="row" style="margin-top:8px;justify-content:space-between;">';
-          h += '<div class="row" style="gap:6px;">';
-          h += '<button class="btn-dark c-minus" data-idx="' + j + '" style="padding:4px 10px;" type="button">−</button>';
-          h += '<strong>' + iq + '</strong>';
-          h += '<button class="btn-dark c-plus" data-idx="' + j + '" style="padding:4px 10px;" ' + (iq >= st ? "disabled" : "") + ' type="button">+</button>';
-          h += '</div>';
-          h += '<button class="btn-del c-del" data-idx="' + j + '" type="button">Sil</button>';
-          h += '</div></div></div>';
+          h += '<div class="cart-card">' +
+            (img ? '<img class="cart-thumb" src="' + img + '" alt="" />' : '<div class="cart-thumb"></div>') +
+            '<div>' +
+              '<div style="font-weight:700;font-size:14px;">' + (it.name || "Ürün") + '</div>' +
+              '<div class="muted">Birim: ' + fTL(up) + ' — Toplam: <strong class="price">' + fTL(up * iq) + '</strong></div>' +
+              '<div class="warn" style="margin-top:3px;">Müşteri sepetinde: ' + iq + ' adet (Stok: ' + st + ')</div>' +
+              '<div class="row" style="margin-top:8px;justify-content:space-between;">' +
+                '<div class="row" style="gap:6px;">' +
+                  '<button class="btn-dark c-minus" data-idx="' + j + '" style="padding:4px 10px;" type="button">−</button>' +
+                  '<strong>' + iq + '</strong>' +
+                  '<button class="btn-dark c-plus" data-idx="' + j + '" style="padding:4px 10px;" ' + (iq >= st ? "disabled" : "") + ' type="button">+</button>' +
+                '</div>' +
+                '<button class="btn-del c-del" data-idx="' + j + '" type="button">Sil</button>' +
+              '</div>' +
+            '</div>' +
+          '</div>';
         }
         box.innerHTML = h;
       }
@@ -318,21 +304,18 @@
           var myQty = getCartQty(prod.id);
           var shownInCart = Math.max(myQty, Number(prod.inCartCount || 0));
 
-          h += '<div class="card">';
-          if (prod.image) h += '<img src="' + prod.image + '" alt="" />';
-          h += '<div class="card-body">';
-          h += '<strong>' + (prod.name || "") + '</strong>';
-          h += '<span class="muted">' + (prod.desc || "") + '</span>';
-          h += st > 0
-            ? '<span class="ok">Stok: ' + st + ' adet</span>'
-            : '<span class="err">Stok Tükendi (0 adet)</span>';
-          if (shownInCart > 0) {
-            h += '<span class="warn">Müşteri sepetinde: ' + shownInCart + ' adet</span>';
-          }
-          h += '</div>';
-          h += '<div class="card-foot"><span class="price">' + fTL(prod.price) + '</span>';
-          h += '<button class="btn-gold p-add" data-id="' + prod.id + '" ' + (st <= 0 || myQty >= st ? "disabled" : "") + ' type="button">' + (st <= 0 ? "Tükendi" : "Sepete Ekle") + '</button></div>';
-          h += '</div>';
+          h += '<div class="card">' +
+            (prod.image ? '<img src="' + prod.image + '" alt="" />' : '') +
+            '<div class="card-body">' +
+              '<strong>' + (prod.name || "") + '</strong>' +
+              '<span class="muted">' + (prod.desc || "") + '</span>' +
+              (st > 0 ? '<span class="ok">Stok: ' + st + ' adet</span>' : '<span class="err">Stok Tükendi (0 adet)</span>') +
+              (shownInCart > 0 ? '<span class="warn">Müşteri sepetinde: ' + shownInCart + ' adet</span>' : '') +
+            '</div>' +
+            '<div class="card-foot"><span class="price">' + fTL(prod.price) + '</span>' +
+              '<button class="btn-gold p-add" data-id="' + prod.id + '" ' + (st <= 0 || myQty >= st ? "disabled" : "") + ' type="button">' + (st <= 0 ? "Tükendi" : "Sepete Ekle") + '</button>' +
+            '</div>' +
+          '</div>';
         }
         g.innerHTML = h;
       }
@@ -428,4 +411,124 @@
           var addr = $("oAddr") ? $("oAddr").value.trim() : "";
           var msg = $("orderMsg");
           if (!CART.length) { if (msg) msg.textContent = "Sepet boş."; return; }
-          if (!name || !phone || !
+          if (!name || !phone || !addr) { if (msg) msg.textContent = "Ad, telefon ve adres girin."; return; }
+
+          fetch(DB + "/orders.json", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              customerEmail: (USER && USER.email) || "Misafir",
+              customerName: name,
+              customerPhone: phone,
+              customerAddress: addr,
+              paymentMethod: "IBAN / Havale",
+              shipped: false,
+              items: CART,
+              createdAt: Date.now()
+            })
+          }).then(function () {
+            for (var i = 0; i < CART.length; i++) {
+              var item = CART[i];
+              var prod = PRODS.find(function (x) { return x.id === item.id; });
+              if (prod && prod.id) {
+                var nextStock = Math.max(0, getStock(prod) - Number(item.qty || 1));
+                prod.stock = nextStock;
+                fetch(DB + "/products/" + prod.id + ".json", {
+                  method: "PATCH",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({ stock: nextStock })
+                }).catch(function () {});
+              }
+            }
+            CART = [];
+            saveCart();
+            if (msg) msg.textContent = "Siparişiniz alındı.";
+          });
+        };
+
+        document.addEventListener("click", function (e) {
+          var t = e.target;
+          if (!t) return;
+          if (t.classList && t.classList.contains("modal-bg")) { closeModals(); return; }
+
+          var addBtn = t.closest && t.closest(".p-add");
+          if (addBtn) {
+            var id = addBtn.getAttribute("data-id");
+            var p = PRODS.find(function (x) { return x.id === id; });
+            if (!p) return;
+            var st = getStock(p);
+            var ex = CART.find(function (x) { return x.id === id; });
+            var cur = ex ? Number(ex.qty || 1) : 0;
+            if (st <= 0 || cur + 1 > st) return;
+            if (ex) { ex.qty = cur + 1; if (p.image) ex.image = p.image; }
+            else CART.push({ id: p.id, name: p.name, price: p.price, image: p.image || "", qty: 1 });
+            saveCart();
+            return;
+          }
+
+          var minusBtn = t.closest && t.closest(".c-minus");
+          if (minusBtn) {
+            var idx1 = Number(minusBtn.getAttribute("data-idx"));
+            var next1 = Number(CART[idx1].qty || 1) - 1;
+            if (next1 <= 0) CART.splice(idx1, 1);
+            else CART[idx1].qty = next1;
+            saveCart();
+            return;
+          }
+
+          var plusBtn = t.closest && t.closest(".c-plus");
+          if (plusBtn) {
+            var idx2 = Number(plusBtn.getAttribute("data-idx"));
+            var prod2 = PRODS.find(function (x) { return x.id === CART[idx2].id; });
+            var max2 = prod2 ? getStock(prod2) : 999;
+            var next2 = Number(CART[idx2].qty || 1) + 1;
+            if (next2 > max2) return;
+            CART[idx2].qty = next2;
+            saveCart();
+            return;
+          }
+
+          var delBtn = t.closest && t.closest(".c-del");
+          if (delBtn) {
+            var idx3 = Number(delBtn.getAttribute("data-idx"));
+            CART.splice(idx3, 1);
+            saveCart();
+          }
+        });
+      }
+
+      bindButtons();
+      syncUser();
+      drawCart();
+      drawProds();
+
+      fetch(DB + "/products.json")
+        .then(function (r) {
+          if (!r.ok) throw new Error("HTTP " + r.status);
+          return r.json();
+        })
+        .then(function (d) {
+          if (!d) {
+            PRODS = [];
+            if ($("dbStatus")) $("dbStatus").innerHTML = '<span class="muted">Veritabanı bağlı: /products.json içinde kayıt yok.</span>';
+            drawProds();
+            return;
+          }
+          PRODS = Object.keys(d).map(function (k) {
+            var item = d[k] || {};
+            item.id = k;
+            return item;
+          });
+          if ($("dbStatus")) $("dbStatus").innerHTML = '<span class="ok">Veritabanı bağlantısı aktif (' + PRODS.length + ' ürün)</span>';
+          drawProds();
+          drawCart();
+        })
+        .catch(function (err) {
+          PRODS = [];
+          if ($("dbStatus")) $("dbStatus").innerHTML = '<span class="err">Veritabanı bağlantı hatası: ' + (err && err.message ? err.message : "erişilemedi") + '</span>';
+          drawProds();
+        });
+    })();
+  </script>
+</body>
+</html>
