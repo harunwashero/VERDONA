@@ -78,16 +78,26 @@
       border-bottom: 1px solid rgba(240, 201, 122, 0.34);
       box-shadow: 0 8px 32px rgba(240, 201, 122, 0.08);
       padding: 14px 20px;
-      display: flex;
-      justify-content: space-between;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
       align-items: center;
       gap: 12px;
     }
 
+    .brand-wrap {
+      grid-column: 2;
+      justify-self: center;
+    }
+
+    .header-actions {
+      grid-column: 3;
+      justify-self: end;
+    }
+
     .brand {
-      font-size: 22px;
+      font-size: 26px;
       font-weight: 800;
-      letter-spacing: 4.5px;
+      letter-spacing: 5px;
       background: linear-gradient(110deg, #fff5d6 0%, #f0c97a 35%, #f4b8c8 70%, #f0c97a 100%);
       background-size: 200% auto;
       -webkit-background-clip: text;
@@ -443,6 +453,44 @@
     .warn { color: var(--warn); font-size: 12px; font-weight: 700; }
     .err { color: var(--err); font-size: 12px; font-weight: 700; }
 
+        /* En Alt Küçük Bilgi Barı */
+    .site-footer {
+      max-width: 1160px;
+      margin: 44px auto 0;
+      padding: 18px 16px 8px;
+      border-top: 1px solid rgba(240, 201, 122, 0.2);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      text-align: center;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .footer-links button {
+      background: none;
+      border: none;
+      padding: 2px 4px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .footer-links button:hover {
+      color: var(--gold);
+      transform: none;
+      box-shadow: none;
+    }
+
     /* Modallar */
     .modal-bg {
       position: fixed;
@@ -571,7 +619,7 @@
 <body>
   <header>
     <a href="#" class="brand-wrap">
-      <svg class="brand-logo" viewBox="0 0 40 40" width="34" height="34" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <svg class="brand-logo" viewBox="0 0 40 40" width="42" height="42" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
         <defs>
           <linearGradient id="vdGoldGrad" x1="4" y1="4" x2="36" y2="36" gradientUnits="userSpaceOnUse">
             <stop offset="0%" stop-color="#fff4cc" />
@@ -585,7 +633,7 @@
       </svg>
       <span class="brand">VERDONA</span>
     </a>
-    <div class="row">
+    <div class="row header-actions">
       <button id="btnAcc" class="btn-dark" type="button">Giriş Yap</button>
       <button id="btnCart" class="btn-gold" type="button">Sepet (<span id="cartQty">0</span>)</button>
     </div>
@@ -608,7 +656,7 @@
       <div class="hero-content">
         <span class="hero-kicker">Yeni Sezon Seçkisi</span>
         <h1>Girdiğin Her Ortamda Bakışları Üzerine Çek.</h1>
-        <p>Keskin hatlar, göz alıcı dokular ve zamansız bir duruş. Sıradan olandan uzaklaşan, kendi çizgisini taşıyan tasarım çantalar.</p>
+        <p>Günün her anında ruhunu yansıtan, kalabalığın içinde kendinden emin durmanı sağlayan özgün çanta tasarımları.</p>
         <div class="row" style="margin-top:8px;justify-content:center;">
           <a href="#koleksiyon" style="text-decoration:none;">
             <button class="btn-gold" type="button" style="padding:12px 24px;font-size:14px;">Seriyi Hemen İncele</button>
@@ -745,6 +793,25 @@
     </div>
   </div>
 
+  <footer class="site-footer">
+    <div class="footer-links">
+      <button id="openAboutBtn" type="button">Hakkımızda</button>
+      <button id="openContactBtn" type="button">İletişim</button>
+    </div>
+    <div style="opacity:0.75;font-size:11px;">© VERDONA</div>
+  </footer>
+
+  <!-- Hakkımızda & İletişim Modalı -->
+  <div id="infoModal" class="modal-bg">
+    <div class="modal">
+      <div class="modal-top">
+        <h3 id="infoModalTitle">Bilgi</h3>
+        <button id="closeInfoBtn" class="btn-dark" type="button">✕</button>
+      </div>
+      <div id="infoModalBody" class="box"></div>
+    </div>
+  </div>
+
   <script>
     (function () {
       var DB = "https://verdona-c6925-default-rtdb.firebaseio.com";
@@ -825,6 +892,24 @@
       function closeModals() {
         if ($("accModal")) $("accModal").classList.remove("open");
         if ($("cartModal")) $("cartModal").classList.remove("open");
+        if ($("infoModal")) $("infoModal").classList.remove("open");
+      }
+
+      function openInfoModal(mode) {
+        if (!$("infoModal") || !$("infoModalTitle") || !$("infoModalBody")) return;
+        if (mode === "about") {
+          $("infoModalTitle").textContent = "Hakkımızda";
+          $("infoModalBody").innerHTML =
+            '<p class="muted">VERDONA, özgün form arayışı ve özenli işçiliği bir araya getiren modern tasarım çanta markasıdır.</p>' +
+            '<p class="muted">Her parça, günlük kullanımda konfor ve şıklığı bir arada sunmak için seçilir.</p>';
+        } else {
+          $("infoModalTitle").textContent = "İletişim";
+          $("infoModalBody").innerHTML =
+            '<p class="muted">Sipariş, destek ve iş birlikleri için bizimle iletişime geçebilirsiniz.</p>' +
+            '<div><strong>Web:</strong> verdona.com.tr</div>' +
+            '<div><strong>E-posta:</strong> info@verdona.com.tr</div>';
+        }
+        $("infoModal").classList.add("open");
       }
 
       function resetVerifyUI() {
@@ -1062,6 +1147,9 @@
         if ($("btnCart")) $("btnCart").onclick = openCart;
         if ($("closeAccBtn")) $("closeAccBtn").onclick = closeModals;
         if ($("closeCartBtn")) $("closeCartBtn").onclick = closeModals;
+        if ($("closeInfoBtn")) $("closeInfoBtn").onclick = closeModals;
+        if ($("openAboutBtn")) $("openAboutBtn").onclick = function () { openInfoModal("about"); };
+        if ($("openContactBtn")) $("openContactBtn").onclick = function () { openInfoModal("contact"); };
         if ($("btnCopyName")) $("btnCopyName").onclick = function () { copyText("Harun BEKTAŞOĞLU", this, "İsmi Kopyala"); };
         if ($("btnCopyIban")) $("btnCopyIban").onclick = function () { copyText("TR450006701000000054774412", this, "IBAN Kopyala"); };
 
