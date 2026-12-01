@@ -78,13 +78,13 @@
           <button id="mReg" class="btn-dark" type="button">Kayıt Ol</button>
         </div>
         <div id="regExtra" style="display:none;gap:10px;margin-bottom:10px;">
-          <label>Ad Soyad <input id="regName" type="text" /></label>
-          <label>Telefon <input id="regPhone" type="tel" /></label>
-          <label>Adres <textarea id="regAddr" rows="2"></textarea></label>
+          <label>Ad Soyad <input id="regName" type="text" placeholder="Adınız ve soyadınız" /></label>
+          <label>Telefon <input id="regPhone" type="tel" placeholder="05XX XXX XX XX" /></label>
+          <label>Adres <textarea id="regAddr" rows="2" placeholder="Teslimat adresiniz"></textarea></label>
         </div>
         <div style="display:grid;gap:10px;">
-          <label>E-posta <input id="authEmail" type="email" /></label>
-          <label>Şifre <input id="authPass" type="password" /></label>
+          <label>E-posta Adresi <input id="authEmail" type="email" placeholder="ornek@eposta.com" /></label>
+          <label>Şifre <input id="authPass" type="password" placeholder="Şifreniz" /></label>
           <div id="authMsg" class="err"></div>
           <button id="authSubmit" class="btn-gold" type="button">Giriş Yap</button>
         </div>
@@ -150,6 +150,10 @@
       try { USER = JSON.parse(localStorage.getItem("verdona_user") || "null"); } catch (e) {}
 
       function $(id) { return document.getElementById(id); }
+
+      function emailKey(email) {
+        return String(email || "").trim().toLowerCase().replace(/[^a-z0-9]/g, "_");
+      }
 
       function copyText(text, btn, label) {
         if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -348,54 +352,115 @@
 
         if ($("authSubmit")) $("authSubmit").onclick = function () {
           var msg = $("authMsg");
+          var email = ($("authEmail") ? $("authEmail").value : "").trim().toLowerCase();
+          var password = $("authPass") ? $("authPass").value : "";
+          var name = $("regName") ? $("regName").value.trim() : "";
+          var phone = $("regPhone") ? $("regPhone").value.trim() : "";
+          var address = $("regAddr") ? $("regAddr").value.trim() : "";
+
+          if (!email || email.indexOf("@") < 1) {
+            if (msg) msg.textContent = "Geçerli bir e-posta adresi girin.";
+            return;
+          }
+          if (!password || password.length < 4) {
+            if (msg) msg.textContent = "Şifre en az 4 karakter olmalı.";
+            return;
+          }
+          if (MODE === "register" && (!name || !phone || !address)) {
+            if (msg) msg.textContent = "Ad soyad, telefon ve adres zorunlu.";
+            return;
+          }
+
+          var key = emailKey(email);
           if (msg) msg.textContent = "İşleniyor...";
-          fetch("/api/customers", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              action: MODE,
-              email: ($("authEmail") ? $("authEmail").value : "").trim().toLowerCase(),
-              password: $("authPass") ? $("authPass").value : "",
-              name: $("regName") ? $("regName").value.trim() : "",
-              phone: $("regPhone") ? $("regPhone").value.trim() : "",
-              address: $("regAddr") ? $("regAddr").value.trim() : "",
-              cardHint: (USER && USER.cardHint) || ""
+
+          fetch(DB + "/customers/" + key + ".json")
+            .then(function (r) {
+              if (!r.ok) throw new Error("HTTP " + r.status);
+              return r.json();
             })
-          }).then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
-            .then(function (res) {
-              if (!res.ok || !res.d.user) {
-                if (msg) msg.textContent = (res.d && res.d.error) || "Hata oluştu.";
-                return;
+            .then(function (existing) {
+              if (MODE === "register") {
+                if (existing && existing.email) {
+                  if (msg) msg.textContent = "Bu e-posta adresi zaten kayıtlı.";
+                  return null;
+                }
+                var newUser = {
+                  email: email,
+                  password: password,
+                  name: name,
+                  phone: phone,
+                  address: address,
+                  cardHint: "",
+                  createdAt: Date.now()
+                };
+                return fetch(DB + "/customers/" + key + ".json", {
+                  method: "PUT",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify(newUser)
+                }).then(function (r2) {
+                  if (!r2.ok) throw new Error("HTTP " + r2.status);
+                  return newUser;
+                });
+              } else {
+                if (!existing || !existing.email) {
+                  if (msg) msg.textContent = "Bu e-posta ile kayıt bulunamadı.";
+                  return null;
+                }
+                if (existing.password !== password) {
+                  if (msg) msg.textContent = "Şifre hatalı.";
+                  return null;
+                }
+                return existing;
               }
-              USER = res.d.user;
+            })
+            .then(function (userObj) {
+              if (!userObj) return;
+              USER = {
+                email: userObj.email,
+                name: userObj.name || "",
+                phone: userObj.phone || "",
+                address: userObj.address || "",
+                cardHint: userObj.cardHint || ""
+              };
               try { localStorage.setItem("verdona_user", JSON.stringify(USER)); } catch (e) {}
               syncUser();
               openAcc();
-            }).catch(function () { if (msg) msg.textContent = "Bağlantı hatası."; });
+            })
+            .catch(function () {
+              if (msg) msg.textContent = "Veritabanına bağlanılamadı.";
+            });
         };
 
         if ($("saveProfBtn")) $("saveProfBtn").onclick = function () {
           if (!USER || !USER.email) return;
           var msg = $("profMsg");
+          var key = emailKey(USER.email);
+          var updated = {
+            name: $("pName") ? $("pName").value.trim() : "",
+            phone: $("pPhone") ? $("pPhone").value.trim() : "",
+            address: $("pAddr") ? $("pAddr").value.trim() : "",
+            cardHint: $("pCard") ? $("pCard").value.trim() : ""
+          };
           if (msg) msg.textContent = "Kaydediliyor...";
-          fetch("/api/customers", {
+          fetch(DB + "/customers/" + key + ".json", {
             method: "PATCH",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              email: USER.email,
-              name: $("pName") ? $("pName").value.trim() : "",
-              phone: $("pPhone") ? $("pPhone").value.trim() : "",
-              address: $("pAddr") ? $("pAddr").value.trim() : "",
-              cardHint: $("pCard") ? $("pCard").value.trim() : ""
-            })
-          }).then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
-            .then(function (res) {
-              if (!res.ok || !res.d.user) { if (msg) msg.textContent = "Kaydedilemedi."; return; }
-              USER = res.d.user;
+            body: JSON.stringify(updated)
+          })
+            .then(function (r) {
+              if (!r.ok) throw new Error("HTTP " + r.status);
+              USER.name = updated.name;
+              USER.phone = updated.phone;
+              USER.address = updated.address;
+              USER.cardHint = updated.cardHint;
               try { localStorage.setItem("verdona_user", JSON.stringify(USER)); } catch (e) {}
               syncUser();
-              if (msg) msg.textContent = "Kaydedildi.";
-            }).catch(function () { if (msg) msg.textContent = "Bağlantı hatası."; });
+              if (msg) msg.textContent = "Bilgileriniz kaydedildi.";
+            })
+            .catch(function () {
+              if (msg) msg.textContent = "Kaydedilemedi.";
+            });
         };
 
         if ($("logoutBtn")) $("logoutBtn").onclick = function () {
