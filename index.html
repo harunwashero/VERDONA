@@ -44,6 +44,30 @@
     }
 
     /* Işıl Işıl Üst Menü */
+    .brand-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+    }
+
+    .brand-logo {
+      flex-shrink: 0;
+      filter: drop-shadow(0 0 10px rgba(240, 201, 122, 0.45)) drop-shadow(0 0 16px rgba(244, 184, 200, 0.25));
+      animation: logoGlowPulse 3.6s ease-in-out infinite;
+    }
+
+    @keyframes logoGlowPulse {
+      0%, 100% {
+        filter: drop-shadow(0 0 8px rgba(240, 201, 122, 0.35)) drop-shadow(0 0 12px rgba(244, 184, 200, 0.18));
+        transform: scale(1);
+      }
+      50% {
+        filter: drop-shadow(0 0 14px rgba(240, 201, 122, 0.65)) drop-shadow(0 0 22px rgba(244, 184, 200, 0.38));
+        transform: scale(1.04);
+      }
+    }
+
     header {
       position: sticky;
       top: 0;
@@ -532,7 +556,21 @@
 </head>
 <body>
   <header>
-    <div class="brand">VERDONA</div>
+    <a href="#" class="brand-wrap">
+      <svg class="brand-logo" viewBox="0 0 40 40" width="34" height="34" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <defs>
+          <linearGradient id="vdGoldGrad" x1="4" y1="4" x2="36" y2="36" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#fff4cc" />
+            <stop offset="45%" stop-color="#f0c97a" />
+            <stop offset="100%" stop-color="#f4b8c8" />
+          </linearGradient>
+        </defs>
+        <circle cx="20" cy="20" r="17.5" stroke="url(#vdGoldGrad)" stroke-width="1.35" stroke-opacity="0.78" />
+        <path d="M12.5 13L20 27.5L27.5 13" stroke="url(#vdGoldGrad)" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+        <circle cx="20" cy="11.5" r="1.5" fill="url(#vdGoldGrad)" />
+      </svg>
+      <span class="brand">VERDONA</span>
+    </a>
     <div class="row">
       <button id="btnAcc" class="btn-dark" type="button">Giriş Yap</button>
       <button id="btnCart" class="btn-gold" type="button">Sepet (<span id="cartQty">0</span>)</button>
