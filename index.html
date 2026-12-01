@@ -3,32 +3,38 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VERDONA — Luxury Atelier</title>
+  <title>VERDONA</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #08080b;
-      --surface: #111117;
-      --surface-2: #171720;
-      --gold: #e4c17a;
-      --gold-soft: rgba(228, 193, 122, 0.24);
-      --gold-glow: rgba(228, 193, 122, 0.14);
-      --text: #f8f6f0;
-      --muted: #b2b0bc;
+      --bg: #08070b;
+      --surface: #121018;
+      --surface-2: #191522;
+      --gold: #f0c97a;
+      --rose-gold: #f4b8c8;
+      --emerald-glow: #6ee7b7;
+      --amber-glow: #fb923c;
+      --gold-soft: rgba(240, 201, 122, 0.28);
+      --text: #fffaf5;
+      --muted: #c4bdd0;
       --ok: #4ade80;
       --err: #f87171;
-      --warn: #e4c17a;
+      --warn: #f0c97a;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html { scroll-behavior: smooth; }
     body {
       font-family: 'Plus Jakarta Sans', sans-serif;
-      background: radial-gradient(circle at 50% -10%, rgba(228, 193, 122, 0.08), transparent 45%), var(--bg);
+      background:
+        radial-gradient(circle at 15% 12%, rgba(244, 184, 200, 0.14), transparent 38%),
+        radial-gradient(circle at 85% 18%, rgba(240, 201, 122, 0.16), transparent 42%),
+        radial-gradient(circle at 50% 85%, rgba(110, 231, 183, 0.07), transparent 48%),
+        var(--bg);
       color: var(--text);
-      padding-bottom: 72px;
+      padding-bottom: 78px;
       overflow-x: hidden;
     }
 
@@ -37,15 +43,16 @@
       letter-spacing: 0.4px;
     }
 
-    /* Üst Bar */
+    /* Işıl Işıl Üst Menü */
     header {
       position: sticky;
       top: 0;
       z-index: 100;
-      background: rgba(11, 11, 15, 0.82);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border-bottom: 1px solid var(--gold-soft);
+      background: rgba(12, 10, 17, 0.82);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid rgba(240, 201, 122, 0.34);
+      box-shadow: 0 8px 32px rgba(240, 201, 122, 0.08);
       padding: 14px 20px;
       display: flex;
       justify-content: space-between;
@@ -54,12 +61,14 @@
     }
 
     .brand {
-      font-size: 21px;
+      font-size: 22px;
       font-weight: 800;
-      letter-spacing: 4px;
-      background: linear-gradient(120deg, #fff0c7 0%, #e4c17a 48%, #b78d3e 100%);
+      letter-spacing: 4.5px;
+      background: linear-gradient(110deg, #fff5d6 0%, #f0c97a 35%, #f4b8c8 70%, #f0c97a 100%);
+      background-size: 200% auto;
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
+      animation: shimmerText 5s linear infinite;
     }
 
     .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
@@ -68,7 +77,7 @@
       cursor: pointer;
       border: none;
       border-radius: 999px;
-      padding: 10px 15px;
+      padding: 10px 16px;
       font-size: 13.5px;
       font-weight: 700;
       touch-action: manipulation;
@@ -78,22 +87,33 @@
     button:disabled { opacity: 0.42; cursor: not-allowed; }
 
     .btn-dark {
-      background: rgba(255, 255, 255, 0.05);
+      background: rgba(255, 250, 245, 0.06);
       color: var(--text);
-      border: 1px solid var(--gold-soft);
+      border: 1px solid rgba(244, 184, 200, 0.32);
     }
     .btn-dark:hover:not(:disabled) {
-      background: rgba(228, 193, 122, 0.12);
+      background: rgba(244, 184, 200, 0.14);
       border-color: var(--gold);
+      box-shadow: 0 0 18px rgba(244, 184, 200, 0.22);
     }
 
     .btn-gold {
-      background: linear-gradient(135deg, #f3d697 0%, #dcaF5b 100%);
-      color: #111;
-      box-shadow: 0 6px 22px rgba(228, 193, 122, 0.22);
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(125deg, #fff0c2 0%, #f0c97a 42%, #f4b8c8 100%);
+      color: #141018;
+      box-shadow: 0 6px 24px rgba(240, 201, 122, 0.32), 0 0 16px rgba(244, 184, 200, 0.18);
+    }
+    .btn-gold::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.55) 50%, transparent 70%);
+      transform: translateX(-120%);
+      animation: btnGlint 3.8s ease-in-out infinite;
     }
     .btn-gold:hover:not(:disabled) {
-      box-shadow: 0 8px 28px rgba(228, 193, 122, 0.36);
+      box-shadow: 0 10px 30px rgba(240, 201, 122, 0.48), 0 0 22px rgba(244, 184, 200, 0.32);
       transform: translateY(-1px);
     }
 
@@ -109,7 +129,7 @@
     .btn-copy {
       padding: 5px 11px;
       font-size: 12px;
-      background: #20202b;
+      background: #221d2b;
       color: var(--gold);
       border: 1px solid var(--gold-soft);
       border-radius: 8px;
@@ -118,38 +138,56 @@
     .info-line { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
     .wrap { max-width: 1160px; margin: 22px auto; padding: 0 16px; }
 
-    /* Sinematik Animasyonlu Hero */
+    /* Işıltılı & Canlı Animasyonlu Hero */
     .hero {
       position: relative;
       overflow: hidden;
-      border-radius: 24px;
-      border: 1px solid var(--gold-soft);
-      min-height: 360px;
+      border-radius: 26px;
+      border: 1px solid rgba(240, 201, 122, 0.38);
+      min-height: 365px;
       display: flex;
       align-items: flex-end;
       padding: 28px 24px;
-      margin-bottom: 30px;
-      background: #0d0d12;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      margin-bottom: 28px;
+      background: #0d0b12;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.6), 0 0 40px rgba(244, 184, 200, 0.12);
     }
 
-    .hero-anim-layer {
+    .hero-aurora {
       position: absolute;
-      inset: -12%;
+      inset: -18%;
       background:
-        radial-gradient(circle at 22% 28%, rgba(228, 193, 122, 0.24), transparent 42%),
-        radial-gradient(circle at 78% 65%, rgba(168, 85, 108, 0.18), transparent 48%),
-        linear-gradient(145deg, #101018 0%, #19161d 55%, #0c0c10 100%);
-      animation: kenBurnsDrift 16s ease-in-out infinite alternate;
+        radial-gradient(circle at 20% 25%, rgba(251, 146, 60, 0.24), transparent 40%),
+        radial-gradient(circle at 52% 35%, rgba(244, 184, 200, 0.26), transparent 44%),
+        radial-gradient(circle at 82% 68%, rgba(240, 201, 122, 0.28), transparent 46%),
+        radial-gradient(circle at 35% 80%, rgba(110, 231, 183, 0.14), transparent 45%),
+        linear-gradient(140deg, #120e18 0%, #1d1524 52%, #0d0b12 100%);
+      animation: auroraFloat 14s ease-in-out infinite alternate;
       z-index: 0;
+    }
+
+    .sparkle-field {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .sparkle-dot {
+      position: absolute;
+      border-radius: 50%;
+      background: radial-gradient(circle, #ffffff 0%, var(--gold) 55%, transparent 100%);
+      box-shadow: 0 0 14px var(--gold), 0 0 24px var(--rose-gold);
+      animation: sparklePulse 3.2s ease-in-out infinite;
     }
 
     .hero-shimmer {
       position: absolute;
       inset: 0;
-      background: linear-gradient(115deg, transparent 35%, rgba(255, 236, 190, 0.08) 50%, transparent 65%);
-      transform: translateX(-100%);
-      animation: lightSweep 7s ease-in-out infinite;
+      background: linear-gradient(115deg, transparent 32%, rgba(255, 244, 214, 0.16) 50%, transparent 68%);
+      transform: translateX(-110%);
+      animation: lightSweep 5.5s ease-in-out infinite;
       z-index: 1;
       pointer-events: none;
     }
@@ -157,7 +195,7 @@
     .hero-vignette {
       position: absolute;
       inset: 0;
-      background: linear-gradient(180deg, rgba(8, 8, 11, 0.18) 0%, rgba(8, 8, 11, 0.88) 100%);
+      background: linear-gradient(180deg, rgba(10, 8, 14, 0.14) 0%, rgba(10, 8, 14, 0.86) 100%);
       z-index: 1;
       pointer-events: none;
     }
@@ -171,19 +209,12 @@
       animation: fadeUpEnter 0.85s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
 
-    .eyebrow {
-      font-size: 11.5px;
-      font-weight: 800;
-      letter-spacing: 3.5px;
-      color: var(--gold);
-      text-transform: uppercase;
-    }
-
     .hero h1 {
-      font-size: clamp(34px, 6vw, 54px);
+      font-size: clamp(35px, 6vw, 56px);
       line-height: 1.04;
       font-weight: 600;
-      color: #fffdf8;
+      color: #fffdf9;
+      text-shadow: 0 4px 26px rgba(240, 201, 122, 0.25);
     }
 
     .hero p {
@@ -192,7 +223,7 @@
       line-height: 1.55;
     }
 
-    /* Animasyonlu Video Vitrin Bandı */
+    /* Işıl Işıl Animasyonlu Video Vitrin Alanı */
     .cinema-band {
       margin-bottom: 34px;
       display: grid;
@@ -201,9 +232,10 @@
 
     .cinema-card {
       position: relative;
-      border-radius: 20px;
+      border-radius: 22px;
       overflow: hidden;
-      border: 1px solid var(--gold-soft);
+      border: 1px solid rgba(240, 201, 122, 0.36);
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.55), 0 0 32px rgba(244, 184, 200, 0.12);
       background: var(--surface);
       aspect-ratio: 16 / 9;
       max-height: 440px;
@@ -221,45 +253,56 @@
     .motion-stage {
       position: relative;
       background:
-        radial-gradient(circle at 30% 35%, rgba(228, 193, 122, 0.22), transparent 45%),
-        radial-gradient(circle at 75% 70%, rgba(244, 214, 151, 0.12), transparent 50%),
-        linear-gradient(135deg, #12121a 0%, #1d1820 50%, #0e0e14 100%);
+        radial-gradient(circle at 25% 30%, rgba(251, 146, 60, 0.22), transparent 44%),
+        radial-gradient(circle at 72% 38%, rgba(244, 184, 200, 0.26), transparent 46%),
+        radial-gradient(circle at 50% 78%, rgba(110, 231, 183, 0.16), transparent 48%),
+        linear-gradient(135deg, #130f1a 0%, #201626 50%, #0e0c14 100%);
       display: flex;
       align-items: center;
       justify-content: center;
       overflow: hidden;
     }
 
-    .orbit-ring {
+    .halo-ring-1 {
       position: absolute;
-      width: 260px;
-      height: 260px;
+      width: 250px;
+      height: 250px;
       border-radius: 50%;
-      border: 1px solid rgba(228, 193, 122, 0.22);
-      animation: slowSpin 24s linear infinite;
+      border: 1.5px solid rgba(240, 201, 122, 0.42);
+      box-shadow: 0 0 28px rgba(240, 201, 122, 0.18), inset 0 0 24px rgba(244, 184, 200, 0.14);
+      animation: slowSpin 18s linear infinite;
     }
 
-    .orbit-ring::after {
+    .halo-ring-1::after {
       content: "";
       position: absolute;
-      top: -4px;
+      top: -5px;
       left: 50%;
-      width: 8px;
-      height: 8px;
+      width: 10px;
+      height: 10px;
       border-radius: 50%;
-      background: var(--gold);
-      box-shadow: 0 0 14px var(--gold);
+      background: #fff7db;
+      box-shadow: 0 0 18px var(--gold), 0 0 28px var(--rose-gold);
+    }
+
+    .halo-ring-2 {
+      position: absolute;
+      width: 340px;
+      height: 340px;
+      border-radius: 50%;
+      border: 1px dashed rgba(244, 184, 200, 0.32);
+      animation: reverseSpin 28s linear infinite;
     }
 
     .cinema-overlay {
       position: absolute;
       inset: 0;
-      background: linear-gradient(180deg, rgba(8,8,11,0.12) 20%, rgba(8,8,11,0.88) 100%);
+      background: linear-gradient(180deg, rgba(10, 8, 14, 0.08) 28%, rgba(10, 8, 14, 0.86) 100%);
       display: flex;
       flex-direction: column;
       justify-content: flex-end;
       padding: 20px 22px;
-      gap: 6px;
+      gap: 5px;
       pointer-events: none;
     }
 
@@ -273,9 +316,11 @@
     }
 
     .sec-head h2 {
-      font-size: clamp(28px, 4vw, 36px);
+      font-size: clamp(28px, 4vw, 38px);
       font-weight: 600;
-      color: var(--gold);
+      background: linear-gradient(120deg, #fff3cf 0%, #f0c97a 55%, #f4b8c8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
     }
 
     .grid {
@@ -285,9 +330,10 @@
     }
 
     .card {
-      background: linear-gradient(180deg, var(--surface) 0%, var(--surface-2) 100%);
-      border: 1px solid var(--gold-soft);
-      border-radius: 18px;
+      position: relative;
+      background: linear-gradient(165deg, var(--surface) 0%, var(--surface-2) 100%);
+      border: 1px solid rgba(240, 201, 122, 0.32);
+      border-radius: 20px;
       overflow: hidden;
       display: flex;
       flex-direction: column;
@@ -297,16 +343,30 @@
     }
 
     .card:hover {
-      transform: translateY(-6px);
-      border-color: rgba(228, 193, 122, 0.55);
-      box-shadow: 0 18px 36px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(228, 193, 122, 0.12);
+      transform: translateY(-7px);
+      border-color: rgba(240, 201, 122, 0.72);
+      box-shadow: 0 20px 42px rgba(0, 0, 0, 0.55), 0 0 28px rgba(244, 184, 200, 0.18);
     }
 
     .card-media {
       position: relative;
-      height: 230px;
+      height: 235px;
       overflow: hidden;
-      background: #0d0d12;
+      background: #0d0b12;
+    }
+
+    .card-media::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(125deg, transparent 35%, rgba(255, 245, 214, 0.14) 50%, transparent 65%);
+      transform: translateX(-130%);
+      transition: transform 0.75s ease;
+      pointer-events: none;
+    }
+
+    .card:hover .card-media::after {
+      transform: translateX(130%);
     }
 
     .card-media img,
@@ -324,7 +384,7 @@
     }
 
     .card-body { padding: 16px; display: grid; gap: 7px; }
-    .card-title { font-size: 16px; font-weight: 700; color: #fffdf8; }
+    .card-title { font-size: 16px; font-weight: 700; color: #fffdf9; }
     .card-foot {
       padding: 0 16px 16px;
       display: flex;
@@ -333,7 +393,13 @@
       gap: 10px;
     }
 
-    .price { color: var(--gold); font-weight: 800; font-size: 15px; }
+    .price {
+      background: linear-gradient(120deg, #fff1c7 0%, #f0c97a 60%, #f4b8c8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      font-weight: 800;
+      font-size: 15.5px;
+    }
     .muted { color: var(--muted); font-size: 13px; line-height: 1.45; }
     .ok { color: var(--ok); font-size: 12px; font-weight: 700; }
     .warn { color: var(--warn); font-size: 12px; font-weight: 700; }
@@ -343,8 +409,8 @@
     .modal-bg {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.82);
-      backdrop-filter: blur(8px);
+      background: rgba(0, 0, 0, 0.84);
+      backdrop-filter: blur(10px);
       display: none;
       align-items: center;
       justify-content: center;
@@ -358,39 +424,40 @@
       max-width: 468px;
       max-height: 88vh;
       overflow-y: auto;
-      background: #14141b;
-      border: 1px solid var(--gold-soft);
-      border-radius: 20px;
+      background: #15121d;
+      border: 1px solid rgba(240, 201, 122, 0.36);
+      border-radius: 22px;
       padding: 20px;
       display: grid;
       gap: 13px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.75), 0 0 32px rgba(244, 184, 200, 0.14);
       animation: fadeUpEnter 0.28s ease both;
     }
 
     .modal-top { display: flex; justify-content: space-between; align-items: center; }
-    .modal-top h3 { font-family: 'Cormorant Garamond', serif; font-size: 26px; color: var(--gold); }
+    .modal-top h3 { font-family: 'Cormorant Garamond', serif; font-size: 27px; color: var(--gold); }
 
     input, textarea {
       width: 100%;
       padding: 10px 12px;
       border-radius: 11px;
-      border: 1px solid #30303d;
-      background: #0d0d12;
+      border: 1px solid #352f44;
+      background: #0e0c14;
       color: #fff;
       font-size: 14px;
     }
     input:focus, textarea:focus {
       outline: none;
       border-color: var(--gold);
+      box-shadow: 0 0 12px rgba(240, 201, 122, 0.2);
     }
 
-    label { font-size: 12.5px; color: #dcd9e6; display: grid; gap: 5px; }
+    label { font-size: 12.5px; color: #e6e0f2; display: grid; gap: 5px; }
 
     .box {
-      background: #0e0e14;
+      background: #0f0d16;
       border: 1px solid var(--gold-soft);
-      border-radius: 13px;
+      border-radius: 14px;
       padding: 12px;
       font-size: 13px;
       display: grid;
@@ -398,9 +465,9 @@
     }
 
     .cart-card {
-      background: #0e0e14;
+      background: #0f0d16;
       border: 1px solid var(--gold-soft);
-      border-radius: 13px;
+      border-radius: 14px;
       padding: 10px;
       display: grid;
       grid-template-columns: 56px 1fr;
@@ -414,22 +481,42 @@
       height: 56px;
       border-radius: 9px;
       object-fit: cover;
-      background: #1a1a24;
+      background: #1d1828;
     }
 
-    @keyframes kenBurnsDrift {
-      0% { transform: scale(1) translate3d(0, 0, 0); }
-      100% { transform: scale(1.09) translate3d(-1.8%, -1.5%, 0); }
+    @keyframes shimmerText {
+      0% { background-position: 0% 50%; }
+      100% { background-position: 200% 50%; }
+    }
+
+    @keyframes btnGlint {
+      0%, 70% { transform: translateX(-120%); }
+      100% { transform: translateX(140%); }
+    }
+
+    @keyframes auroraFloat {
+      0% { transform: scale(1) translate3d(0, 0, 0) rotate(0deg); }
+      100% { transform: scale(1.12) translate3d(-2%, -1.5%, 0) rotate(2deg); }
+    }
+
+    @keyframes sparklePulse {
+      0%, 100% { opacity: 0.22; transform: scale(0.75); }
+      50% { opacity: 1; transform: scale(1.35); }
     }
 
     @keyframes lightSweep {
-      0%, 65% { transform: translateX(-110%); }
-      100% { transform: translateX(130%); }
+      0%, 60% { transform: translateX(-115%); }
+      100% { transform: translateX(135%); }
     }
 
     @keyframes slowSpin {
       0% { transform: rotate(0deg); }
       100% { transform: rotate(360deg); }
+    }
+
+    @keyframes reverseSpin {
+      0% { transform: rotate(360deg); }
+      100% { transform: rotate(0deg); }
     }
 
     @keyframes fadeUpEnter {
@@ -453,13 +540,20 @@
   </header>
 
   <div class="wrap">
-    <!-- Lüks Hero -->
+    <!-- Işıltılı Hero -->
     <section class="hero">
-      <div class="hero-anim-layer"></div>
+      <div class="hero-aurora"></div>
+      <div class="sparkle-field" aria-hidden="true">
+        <span class="sparkle-dot" style="width:6px;height:6px;top:16%;left:14%;animation-delay:0s;"></span>
+        <span class="sparkle-dot" style="width:5px;height:5px;top:24%;left:78%;animation-delay:0.8s;"></span>
+        <span class="sparkle-dot" style="width:7px;height:7px;top:52%;left:86%;animation-delay:1.5s;"></span>
+        <span class="sparkle-dot" style="width:4px;height:4px;top:38%;left:42%;animation-delay:2.1s;"></span>
+        <span class="sparkle-dot" style="width:6px;height:6px;top:68%;left:26%;animation-delay:1.2s;"></span>
+        <span class="sparkle-dot" style="width:5px;height:5px;top:20%;left:54%;animation-delay:2.6s;"></span>
+      </div>
       <div class="hero-shimmer"></div>
       <div class="hero-vignette"></div>
       <div class="hero-content">
-        <div class="eyebrow">VERDONA ATELIER • İSTANBUL</div>
         <h1>Her detayda senin imzan.</h1>
         <p>Zamansız form, seçkin dokular ve el işçiliğiyle şekillenen özel tasarım çanta koleksiyonu.</p>
         <div class="row" style="margin-top:6px;">
@@ -475,15 +569,20 @@
       <div class="cinema-card" id="cinemaShowcase">
         <video id="showcaseVideo" autoplay muted loop playsinline preload="metadata" style="display:none;"></video>
         <div id="fallbackMotionStage" class="motion-stage">
-          <div class="orbit-ring"></div>
+          <div class="halo-ring-2"></div>
+          <div class="halo-ring-1"></div>
+          <div class="sparkle-field" aria-hidden="true">
+            <span class="sparkle-dot" style="width:7px;height:7px;top:22%;left:22%;animation-delay:0.4s;"></span>
+            <span class="sparkle-dot" style="width:5px;height:5px;top:30%;left:74%;animation-delay:1.1s;"></span>
+            <span class="sparkle-dot" style="width:6px;height:6px;top:66%;left:68%;animation-delay:1.9s;"></span>
+            <span class="sparkle-dot" style="width:5px;height:5px;top:62%;left:28%;animation-delay:2.4s;"></span>
+          </div>
           <div style="position:relative;z-index:2;text-align:center;padding:0 20px;">
-            <div class="eyebrow" style="margin-bottom:6px;">ATELIER MOTION</div>
-            <div class="serif" style="font-size:clamp(26px,4vw,38px);color:#fffdf8;">Işık ve Dokunun Dansı</div>
+            <div class="serif" style="font-size:clamp(28px,4.5vw,42px);color:#fffdf9;text-shadow:0 0 24px rgba(240,201,122,0.45);">Işık ve Dokunun Dansı</div>
           </div>
         </div>
         <div class="cinema-overlay">
-          <span class="eyebrow" style="font-size:10.5px;letter-spacing:2.5px;">SEZON FİLMİ</span>
-          <strong class="serif" style="font-size:24px;color:#fffdf8;">VERDONA Özel Seri</strong>
+          <strong class="serif" style="font-size:25px;color:#fffdf9;">VERDONA Özel Seri</strong>
           <span class="muted">İnce işçilik ve modern silüetlerin buluşması.</span>
         </div>
       </div>
