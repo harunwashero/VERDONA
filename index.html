@@ -25,30 +25,25 @@
 </head>
 <body class="bg-[#FAF8F5] text-[#1F1D1A] font-sans antialiased selection:bg-[#EBDCC3] selection:text-[#1F1D1A]">
 
-  <!-- Üst Menü -->
   <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-[#EAE2D6]">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
       <a href="#" class="flex items-center gap-2.5 shrink-0">
         <div class="w-9 h-9 rounded-xl bg-[#F6F1E9] border border-[#DFD2BE] flex items-center justify-center font-serif font-semibold text-[#A8864B] animate-float-soft">
           V
         </div>
-        <div>
-          <span class="font-serif text-lg sm:text-xl font-semibold tracking-[0.2em] text-[#1F1D1A]">
-            VERDONA
-          </span>
-        </div>
+        <span class="font-serif text-lg sm:text-xl font-semibold tracking-[0.2em] text-[#1F1D1A]">
+          VERDONA
+        </span>
       </a>
 
       <div class="flex items-center gap-2">
         <div id="memberHeaderArea" class="flex items-center gap-2"></div>
-
         <a
           href="/admin.html"
           class="hidden md:inline-flex text-xs px-3 py-2 rounded-xl border border-[#E6DDD0] bg-[#FAF8F5] hover:border-[#C5A467] text-[#6E665C] hover:text-[#1F1D1A] transition"
         >
           Admin
         </a>
-
         <button
           type="button"
           onclick="openCartDrawer()"
@@ -66,7 +61,6 @@
     </div>
   </header>
 
-  <!-- Küçük Sepete Eklendi Bildirimi -->
   <div
     id="toastBanner"
     class="fixed bottom-5 right-5 z-50 hidden items-center gap-3 bg-[#1F1D1A] text-white px-4 py-3 rounded-2xl shadow-xl text-xs sm:text-sm"
@@ -81,7 +75,6 @@
     </button>
   </div>
 
-  <!-- Hero Alanı -->
   <section class="max-w-7xl mx-auto px-4 sm:px-6 pt-8 pb-6">
     <div class="bg-gradient-to-br from-white via-[#FCF9F3] to-[#F3EAD9] border border-[#E8DEC8] rounded-3xl p-6 sm:p-10 flex flex-col md:flex-row items-center justify-between gap-6">
       <div class="max-w-xl space-y-2.5 text-center md:text-left">
@@ -95,18 +88,15 @@
           Üyelik hesabınızla giriş yapın, çantalarınızı sepete ekleyin ve Kredi Kartı veya IBAN ile güvenle sipariş oluşturun.
         </p>
       </div>
-      <div class="flex items-center gap-3 shrink-0">
-        <a
-          href="#koleksiyon"
-          class="px-6 py-3.5 rounded-2xl bg-[#1F1D1A] hover:bg-[#34302B] text-white text-sm font-medium transition"
-        >
-          Çantaları Keşfet
-        </a>
-      </div>
+      <a
+        href="#koleksiyon"
+        class="px-6 py-3.5 rounded-2xl bg-[#1F1D1A] hover:bg-[#34302B] text-white text-sm font-medium transition shrink-0"
+      >
+        Çantaları Keşfet
+      </a>
     </div>
   </section>
 
-  <!-- Ürün Koleksiyonu -->
   <main id="koleksiyon" class="max-w-7xl mx-auto px-4 sm:px-6 pb-16">
     <div class="mb-6">
       <h2 class="font-serif text-2xl font-semibold text-[#1F1D1A]">Çanta Koleksiyonu</h2>
@@ -114,11 +104,10 @@
         Stoklar yönetim paneliyle canlı senkron çalışır.
       </p>
     </div>
-
     <div id="productsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
   </main>
 
-  <!-- Sağdan Açılan Sepet Çekmecesi -->
+  <!-- Sepet Çekmecesi -->
   <div
     id="cartDrawerOverlay"
     onclick="closeCartDrawer()"
@@ -142,7 +131,6 @@
           ✕
         </button>
       </div>
-
       <div id="drawerCartItems" class="space-y-3"></div>
     </div>
 
@@ -151,7 +139,6 @@
         <span class="text-sm text-[#6E665C]">Ara Toplam</span>
         <span id="drawerCartTotal" class="font-serif text-xl font-semibold text-[#A8864B]">0 TL</span>
       </div>
-
       <button
         type="button"
         onclick="proceedToCheckout()"
@@ -167,7 +154,7 @@
     id="authModal"
     class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-xs p-4"
   >
-    <div class="bg-white border border-[#E8E0D4] rounded-3xl max-w-lg w-full max-h-[92vh] overflow-y-auto p-6 sm:p-8 shadow-2xl space-y-5">
+    <div class="bg-white border border-[#E8E0D4] rounded-3xl max-w-xl w-full max-h-[92vh] overflow-y-auto p-6 sm:p-8 shadow-2xl space-y-5">
       <div class="flex items-center justify-between border-b border-[#EFE8DC] pb-4">
         <div>
           <p class="text-[11px] uppercase tracking-[0.28em] text-[#A8864B] font-semibold">
@@ -207,7 +194,6 @@
         </button>
       </div>
 
-      <!-- Yeni Üye Kayıt Formu -->
       <form id="registerForm" onsubmit="handleMemberRegister(event)" class="space-y-3.5">
         <div>
           <label class="block text-xs font-medium text-[#6E665C] mb-1">Ad Soyad *</label>
@@ -233,34 +219,61 @@
 
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-medium text-[#6E665C] mb-1">İl *</label>
-            <input
+            <label class="block text-xs font-medium text-[#6E665C] mb-1">İl Seçin *</label>
+            <select
               id="regCity"
+              onchange="onLocationChange('reg', 'city')"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E4DBCE] text-sm cursor-pointer"
+            ></select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-[#6E665C] mb-1">İlçe Seçin *</label>
+            <select
+              id="regDistrict"
+              onchange="onLocationChange('reg', 'district')"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E4DBCE] text-sm cursor-pointer"
+            ></select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-[#6E665C] mb-1">Mahalle Seçin *</label>
+            <select
+              id="regNeighborhood"
+              onchange="onLocationChange('reg', 'neighborhood')"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E4DBCE] text-sm cursor-pointer"
+            ></select>
+            <input
+              id="regNeighborhoodCustom"
               type="text"
-              required
-              placeholder="Örn. İstanbul"
-              class="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E4DBCE] text-sm"
+              placeholder="Mahalle adı yazın"
+              class="hidden mt-2 w-full px-3.5 py-2 rounded-xl bg-white border border-[#E4DBCE] text-sm"
             />
           </div>
           <div>
-            <label class="block text-xs font-medium text-[#6E665C] mb-1">İlçe *</label>
+            <label class="block text-xs font-medium text-[#6E665C] mb-1">Cadde / Sokak Seçin *</label>
+            <select
+              id="regStreet"
+              onchange="onLocationChange('reg', 'street')"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E4DBCE] text-sm cursor-pointer"
+            ></select>
             <input
-              id="regDistrict"
+              id="regStreetCustom"
               type="text"
-              required
-              placeholder="Örn. Kadıköy"
-              class="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E4DBCE] text-sm"
+              placeholder="Cadde veya sokak yazın"
+              class="hidden mt-2 w-full px-3.5 py-2 rounded-xl bg-white border border-[#E4DBCE] text-sm"
             />
           </div>
         </div>
 
         <div>
-          <label class="block text-xs font-medium text-[#6E665C] mb-1">Açık Teslimat Adresi *</label>
+          <label class="block text-xs font-medium text-[#6E665C] mb-1">Açık Adres (Bina No, Daire, Tarif) *</label>
           <textarea
             id="regAddress"
             rows="2"
             required
-            placeholder="Mahalle, sokak, bina/kapı no ve posta kodu..."
+            placeholder="Örn. No: 14, Kat: 3, Daire: 7, Beyaz Kapı..."
             class="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E4DBCE] text-sm"
           ></textarea>
         </div>
@@ -275,7 +288,6 @@
         </button>
       </form>
 
-      <!-- Kayıtlı Üye Giriş Formu -->
       <form id="loginMemberForm" onsubmit="handleMemberLogin(event)" class="hidden space-y-3.5">
         <div>
           <label class="block text-xs font-medium text-[#6E665C] mb-1">Kayıtlı Cep Telefonunuz *</label>
@@ -298,7 +310,7 @@
     </div>
   </div>
 
-  <!-- Ödeme & Teslimat Onay Modalı -->
+  <!-- Ödeme & Teslimat Modalı -->
   <div
     id="checkoutModal"
     class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-xs p-4"
@@ -351,39 +363,65 @@
 
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-medium text-[#6E665C] mb-1">İl *</label>
-            <input
+            <label class="block text-xs font-medium text-[#6E665C] mb-1">İl Seçin *</label>
+            <select
               id="orderCity"
+              onchange="onLocationChange('order', 'city')"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E4DBCE] text-sm cursor-pointer"
+            ></select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-[#6E665C] mb-1">İlçe Seçin *</label>
+            <select
+              id="orderDistrict"
+              onchange="onLocationChange('order', 'district')"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E4DBCE] text-sm cursor-pointer"
+            ></select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-[#6E665C] mb-1">Mahalle Seçin *</label>
+            <select
+              id="orderNeighborhood"
+              onchange="onLocationChange('order', 'neighborhood')"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E4DBCE] text-sm cursor-pointer"
+            ></select>
+            <input
+              id="orderNeighborhoodCustom"
               type="text"
-              required
-              placeholder="İstanbul"
-              class="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E4DBCE] text-sm"
+              placeholder="Mahalle adı yazın"
+              class="hidden mt-2 w-full px-3.5 py-2 rounded-xl bg-white border border-[#E4DBCE] text-sm"
             />
           </div>
           <div>
-            <label class="block text-xs font-medium text-[#6E665C] mb-1">İlçe *</label>
+            <label class="block text-xs font-medium text-[#6E665C] mb-1">Cadde / Sokak Seçin *</label>
+            <select
+              id="orderStreet"
+              onchange="onLocationChange('order', 'street')"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E4DBCE] text-sm cursor-pointer"
+            ></select>
             <input
-              id="orderDistrict"
+              id="orderStreetCustom"
               type="text"
-              required
-              placeholder="Kadıköy"
-              class="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E4DBCE] text-sm"
+              placeholder="Cadde veya sokak yazın"
+              class="hidden mt-2 w-full px-3.5 py-2 rounded-xl bg-white border border-[#E4DBCE] text-sm"
             />
           </div>
         </div>
 
         <div>
-          <label class="block text-xs font-medium text-[#6E665C] mb-1">Açık Teslimat Adresi *</label>
+          <label class="block text-xs font-medium text-[#6E665C] mb-1">Açık Adres (Bina No, Daire, Tarif) *</label>
           <textarea
             id="orderAddress"
             rows="2"
             required
-            placeholder="Mahalle, cadde/sokak, apartman ve daire no"
+            placeholder="Örn. No: 14, Kat: 3, Daire: 7..."
             class="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E4DBCE] text-sm"
           ></textarea>
         </div>
 
-        <!-- Ödeme Yöntemi -->
         <div class="space-y-2">
           <label class="block text-xs font-medium text-[#6E665C]">Ödeme Yöntemi</label>
           <div class="grid grid-cols-2 gap-3">
@@ -406,7 +444,6 @@
           </div>
         </div>
 
-        <!-- Kredi Kartı Alanları -->
         <div id="cardFieldsBox" class="p-4 rounded-2xl bg-[#FAF8F5] border border-[#EAE2D6] space-y-3">
           <p class="text-xs font-semibold text-[#1F1D1A]">Kredi Kartı Bilgileri</p>
           <input
@@ -431,7 +468,6 @@
           </div>
         </div>
 
-        <!-- IBAN Havale Bilgileri -->
         <div
           id="ibanFieldsBox"
           class="hidden p-4 rounded-2xl bg-[#FBF7F0] border border-[#DFD0B5] space-y-2 text-sm"
@@ -470,6 +506,75 @@
   </div>
 
   <script>
+    // İl -> İlçe -> Mahalle -> Cadde/Sokak seçmeli adres verisi
+    const TR_ADDRESS_DATA = {
+      "İstanbul": {
+        "Kadıköy": {
+          "Caferağa Mah.": ["Moda Cad.", "Mühürdar Cad.", "Bahariye Cad.", "General Asım Gündüz Cad."],
+          "Fenerbahçe Mah.": ["Bağdat Cad.", "Fenerbahçe Bağdat Cad.", "Dr. Faruk Ayanoğlu Cad."],
+          "Osmanağa Mah.": ["Söğütlüçeşme Cad.", "Kuşdili Cad.", "Rıhtım Cad."],
+          "Suadiye Mah.": ["Bağdat Cad.", "Plaj Yolu Sok.", "Kazım Özalp Sok."]
+        },
+        "Beşiktaş": {
+          "Sinanpaşa Mah.": ["Beşiktaş Cad.", "Ihlamurdere Cad.", "Nüzhetiye Cad."],
+          "Etiler Mah.": ["Nispetiye Cad.", "Tepecik Yolu Sok.", "Dilhayat Sok."],
+          "Levent Mah.": ["Büyükdere Cad.", "Çarşı Cad.", "Lale Sok."]
+        },
+        "Üsküdar": {
+          "Altunizade Mah.": ["Kısıklı Cad.", "Tophanelioğlu Cad.", "Mahir İz Cad."],
+          "Çengelköy Mah.": ["Çengelköy Cad.", "Havuzbaşı Cad.", "Güzeltepe Cad."],
+          "Kuzguncuk Mah.": ["İcadiye Cad.", "Kuzguncuk Çarşı Cad.", "Perihan Abla Sok."]
+        },
+        "Sultanbeyli": {
+          "Abdurrahmangazi Mah.": ["Fatih Bul.", "Veysel Karani Cad.", "Necip Fazıl Cad."],
+          "Adil Mah.": ["Bosna Bul.", "Mimar Sinan Cad.", "İstiklal Cad."],
+          "Mecidiye Mah.": ["Hürriyet Cad.", "Osmangazi Cad.", "Yavuz Sultan Selim Cad."]
+        }
+      },
+      "Ankara": {
+        "Çankaya": {
+          "Kızılay Mah.": ["Atatürk Bul.", "İzmir Cad.", "Ziya Gökalp Cad."],
+          "Kavaklıdere Mah.": ["Tunalı Hilmi Cad.", "Büklüm Sok.", "Esat Cad."],
+          "Çukurambar Mah.": ["Muhsin Yazıcıoğlu Cad.", "1453. Cad.", "Kızılırmak Cad."]
+        },
+        "Yenimahalle": {
+          "Batıkent Mah.": ["Gimat Cad.", "İstanbul Yolu Bul.", "2435. Cad."],
+          "Demetevler Mah.": ["İvedik Cad.", "Vatan Cad.", "340. Sok."]
+        },
+        "Keçiören": {
+          "Etlik Mah.": ["Halil Sezai Erkut Cad.", "Aykırı Cad.", "General Dr. Tevfik Sağlam Cad."]
+        }
+      },
+      "İzmir": {
+        "Konak": {
+          "Alsancak Mah.": ["Kıbrıs Şehitleri Cad.", "Cumhuriyet Bul.", "1482. Sok."],
+          "Göztepe Mah.": ["İnönü Cad.", "Mithtatpaşa Cad.", "Şair Eşref Bul."]
+        },
+        "Karşıyaka": {
+          "Bostanlı Mah.": ["Cemal Gürsel Cad.", "Girne Bul.", "2016. Sok."],
+          "Mavişehir Mah.": ["Cahir Dudayev Bul.", "2040. Sok.", "2044. Sok."]
+        }
+      },
+      "Bursa": {
+        "Nilüfer": {
+          "Görükle Mah.": ["Atatürk Cad.", "Dumlupınar Cad.", "Üniversite Cad."],
+          "İhsaniye Mah.": ["İhsaniye Cad.", "FSM Bul.", "Sakarya Cad."]
+        },
+        "Osmangazi": {
+          "Çekirge Mah.": ["Çekirge Cad.", "Muradiye Cad.", "Kükürtlü Cad."]
+        }
+      },
+      "Antalya": {
+        "Muratpaşa": {
+          "Lara / Çağlayan Mah.": ["Bülent Ecevit Bul.", "Barınaklar Bul.", "2053. Sok."],
+          "Fener Mah.": ["Tekelioğlu Cad.", "1972. Sok.", "1980. Sok."]
+        },
+        "Konyaaltı": {
+          "Liman Mah.": ["Boğaçayı Cad.", "Akdeniz Bul.", "16. Sok."]
+        }
+      }
+    };
+
     const STORAGE_KEYS = {
       PRODUCTS: "verdona_shared_products_v2",
       ORDERS: "verdona_shared_orders_v2",
@@ -521,7 +626,146 @@
     let selectedPaymentMethod = "Kredi Kartı";
     let toastTimer = null;
 
-    // Türkiye cep telefonu formatlama ve doğrulama (05XXXXXXXXX)
+    function populateLocationSelectors(prefix, selected = {}) {
+      const citySelect = document.getElementById(`${prefix}City`);
+      const districtSelect = document.getElementById(`${prefix}District`);
+      const neighSelect = document.getElementById(`${prefix}Neighborhood`);
+      const neighCustom = document.getElementById(`${prefix}NeighborhoodCustom`);
+      const streetSelect = document.getElementById(`${prefix}Street`);
+      const streetCustom = document.getElementById(`${prefix}StreetCustom`);
+
+      const cities = Object.keys(TR_ADDRESS_DATA);
+      const activeCity = selected.city && TR_ADDRESS_DATA[selected.city] ? selected.city : cities[0];
+
+      citySelect.innerHTML = cities
+        .map((c) => `<option value="${c}" ${c === activeCity ? "selected" : ""}>${c}</option>`)
+        .join("");
+
+      const districts = Object.keys(TR_ADDRESS_DATA[activeCity]);
+      const activeDistrict =
+        selected.district && TR_ADDRESS_DATA[activeCity][selected.district]
+          ? selected.district
+          : districts[0];
+
+      districtSelect.innerHTML = districts
+        .map((d) => `<option value="${d}" ${d === activeDistrict ? "selected" : ""}>${d}</option>`)
+        .join("");
+
+      const neighborhoods = Object.keys(TR_ADDRESS_DATA[activeCity][activeDistrict]);
+      const hasPresetNeigh = selected.neighborhood && neighborhoods.includes(selected.neighborhood);
+      const activeNeigh = hasPresetNeigh ? selected.neighborhood : neighborhoods[0];
+
+      neighSelect.innerHTML =
+        neighborhoods
+          .map((n) => `<option value="${n}" ${n === activeNeigh ? "selected" : ""}>${n}</option>`)
+          .join("") + `<option value="__CUSTOM__">Diğer (Elle Yaz)</option>`;
+
+      if (selected.neighborhood && !hasPresetNeigh) {
+        neighSelect.value = "__CUSTOM__";
+        neighCustom.classList.remove("hidden");
+        neighCustom.value = selected.neighborhood;
+      } else {
+        neighCustom.classList.add("hidden");
+        neighCustom.value = "";
+      }
+
+      const streets =
+        neighSelect.value !== "__CUSTOM__"
+          ? TR_ADDRESS_DATA[activeCity][activeDistrict][neighSelect.value] || []
+          : [];
+      const hasPresetStreet = selected.street && streets.includes(selected.street);
+      const activeStreet = hasPresetStreet ? selected.street : streets[0] || "";
+
+      streetSelect.innerHTML =
+        streets
+          .map((s) => `<option value="${s}" ${s === activeStreet ? "selected" : ""}>${s}</option>`)
+          .join("") + `<option value="__CUSTOM__">Diğer (Elle Yaz)</option>`;
+
+      if (selected.street && !hasPresetStreet) {
+        streetSelect.value = "__CUSTOM__";
+        streetCustom.classList.remove("hidden");
+        streetCustom.value = selected.street;
+      } else {
+        streetCustom.classList.add("hidden");
+        streetCustom.value = "";
+      }
+    }
+
+    function onLocationChange(prefix, level) {
+      const citySelect = document.getElementById(`${prefix}City`);
+      const districtSelect = document.getElementById(`${prefix}District`);
+      const neighSelect = document.getElementById(`${prefix}Neighborhood`);
+      const neighCustom = document.getElementById(`${prefix}NeighborhoodCustom`);
+      const streetSelect = document.getElementById(`${prefix}Street`);
+      const streetCustom = document.getElementById(`${prefix}StreetCustom`);
+
+      const city = citySelect.value;
+
+      if (level === "city") {
+        const districts = Object.keys(TR_ADDRESS_DATA[city]);
+        districtSelect.innerHTML = districts.map((d) => `<option value="${d}">${d}</option>`).join("");
+        onLocationChange(prefix, "district");
+        return;
+      }
+
+      const district = districtSelect.value;
+
+      if (level === "district") {
+        const neighborhoods = Object.keys(TR_ADDRESS_DATA[city][district]);
+        neighSelect.innerHTML =
+          neighborhoods.map((n) => `<option value="${n}">${n}</option>`).join("") +
+          `<option value="__CUSTOM__">Diğer (Elle Yaz)</option>`;
+        neighCustom.classList.add("hidden");
+        neighCustom.value = "";
+        onLocationChange(prefix, "neighborhood");
+        return;
+      }
+
+      if (level === "neighborhood") {
+        if (neighSelect.value === "__CUSTOM__") {
+          neighCustom.classList.remove("hidden");
+          streetSelect.innerHTML = `<option value="__CUSTOM__">Diğer (Elle Yaz)</option>`;
+          streetSelect.value = "__CUSTOM__";
+          streetCustom.classList.remove("hidden");
+        } else {
+          neighCustom.classList.add("hidden");
+          neighCustom.value = "";
+          const streets = TR_ADDRESS_DATA[city][district][neighSelect.value] || [];
+          streetSelect.innerHTML =
+            streets.map((s) => `<option value="${s}">${s}</option>`).join("") +
+            `<option value="__CUSTOM__">Diğer (Elle Yaz)</option>`;
+          streetCustom.classList.add("hidden");
+          streetCustom.value = "";
+        }
+        return;
+      }
+
+      if (level === "street") {
+        if (streetSelect.value === "__CUSTOM__") {
+          streetCustom.classList.remove("hidden");
+        } else {
+          streetCustom.classList.add("hidden");
+          streetCustom.value = "";
+        }
+      }
+    }
+
+    function readSelectedLocation(prefix) {
+      const city = document.getElementById(`${prefix}City`).value;
+      const district = document.getElementById(`${prefix}District`).value;
+      const neighSelect = document.getElementById(`${prefix}Neighborhood`);
+      const neighCustom = document.getElementById(`${prefix}NeighborhoodCustom`);
+      const streetSelect = document.getElementById(`${prefix}Street`);
+      const streetCustom = document.getElementById(`${prefix}StreetCustom`);
+
+      const neighborhood =
+        neighSelect.value === "__CUSTOM__" ? neighCustom.value.trim() : neighSelect.value;
+      const street =
+        streetSelect.value === "__CUSTOM__" ? streetCustom.value.trim() : streetSelect.value;
+
+      return { city, district, neighborhood, street };
+    }
+
     function normalizeTrPhone(rawPhone) {
       let digits = String(rawPhone || "").replace(/\D/g, "");
       if (digits.startsWith("90") && digits.length === 12) {
@@ -533,8 +777,7 @@
     }
 
     function isValidTrPhone(rawPhone) {
-      const normalized = normalizeTrPhone(rawPhone);
-      return /^05\d{9}$/.test(normalized);
+      return /^05\d{9}$/.test(normalizeTrPhone(rawPhone));
     }
 
     function formatTrPhone(phone) {
@@ -609,6 +852,7 @@
 
     function openAuthModal(defaultTab = "register", reasonText = "") {
       switchAuthTab(defaultTab);
+      populateLocationSelectors("reg");
       if (reasonText) {
         document.getElementById("authReasonText").textContent = reasonText;
       }
@@ -651,8 +895,7 @@
 
       const name = document.getElementById("regName").value.trim();
       const rawPhone = document.getElementById("regPhone").value.trim();
-      const city = document.getElementById("regCity").value.trim();
-      const district = document.getElementById("regDistrict").value.trim();
+      const loc = readSelectedLocation("reg");
       const address = document.getElementById("regAddress").value.trim();
 
       if (name.length < 3) {
@@ -667,8 +910,14 @@
         return;
       }
 
-      if (!city || !district || address.length < 10) {
-        errEl.textContent = "Lütfen il, ilçe ve açık teslimat adresini eksiksiz girin.";
+      if (!loc.city || !loc.district || !loc.neighborhood || !loc.street) {
+        errEl.textContent = "Lütfen il, ilçe, mahalle ve cadde/sokak seçimini tamamlayın.";
+        errEl.classList.remove("hidden");
+        return;
+      }
+
+      if (address.length < 4) {
+        errEl.textContent = "Lütfen bina no, daire no ve açık adres detayını yazın.";
         errEl.classList.remove("hidden");
         return;
       }
@@ -685,8 +934,10 @@
           ...users[existingIndex],
           name,
           phone: formattedPhone,
-          city,
-          district,
+          city: loc.city,
+          district: loc.district,
+          neighborhood: loc.neighborhood,
+          street: loc.street,
           address,
         };
         users[existingIndex] = memberRecord;
@@ -695,13 +946,15 @@
           id: Date.now(),
           name,
           phone: formattedPhone,
-          city,
-          district,
+          city: loc.city,
+          district: loc.district,
+          neighborhood: loc.neighborhood,
+          street: loc.street,
           address,
           verified: true,
           active: true,
           orders: 0,
-          note: `${city} / ${district}`,
+          note: `${loc.district} / ${loc.city}`,
         };
         users.unshift(memberRecord);
       }
@@ -853,7 +1106,6 @@
         .join("");
     }
 
-    // Sepete ekle dendiğinde modal açılmaz, sadece sepet güncellenir ve bildirim çıkar
     function addToCart(productId) {
       const products = getVerdonaProducts();
       const prod = products.find((p) => Number(p.id) === Number(productId));
@@ -951,8 +1203,7 @@
     function openCartDrawer() {
       updateCartUI();
       document.getElementById("cartDrawerOverlay").classList.remove("hidden");
-      const drawer = document.getElementById("cartDrawer");
-      drawer.classList.remove("translate-x-full");
+      document.getElementById("cartDrawer").classList.remove("translate-x-full");
     }
 
     function closeCartDrawer() {
@@ -1034,8 +1285,12 @@
 
       document.getElementById("orderCustomerName").value = member.name || "";
       document.getElementById("orderCustomerPhone").value = member.phone || "";
-      document.getElementById("orderCity").value = member.city || "";
-      document.getElementById("orderDistrict").value = member.district || "";
+      populateLocationSelectors("order", {
+        city: member.city,
+        district: member.district,
+        neighborhood: member.neighborhood,
+        street: member.street,
+      });
       document.getElementById("orderAddress").value = member.address || "";
       document.getElementById("orderErrorMsg").classList.add("hidden");
       document.getElementById("orderSuccessMsg").classList.add("hidden");
@@ -1076,8 +1331,7 @@
 
       const customer = document.getElementById("orderCustomerName").value.trim();
       const rawPhone = document.getElementById("orderCustomerPhone").value.trim();
-      const city = document.getElementById("orderCity").value.trim();
-      const district = document.getElementById("orderDistrict").value.trim();
+      const loc = readSelectedLocation("order");
       const address = document.getElementById("orderAddress").value.trim();
 
       if (customer.length < 3) {
@@ -1092,8 +1346,14 @@
         return;
       }
 
-      if (!city || !district || address.length < 10) {
-        errEl.textContent = "Teslimat adresi zorunludur. Lütfen il, ilçe ve açık adres bilgilerini girin.";
+      if (!loc.city || !loc.district || !loc.neighborhood || !loc.street) {
+        errEl.textContent = "Lütfen il, ilçe, mahalle ve cadde/sokak seçimlerini tamamlayın.";
+        errEl.classList.remove("hidden");
+        return;
+      }
+
+      if (address.length < 4) {
+        errEl.textContent = "Lütfen bina no, daire no ve açık adres detayını yazın.";
         errEl.classList.remove("hidden");
         return;
       }
@@ -1120,11 +1380,19 @@
       }
 
       const formattedPhone = formatTrPhone(rawPhone);
-      const fullAddress = `${address} — ${district} / ${city}`;
+      const fullAddress = `${loc.neighborhood} ${loc.street} ${address} — ${loc.district} / ${loc.city}`;
       const todayISO = new Date().toISOString().slice(0, 10);
 
-      // Üye profilini güncel adres & telefonla senkronize et
-      const updatedMember = { ...member, name: customer, phone: formattedPhone, city, district, address };
+      const updatedMember = {
+        ...member,
+        name: customer,
+        phone: formattedPhone,
+        city: loc.city,
+        district: loc.district,
+        neighborhood: loc.neighborhood,
+        street: loc.street,
+        address,
+      };
       setCurrentMember(updatedMember);
 
       const users = getSharedUsers();
@@ -1135,24 +1403,28 @@
           ...users[uIdx],
           name: customer,
           phone: formattedPhone,
-          city,
-          district,
+          city: loc.city,
+          district: loc.district,
+          neighborhood: loc.neighborhood,
+          street: loc.street,
           address,
           orders: Number(users[uIdx].orders || 0) + totalCartQty,
-          note: `${city} / ${district}`,
+          note: `${loc.district} / ${loc.city}`,
         };
       } else {
         users.unshift({
           id: Date.now(),
           name: customer,
           phone: formattedPhone,
-          city,
-          district,
+          city: loc.city,
+          district: loc.district,
+          neighborhood: loc.neighborhood,
+          street: loc.street,
           address,
           verified: true,
           active: true,
           orders: totalCartQty,
-          note: `${city} / ${district}`,
+          note: `${loc.district} / ${loc.city}`,
         });
       }
       saveSharedUsers(users);
@@ -1200,6 +1472,8 @@
     }
 
     window.addEventListener("DOMContentLoaded", () => {
+      populateLocationSelectors("reg");
+      populateLocationSelectors("order");
       renderMemberHeader();
       renderProducts();
       updateCartUI();
