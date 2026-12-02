@@ -127,7 +127,7 @@
       const updateStock = (id, delta) => {
         setProducts((prev) =>
           prev.map((item) =>
-            item.id === id ? { ...item, stock: Math.max(0, item.stock + delta) } : item
+            item.id === id ? { ...item, stock: Math.max(0, Number(item.stock) + delta) } : item
           )
         );
       };
@@ -141,7 +141,7 @@
             name: newProduct.name,
             color: newProduct.color || "Standart",
             price: Number(newProduct.price),
-            stock: Number(newProduct.stock) || 1,
+            stock: Math.max(0, Number(newProduct.stock) || 0),
             image:
               newProduct.image ||
               "https://images.unsplash.com/photo-1584917865442-de89df76afd3?w=300&q=80",
@@ -237,7 +237,7 @@
 
                 <button
                   type="submit"
-                  className="w-full py-3.5 rounded-xl bg-[#1F1D1A] hover:bg-[#332F2A] text-[#FAF8F5] text-sm font-medium tracking-wide transition"
+                  className="w-full py-3.5 rounded-xl bg-[#1F1D1A] hover:bg-[#332F2A] text-[#FAF8F5] text-sm font-medium tracking-wide transition cursor-pointer"
                 >
                   Panele Giriş Yap
                 </button>
@@ -251,7 +251,7 @@
         );
       }
 
-      const totalStock = products.reduce((acc, p) => acc + p.stock, 0);
+      const totalStock = products.reduce((acc, p) => acc + Number(p.stock || 0), 0);
       const pendingOrders = orders.filter((o) => o.status !== "Onaylandı").length;
       const activeCoupons = coupons.filter((c) => c.active).length;
 
@@ -283,8 +283,9 @@
                   Mağazayı Gör ↗
                 </a>
                 <button
+                  type="button"
                   onClick={handleLogout}
-                  className="text-xs font-medium px-3.5 py-2 rounded-lg bg-[#1F1D1A] text-white hover:bg-[#38342E] transition"
+                  className="text-xs font-medium px-3.5 py-2 rounded-lg bg-[#1F1D1A] text-white hover:bg-[#38342E] transition cursor-pointer"
                 >
                   Çıkış Yap
                 </button>
@@ -327,9 +328,10 @@
                 { id: "settings", label: "IBAN & Ödeme Ayarları" },
               ].map((tab) => (
                 <button
+                  type="button"
                   key={tab.id}
                   onClick={() => setActiveTab(tab.id)}
-                  className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-medium transition ${
+                  className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-medium transition cursor-pointer ${
                     activeTab === tab.id
                       ? "bg-[#1F1D1A] text-white"
                       : "bg-white text-[#6A6258] border border-[#E7DFD3] hover:border-[#C5A467]"
@@ -386,7 +388,7 @@
                   />
                   <button
                     type="submit"
-                    className="w-full py-2.5 rounded-xl bg-[#A8864B] hover:bg-[#93733D] text-white text-sm font-medium transition"
+                    className="w-full py-2.5 rounded-xl bg-[#A8864B] hover:bg-[#93733D] text-white text-sm font-medium transition cursor-pointer"
                   >
                     Koleksiyona Ekle
                   </button>
@@ -427,14 +429,16 @@
                           </span>
                           <div className="flex items-center border border-[#E4DBCE] rounded-lg overflow-hidden">
                             <button
+                              type="button"
                               onClick={() => updateStock(item.id, -1)}
-                              className="px-3 py-1 bg-[#FAF8F5] hover:bg-[#EFE8DC] text-sm font-semibold"
+                              className="px-3 py-1 bg-[#FAF8F5] hover:bg-[#EFE8DC] text-sm font-semibold cursor-pointer"
                             >
                               -
                             </button>
                             <button
+                              type="button"
                               onClick={() => updateStock(item.id, 1)}
-                              className="px-3 py-1 bg-[#FAF8F5] hover:bg-[#EFE8DC] text-sm font-semibold border-l border-[#E4DBCE]"
+                              className="px-3 py-1 bg-[#FAF8F5] hover:bg-[#EFE8DC] text-sm font-semibold border-l border-[#E4DBCE] cursor-pointer"
                             >
                               +
                             </button>
@@ -489,8 +493,9 @@
                         </td>
                         <td className="py-3.5 text-right">
                           <button
+                            type="button"
                             onClick={() => toggleOrderStatus(order.id)}
-                            className="text-xs px-3 py-1.5 rounded-lg border border-[#DFD3C1] hover:bg-[#FAF8F5]"
+                            className="text-xs px-3 py-1.5 rounded-lg border border-[#DFD3C1] hover:bg-[#FAF8F5] cursor-pointer"
                           >
                             {order.status === "Onaylandı" ? "Beklemeye Al" : "Ödemeyi Onayla"}
                           </button>
@@ -532,7 +537,7 @@
                   />
                   <button
                     type="submit"
-                    className="w-full py-2.5 rounded-xl bg-[#1F1D1A] text-white text-sm font-medium"
+                    className="w-full py-2.5 rounded-xl bg-[#1F1D1A] text-white text-sm font-medium cursor-pointer"
                   >
                     Kuponu Tanımla
                   </button>
@@ -557,8 +562,9 @@
                         </p>
                       </div>
                       <button
+                        type="button"
                         onClick={() => toggleCouponActive(coupon.id)}
-                        className={`text-xs px-3 py-1.5 rounded-lg font-medium ${
+                        className={`text-xs px-3 py-1.5 rounded-lg font-medium cursor-pointer ${
                           coupon.active
                             ? "bg-emerald-100 text-emerald-800"
                             : "bg-stone-200 text-stone-600"
@@ -597,8 +603,9 @@
                           {u.verified ? "Telefon Doğrulandı" : "Doğrulanmadı"}
                         </span>
                         <button
+                          type="button"
                           onClick={() => toggleUserVerify(u.id)}
-                          className="text-xs px-3 py-1.5 rounded-lg border border-[#E2D9CB] hover:bg-[#FAF8F5]"
+                          className="text-xs px-3 py-1.5 rounded-lg border border-[#E2D9CB] hover:bg-[#FAF8F5] cursor-pointer"
                         >
                           Durumu Değiştir
                         </button>
@@ -676,11 +683,12 @@
                 </div>
 
                 <button
+                  type="button"
                   onClick={() => {
                     setSavedNotice(true);
                     setTimeout(() => setSavedNotice(false), 2500);
                   }}
-                  className="w-full py-2.5 rounded-xl bg-[#1F1D1A] text-white text-sm font-medium mt-2"
+                  className="w-full py-2.5 rounded-xl bg-[#1F1D1A] text-white text-sm font-medium mt-2 cursor-pointer"
                 >
                   Ayarları Kaydet
                 </button>
