@@ -75,6 +75,14 @@
       }
     }
 
+    function formatMemberAddress(u) {
+      if (!u) return "";
+      const parts = [u.neighborhood, u.street, u.address].filter(Boolean);
+      const base = parts.join(" ");
+      const region = [u.district, u.city].filter(Boolean).join(" / ");
+      return [base, region].filter(Boolean).join(" — ");
+    }
+
     function VerdonaAdminPanel() {
       const [isAuthenticated, setIsAuthenticated] = useState(false);
       const [passwordInput, setPasswordInput] = useState("");
@@ -276,12 +284,13 @@
 
       const filteredUsers = users.filter((u) => {
         const query = appliedUserSearch || userSearchText.trim().toLowerCase();
+        const addrText = formatMemberAddress(u).toLowerCase();
         const matchesQuery =
           !query ||
           u.name.toLowerCase().includes(query) ||
           u.phone.toLowerCase().replace(/\s+/g, "").includes(query.replace(/\s+/g, "")) ||
           (u.note && u.note.toLowerCase().includes(query)) ||
-          (u.address && u.address.toLowerCase().includes(query));
+          addrText.includes(query);
 
         if (!matchesQuery) return false;
         if (userFilter === "verified") return u.verified;
@@ -884,65 +893,68 @@
                         Kayıtlı üye bulunamadı.
                       </p>
                     ) : (
-                      filteredUsers.map((u) => (
-                        <div
-                          key={u.id}
-                          className="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
-                        >
-                          <div>
-                            <div className="flex items-center gap-2 flex-wrap">
-                              <p className="font-medium text-sm">{u.name}</p>
-                              <span
-                                className={`text-[11px] px-2 py-0.5 rounded-full font-medium ${
-                                  u.verified
-                                    ? "bg-emerald-50 text-emerald-700"
-                                    : "bg-amber-50 text-amber-700"
-                                }`}
-                              >
-                                {u.verified ? "Telefon Onaylı" : "Tel Onaysız"}
-                              </span>
-                              {!u.active && (
-                                <span className="text-[11px] px-2 py-0.5 rounded-full font-medium bg-rose-50 text-rose-700">
-                                  Hesap Askıda
+                      filteredUsers.map((u) => {
+                        const formattedAddr = formatMemberAddress(u);
+                        return (
+                          <div
+                            key={u.id}
+                            className="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                          >
+                            <div>
+                              <div className="flex items-center gap-2 flex-wrap">
+                                <p className="font-medium text-sm">{u.name}</p>
+                                <span
+                                  className={`text-[11px] px-2 py-0.5 rounded-full font-medium ${
+                                    u.verified
+                                      ? "bg-emerald-50 text-emerald-700"
+                                      : "bg-amber-50 text-amber-700"
+                                  }`}
+                                >
+                                  {u.verified ? "Telefon Onaylı" : "Tel Onaysız"}
                                 </span>
+                                {!u.active && (
+                                  <span className="text-[11px] px-2 py-0.5 rounded-full font-medium bg-rose-50 text-rose-700">
+                                    Hesap Askıda
+                                  </span>
+                                )}
+                              </div>
+                              <p className="text-xs text-[#7D7468] mt-0.5">
+                                {u.phone} • {u.orders} Ürün Siparişi
+                                {u.note ? ` • ${u.note}` : ""}
+                              </p>
+                              {formattedAddr && (
+                                <p className="text-xs text-[#5E564C] mt-0.5">
+                                  Adres: {formattedAddr}
+                                </p>
                               )}
                             </div>
-                            <p className="text-xs text-[#7D7468] mt-0.5">
-                              {u.phone} • {u.orders} Ürün Siparişi
-                              {u.note ? ` • ${u.note}` : ""}
-                            </p>
-                            {u.address && (
-                              <p className="text-xs text-[#5E564C] mt-0.5">
-                                Adres: {u.address}, {u.district} / {u.city}
-                              </p>
-                            )}
-                          </div>
 
-                          <div className="flex items-center gap-2 flex-wrap">
-                            <button
-                              type="button"
-                              onClick={() => toggleUserVerify(u.id)}
-                              className="text-xs px-2.5 py-1.5 rounded-lg border border-[#E2D9CB] hover:bg-[#FAF8F5] cursor-pointer"
-                            >
-                              {u.verified ? "Onayı Kaldır" : "Telefonu Onayla"}
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => toggleUserActive(u.id)}
-                              className="text-xs px-2.5 py-1.5 rounded-lg border border-[#E2D9CB] hover:bg-[#FAF8F5] cursor-pointer"
-                            >
-                              {u.active ? "Askıya Al" : "Aktif Et"}
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => deleteUser(u.id)}
-                              className="text-xs px-2.5 py-1.5 rounded-lg bg-rose-50 text-rose-700 hover:bg-rose-100 cursor-pointer"
-                            >
-                              Sil
-                            </button>
+                            <div className="flex items-center gap-2 flex-wrap">
+                              <button
+                                type="button"
+                                onClick={() => toggleUserVerify(u.id)}
+                                className="text-xs px-2.5 py-1.5 rounded-lg border border-[#E2D9CB] hover:bg-[#FAF8F5] cursor-pointer"
+                              >
+                                {u.verified ? "Onayı Kaldır" : "Telefonu Onayla"}
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => toggleUserActive(u.id)}
+                                className="text-xs px-2.5 py-1.5 rounded-lg border border-[#E2D9CB] hover:bg-[#FAF8F5] cursor-pointer"
+                              >
+                                {u.active ? "Askıya Al" : "Aktif Et"}
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => deleteUser(u.id)}
+                                className="text-xs px-2.5 py-1.5 rounded-lg bg-rose-50 text-rose-700 hover:bg-rose-100 cursor-pointer"
+                              >
+                                Sil
+                              </button>
+                            </div>
                           </div>
-                        </div>
-                      ))
+                        );
+                      })
                     )}
                   </div>
                 </div>
@@ -1182,7 +1194,7 @@
     }
 
     const root = ReactDOM.createRoot(document.getElementById("root"));
-    root.render(<VerdonaAdminPanel />);
+    root.render(<VerdonaAdminPanel/>);
   </script>
 </body>
 </html>
