@@ -19,7 +19,6 @@
     const DEFAULT_BAG_IMAGE =
       "https://images.unsplash.com/photo-1584917865442-de89df76afd3?w=300&q=80";
 
-    // Vitrin (index.html) ile birebir ortak depo anahtarları
     const STORAGE_KEYS = {
       PRODUCTS: "verdona_shared_products_v2",
       ORDERS: "verdona_shared_orders_v2",
@@ -99,13 +98,11 @@
         loadShared(STORAGE_KEYS.PAYMENT, INITIAL_PAYMENT)
       );
 
-      // Üye arama ve filtreleme
       const [userSearchText, setUserSearchText] = useState("");
       const [appliedUserSearch, setAppliedUserSearch] = useState("");
       const [userFilter, setUserFilter] = useState("all");
       const [newUser, setNewUser] = useState({ name: "", phone: "", note: "", verified: true });
 
-      // Yeni ürün formu
       const [newProduct, setNewProduct] = useState({
         name: "",
         color: "",
@@ -148,7 +145,6 @@
         window.dispatchEvent(new Event("verdona:data-updated"));
       }, [paymentSettings]);
 
-      // Mağazadan (index.html) gelen gerçek satış ve stok hareketlerini dinle
       useEffect(() => {
         const syncFromStore = (e) => {
           if (e && e.type === "storage" && !Object.values(STORAGE_KEYS).includes(e.key)) {
@@ -157,7 +153,7 @@
           setProducts(loadShared(STORAGE_KEYS.PRODUCTS, INITIAL_PRODUCTS));
           setOrders(loadShared(STORAGE_KEYS.ORDERS, []));
           setUsers(loadShared(STORAGE_KEYS.USERS, []));
-          setSyncNotice("Mağaza satışları güncellendi");
+          setSyncNotice("Mağaza verileri güncellendi");
           setTimeout(() => setSyncNotice(""), 2000);
         };
         window.addEventListener("storage", syncFromStore);
@@ -284,7 +280,8 @@
           !query ||
           u.name.toLowerCase().includes(query) ||
           u.phone.toLowerCase().replace(/\s+/g, "").includes(query.replace(/\s+/g, "")) ||
-          (u.note && u.note.toLowerCase().includes(query));
+          (u.note && u.note.toLowerCase().includes(query)) ||
+          (u.address && u.address.toLowerCase().includes(query));
 
         if (!matchesQuery) return false;
         if (userFilter === "verified") return u.verified;
@@ -377,7 +374,6 @@
         );
       }
 
-      // Yalnızca mağazadan gelen gerçek ve ONAYLANMIŞ satışlardan otomatik ciro hesabı
       const now = new Date();
       const todayStr = now.toISOString().slice(0, 10);
       const currentMonthStr = now.toISOString().slice(0, 7);
@@ -510,7 +506,6 @@
               ))}
             </nav>
 
-            {/* OTOMATİK CİRO & SATIŞ RAPORU */}
             {activeTab === "revenue" && (
               <div className="space-y-6">
                 <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -551,9 +546,7 @@
                     <h2 className="font-serif text-lg font-semibold">
                       Mağaza Satış Hareketleri (Otomatik)
                     </h2>
-                    <span className="text-xs text-[#7D7468]">
-                      Toplam {orders.length} kayıt
-                    </span>
+                    <span className="text-xs text-[#7D7468]">Toplam {orders.length} kayıt</span>
                   </div>
 
                   {orders.length === 0 ? (
@@ -562,7 +555,7 @@
                         Henüz mağazadan gelen bir sipariş yok.
                       </p>
                       <p className="text-xs text-[#7D7468]">
-                        Müşteriler verdona.com.tr üzerinden sipariş verdiğinde ciro ve stok otomatik işlenecek.
+                        Üye olan müşteriler sipariş verdiğinde ciro, stok ve teslimat adresleri otomatik düşer.
                       </p>
                     </div>
                   ) : (
@@ -579,6 +572,11 @@
                             <p className="text-xs text-[#7D7468]">
                               {ord.product} ({ord.qty || 1} adet) • {ord.date} • {ord.method}
                             </p>
+                            {ord.address && (
+                              <p className="text-xs text-[#5E564C] mt-0.5">
+                                Adres: {ord.address}
+                              </p>
+                            )}
                           </div>
                           <div className="flex items-center gap-3 self-end sm:self-center">
                             <span className="text-sm font-semibold text-[#A8864B]">
@@ -604,7 +602,6 @@
               </div>
             )}
 
-            {/* STOK & ÇANTA YÖNETİMİ */}
             {activeTab === "products" && (
               <div className="grid lg:grid-cols-3 gap-6">
                 <form
@@ -780,7 +777,6 @@
               </div>
             )}
 
-            {/* ÜYE YÖNETİM PANELİ */}
             {activeTab === "users" && (
               <div className="grid lg:grid-cols-3 gap-6">
                 <form
@@ -797,7 +793,7 @@
                   />
                   <input
                     type="text"
-                    placeholder="Telefon (örn. 0532 000 00 00)"
+                    placeholder="Telefon (05XX XXX XX XX)"
                     value={newUser.phone}
                     onChange={(e) => setNewUser({ ...newUser, phone: e.target.value })}
                     className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E4DBCE] text-sm"
@@ -862,7 +858,7 @@
                         setUserSearchText(e.target.value);
                         if (e.target.value === "") setAppliedUserSearch("");
                       }}
-                      placeholder="Üye adı, telefon numarası veya not ile ara..."
+                      placeholder="Üye adı, telefon, adres veya not ile ara..."
                       className="flex-1 px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E4DBCE] focus:outline-none focus:border-[#A8864B] text-sm"
                     />
                     <button
@@ -912,9 +908,14 @@
                               )}
                             </div>
                             <p className="text-xs text-[#7D7468] mt-0.5">
-                              {u.phone} • {u.orders} Sipariş
+                              {u.phone} • {u.orders} Ürün Siparişi
                               {u.note ? ` • ${u.note}` : ""}
                             </p>
+                            {u.address && (
+                              <p className="text-xs text-[#5E564C] mt-0.5">
+                                Adres: {u.address}, {u.district} / {u.city}
+                              </p>
+                            )}
                           </div>
 
                           <div className="flex items-center gap-2 flex-wrap">
@@ -948,7 +949,6 @@
               </div>
             )}
 
-            {/* SİPARİŞ & ÖDEME ONAYI */}
             {activeTab === "orders" && (
               <div className="bg-white border border-[#EAE2D6] rounded-2xl p-6 overflow-x-auto">
                 <h2 className="font-serif text-lg font-semibold mb-4">Sipariş & Ödeme Akışı</h2>
@@ -961,7 +961,7 @@
                     <thead>
                       <tr className="border-b border-[#EAE2D6] text-xs uppercase text-[#7D7468]">
                         <th className="py-3 pr-4">Sipariş No</th>
-                        <th className="py-3 pr-4">Müşteri</th>
+                        <th className="py-3 pr-4">Müşteri & Adres</th>
                         <th className="py-3 pr-4">Ürün</th>
                         <th className="py-3 pr-4">Tutar / Yöntem</th>
                         <th className="py-3 pr-4">Durum</th>
@@ -973,8 +973,13 @@
                         <tr key={order.id}>
                           <td className="py-3.5 pr-4 font-medium">{order.id}</td>
                           <td className="py-3.5 pr-4">
-                            <div>{order.customer}</div>
+                            <div className="font-medium">{order.customer}</div>
                             <div className="text-xs text-[#7D7468]">{order.phone}</div>
+                            {order.address && (
+                              <div className="text-xs text-[#5E564C] max-w-xs mt-0.5">
+                                {order.address}
+                              </div>
+                            )}
                           </td>
                           <td className="py-3.5 pr-4">
                             {order.product} ({order.qty || 1} adet)
@@ -1013,7 +1018,6 @@
               </div>
             )}
 
-            {/* ÖZEL KUPONLAR */}
             {activeTab === "coupons" && (
               <div className="grid lg:grid-cols-3 gap-6">
                 <form
@@ -1089,7 +1093,6 @@
               </div>
             )}
 
-            {/* IBAN & ÖDEME AYARLARI */}
             {activeTab === "settings" && (
               <div className="max-w-xl bg-white border border-[#EAE2D6] rounded-2xl p-6 space-y-4">
                 <h2 className="font-serif text-lg font-semibold">IBAN & Ödeme Yöntemi Ayarları</h2>
