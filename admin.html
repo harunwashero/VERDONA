@@ -16,6 +16,8 @@
     const { useState, useEffect } = React;
 
     const ADMIN_PASS = "WazEsx159++";
+    const DEFAULT_BAG_IMAGE =
+      "https://images.unsplash.com/photo-1584917865442-de89df76afd3?w=300&q=80";
 
     const INITIAL_PRODUCTS = [
       {
@@ -83,7 +85,7 @@
       const [showPassword, setShowPassword] = useState(false);
       const [loginError, setLoginError] = useState("");
 
-      const [activeTab, setActiveTab] = useState("users");
+      const [activeTab, setActiveTab] = useState("products");
       const [products, setProducts] = useState(INITIAL_PRODUCTS);
       const [orders, setOrders] = useState(INITIAL_ORDERS);
       const [users, setUsers] = useState(INITIAL_USERS);
@@ -92,10 +94,19 @@
       // Üye arama ve filtreleme
       const [userSearchText, setUserSearchText] = useState("");
       const [appliedUserSearch, setAppliedUserSearch] = useState("");
-      const [userFilter, setUserFilter] = useState("all"); // all | verified | unverified | suspended
+      const [userFilter, setUserFilter] = useState("all");
       const [newUser, setNewUser] = useState({ name: "", phone: "", note: "", verified: true });
 
-      const [newProduct, setNewProduct] = useState({ name: "", color: "", price: "", stock: "", image: "" });
+      // Yeni ürün formu (dosya yükleme + URL + önizleme)
+      const [newProduct, setNewProduct] = useState({
+        name: "",
+        color: "",
+        price: "",
+        stock: "",
+        image: "",
+        fileName: "",
+      });
+
       const [newCoupon, setNewCoupon] = useState({ code: "", discount: "", assignedTo: "" });
       const [paymentSettings, setPaymentSettings] = useState({
         bankName: "Ziraat Bankası",
@@ -131,6 +142,21 @@
         setPasswordInput("");
       };
 
+      const handleImageFileChange = (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = () => {
+          setNewProduct((prev) => ({
+            ...prev,
+            image: reader.result,
+            fileName: file.name,
+          }));
+        };
+        reader.readAsDataURL(file);
+      };
+
       const updateStock = (id, delta) => {
         setProducts((prev) =>
           prev.map((item) =>
@@ -149,13 +175,11 @@
             color: newProduct.color || "Standart",
             price: Number(newProduct.price),
             stock: Math.max(0, Number(newProduct.stock) || 0),
-            image:
-              newProduct.image ||
-              "https://images.unsplash.com/photo-1584917865442-de89df76afd3?w=300&q=80",
+            image: newProduct.image || DEFAULT_BAG_IMAGE,
           },
           ...prev,
         ]);
-        setNewProduct({ name: "", color: "", price: "", stock: "", image: "" });
+        setNewProduct({ name: "", color: "", price: "", stock: "", image: "", fileName: "" });
       };
 
       const toggleOrderStatus = (id) => {
@@ -168,7 +192,6 @@
         );
       };
 
-      // Üye arama butonu işlemi
       const handleSearchUsers = (e) => {
         e.preventDefault();
         setAppliedUserSearch(userSearchText.trim().toLowerCase());
@@ -215,7 +238,7 @@
       };
 
       const filteredUsers = users.filter((u) => {
-        const query = (appliedUserSearch || userSearchText.trim().toLowerCase());
+        const query = appliedUserSearch || userSearchText.trim().toLowerCase();
         const matchesQuery =
           !query ||
           u.name.toLowerCase().includes(query) ||
@@ -383,8 +406,8 @@
 
             <nav className="flex flex-wrap gap-2 border-b border-[#E7DFD3] pb-3">
               {[
-                { id: "users", label: "Üye Yönetim Paneli" },
                 { id: "products", label: "Stok & Çanta Yönetimi" },
+                { id: "users", label: "Üye Yönetim Paneli" },
                 { id: "orders", label: "Sipariş & Ödeme Onayı" },
                 { id: "coupons", label: "Özel Kuponlar" },
                 { id: "settings", label: "IBAN & Ödeme Ayarları" },
@@ -404,10 +427,179 @@
               ))}
             </nav>
 
+            {/* STOK & ÇANTA YÖNETİMİ */}
+            {activeTab === "products" && (
+              <div className="grid lg:grid-cols-3 gap-6">
+                <form
+                  onSubmit={handleAddProduct}
+                  className="bg-white border border-[#EAE2D6] rounded-2xl p-6 space-y-4 h-fit"
+                >
+                  <h2 className="font-serif text-lg font-semibold">Yeni Çanta Ekle</h2>
+                  <input
+                    type="text"
+                    placeholder="Model Adı (örn. VERDONA Luna)"
+                    value={newProduct.name}
+                    onChange={(e) => setNewProduct({ ...newProduct, name: e.target.value })}
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E4DBCE] text-sm"
+                  />
+                  <input
+                    type="text"
+                    placeholder="Renk / Detay"
+                    value={newProduct.color}
+                    onChange={(e) => setNewProduct({ ...newProduct, color: e.target.value })}
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E4DBCE] text-sm"
+                  />
+                  <div className="grid grid-cols-2 gap-3">
+                    <input
+                      type="number"
+                      placeholder="Fiyat (TL)"
+                      value={newProduct.price}
+                      onChange={(e) => setNewProduct({ ...newProduct, price: e.target.value })}
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E4DBCE] text-sm"
+                    />
+                    <input
+                      type="number"
+                      placeholder="Stok Adedi"
+                      value={newProduct.stock}
+                      onChange={(e) => setNewProduct({ ...newProduct, stock: e.target.value })}
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E4DBCE] text-sm"
+                    />
+                  </div>
+
+                  {/* Dosyadan Ürün Görseli Seçme */}
+                  <div className="space-y-2 pt-1">
+                    <label className="block text-xs font-medium text-[#6E665C]">
+                      Ürün Görseli Yükle
+                    </label>
+                    <label className="flex flex-col items-center justify-center w-full p-4 rounded-xl border border-dashed border-[#D2C3AB] bg-[#FAF8F5] hover:bg-[#F5EFE6] cursor-pointer transition text-center">
+                      <span className="text-xs font-medium text-[#1F1D1A]">
+                        {newProduct.fileName
+                          ? `Seçilen: ${newProduct.fileName}`
+                          : "Cihazdan Çanta Fotoğrafı Seç"}
+                      </span>
+                      <span className="text-[11px] text-[#7D7468] mt-0.5">
+                        PNG, JPG, WEBP desteklenir
+                      </span>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        onChange={handleImageFileChange}
+                        className="hidden"
+                      />
+                    </label>
+                  </div>
+
+                  {/* İsteğe Bağlı Görsel URL */}
+                  <input
+                    type="text"
+                    placeholder="veya Görsel Bağlantısı (URL) yapıştırın"
+                    value={newProduct.image.startsWith("data:") ? "" : newProduct.image}
+                    onChange={(e) =>
+                      setNewProduct({
+                        ...newProduct,
+                        image: e.target.value,
+                        fileName: "",
+                      })
+                    }
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E4DBCE] text-sm"
+                  />
+
+                  {/* Seçilen / Girilen Görselin Canlı Önizlemesi */}
+                  <div className="flex items-center gap-3 p-3 rounded-xl bg-[#FAF8F5] border border-[#EAE2D6]">
+                    <img
+                      src={newProduct.image || DEFAULT_BAG_IMAGE}
+                      alt="Ürün önizleme"
+                      className="w-16 h-16 rounded-lg object-contain bg-white border border-[#EAE2D6] p-1 shrink-0"
+                    />
+                    <div className="min-w-0 flex-1">
+                      <p className="text-xs font-medium text-[#1F1D1A]">Görsel Önizleme</p>
+                      <p className="text-[11px] text-[#7D7468] truncate">
+                        {newProduct.image
+                          ? newProduct.fileName || "Özel görsel seçildi"
+                          : "Varsayılan görsel kullanılacak"}
+                      </p>
+                    </div>
+                    {newProduct.image && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setNewProduct((prev) => ({ ...prev, image: "", fileName: "" }))
+                        }
+                        className="text-[11px] px-2 py-1 rounded bg-white border border-[#E2D9CB] text-rose-600 cursor-pointer shrink-0"
+                      >
+                        Kaldır
+                      </button>
+                    )}
+                  </div>
+
+                  <button
+                    type="submit"
+                    className="w-full py-2.5 rounded-xl bg-[#A8864B] hover:bg-[#93733D] text-white text-sm font-medium transition cursor-pointer"
+                  >
+                    Koleksiyona Ekle
+                  </button>
+                </form>
+
+                <div className="lg:col-span-2 bg-white border border-[#EAE2D6] rounded-2xl p-6 space-y-4">
+                  <h2 className="font-serif text-lg font-semibold">Mevcut Koleksiyon & Stok</h2>
+                  <div className="divide-y divide-[#F0E9DE]">
+                    {products.map((item) => (
+                      <div
+                        key={item.id}
+                        className="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                      >
+                        <div className="flex items-center gap-4">
+                          <img
+                            src={item.image}
+                            alt={item.name}
+                            className="w-16 h-16 rounded-xl object-contain bg-[#FAF8F5] border border-[#EAE2D6] p-1"
+                          />
+                          <div>
+                            <h3 className="font-medium text-sm">{item.name}</h3>
+                            <p className="text-xs text-[#7D7468]">{item.color}</p>
+                            <p className="text-sm font-semibold text-[#A8864B] mt-0.5">
+                              {item.price.toLocaleString("tr-TR")} TL
+                            </p>
+                          </div>
+                        </div>
+
+                        <div className="flex items-center gap-3 self-end sm:self-center">
+                          <span
+                            className={`text-xs px-2.5 py-1 rounded-full font-medium ${
+                              item.stock <= 2
+                                ? "bg-rose-50 text-rose-700 border border-rose-200"
+                                : "bg-emerald-50 text-emerald-700 border border-emerald-200"
+                            }`}
+                          >
+                            Stok: {item.stock}
+                          </span>
+                          <div className="flex items-center border border-[#E4DBCE] rounded-lg overflow-hidden">
+                            <button
+                              type="button"
+                              onClick={() => updateStock(item.id, -1)}
+                              className="px-3 py-1 bg-[#FAF8F5] hover:bg-[#EFE8DC] text-sm font-semibold cursor-pointer"
+                            >
+                              -
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => updateStock(item.id, 1)}
+                              className="px-3 py-1 bg-[#FAF8F5] hover:bg-[#EFE8DC] text-sm font-semibold border-l border-[#E4DBCE] cursor-pointer"
+                            >
+                              +
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            )}
+
             {/* ÜYE YÖNETİM PANELİ */}
             {activeTab === "users" && (
               <div className="grid lg:grid-cols-3 gap-6">
-                {/* Yeni Üye Ekle */}
                 <form
                   onSubmit={handleAddUser}
                   className="bg-white border border-[#EAE2D6] rounded-2xl p-6 space-y-4 h-fit"
@@ -451,7 +643,6 @@
                   </button>
                 </form>
 
-                {/* Üye Arama & Yönetim Listesi */}
                 <div className="lg:col-span-2 bg-white border border-[#EAE2D6] rounded-2xl p-6 space-y-5">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                     <h2 className="font-serif text-lg font-semibold">
@@ -480,7 +671,6 @@
                     </div>
                   </div>
 
-                  {/* Arama Çubuğu + Ara Butonu */}
                   <form onSubmit={handleSearchUsers} className="flex gap-2">
                     <input
                       type="text"
@@ -570,115 +760,6 @@
                         </div>
                       ))
                     )}
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {activeTab === "products" && (
-              <div className="grid lg:grid-cols-3 gap-6">
-                <form
-                  onSubmit={handleAddProduct}
-                  className="bg-white border border-[#EAE2D6] rounded-2xl p-6 space-y-4 h-fit"
-                >
-                  <h2 className="font-serif text-lg font-semibold">Yeni Çanta Ekle</h2>
-                  <input
-                    type="text"
-                    placeholder="Model Adı (örn. VERDONA Luna)"
-                    value={newProduct.name}
-                    onChange={(e) => setNewProduct({ ...newProduct, name: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E4DBCE] text-sm"
-                  />
-                  <input
-                    type="text"
-                    placeholder="Renk / Detay"
-                    value={newProduct.color}
-                    onChange={(e) => setNewProduct({ ...newProduct, color: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E4DBCE] text-sm"
-                  />
-                  <div className="grid grid-cols-2 gap-3">
-                    <input
-                      type="number"
-                      placeholder="Fiyat (TL)"
-                      value={newProduct.price}
-                      onChange={(e) => setNewProduct({ ...newProduct, price: e.target.value })}
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E4DBCE] text-sm"
-                    />
-                    <input
-                      type="number"
-                      placeholder="Stok Adedi"
-                      value={newProduct.stock}
-                      onChange={(e) => setNewProduct({ ...newProduct, stock: e.target.value })}
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E4DBCE] text-sm"
-                    />
-                  </div>
-                  <input
-                    type="text"
-                    placeholder="Görsel URL (isteğe bağlı)"
-                    value={newProduct.image}
-                    onChange={(e) => setNewProduct({ ...newProduct, image: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E4DBCE] text-sm"
-                  />
-                  <button
-                    type="submit"
-                    className="w-full py-2.5 rounded-xl bg-[#A8864B] hover:bg-[#93733D] text-white text-sm font-medium transition cursor-pointer"
-                  >
-                    Koleksiyona Ekle
-                  </button>
-                </form>
-
-                <div className="lg:col-span-2 bg-white border border-[#EAE2D6] rounded-2xl p-6 space-y-4">
-                  <h2 className="font-serif text-lg font-semibold">Mevcut Koleksiyon & Stok</h2>
-                  <div className="divide-y divide-[#F0E9DE]">
-                    {products.map((item) => (
-                      <div
-                        key={item.id}
-                        className="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
-                      >
-                        <div className="flex items-center gap-4">
-                          <img
-                            src={item.image}
-                            alt={item.name}
-                            className="w-16 h-16 rounded-xl object-contain bg-[#FAF8F5] border border-[#EAE2D6] p-1"
-                          />
-                          <div>
-                            <h3 className="font-medium text-sm">{item.name}</h3>
-                            <p className="text-xs text-[#7D7468]">{item.color}</p>
-                            <p className="text-sm font-semibold text-[#A8864B] mt-0.5">
-                              {item.price.toLocaleString("tr-TR")} TL
-                            </p>
-                          </div>
-                        </div>
-
-                        <div className="flex items-center gap-3 self-end sm:self-center">
-                          <span
-                            className={`text-xs px-2.5 py-1 rounded-full font-medium ${
-                              item.stock <= 2
-                                ? "bg-rose-50 text-rose-700 border border-rose-200"
-                                : "bg-emerald-50 text-emerald-700 border border-emerald-200"
-                            }`}
-                          >
-                            Stok: {item.stock}
-                          </span>
-                          <div className="flex items-center border border-[#E4DBCE] rounded-lg overflow-hidden">
-                            <button
-                              type="button"
-                              onClick={() => updateStock(item.id, -1)}
-                              className="px-3 py-1 bg-[#FAF8F5] hover:bg-[#EFE8DC] text-sm font-semibold cursor-pointer"
-                            >
-                              -
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => updateStock(item.id, 1)}
-                              className="px-3 py-1 bg-[#FAF8F5] hover:bg-[#EFE8DC] text-sm font-semibold border-l border-[#E4DBCE] cursor-pointer"
-                            >
-                              +
-                            </button>
-                          </div>
-                        </div>
-                      </div>
-                    ))}
                   </div>
                 </div>
               </div>
