@@ -66,9 +66,10 @@
     ];
 
     const INITIAL_USERS = [
-      { id: 1, name: "Zeynep Kaya", phone: "0532 410 22 11", verified: true, orders: 2 },
-      { id: 2, name: "Elif Demir", phone: "0541 889 34 09", verified: true, orders: 1 },
-      { id: 3, name: "Selin Yılmaz", phone: "0555 213 77 40", verified: false, orders: 0 },
+      { id: 1, name: "Zeynep Kaya", phone: "0532 410 22 11", verified: true, active: true, orders: 2, note: "VIP Müşteri" },
+      { id: 2, name: "Elif Demir", phone: "0541 889 34 09", verified: true, active: true, orders: 1, note: "" },
+      { id: 3, name: "Selin Yılmaz", phone: "0555 213 77 40", verified: false, active: true, orders: 0, note: "SMS onayı bekliyor" },
+      { id: 4, name: "Merve Aydın", phone: "0506 774 19 88", verified: true, active: false, orders: 3, note: "Askıya alındı" },
     ];
 
     const INITIAL_COUPONS = [
@@ -82,11 +83,17 @@
       const [showPassword, setShowPassword] = useState(false);
       const [loginError, setLoginError] = useState("");
 
-      const [activeTab, setActiveTab] = useState("products");
+      const [activeTab, setActiveTab] = useState("users");
       const [products, setProducts] = useState(INITIAL_PRODUCTS);
       const [orders, setOrders] = useState(INITIAL_ORDERS);
       const [users, setUsers] = useState(INITIAL_USERS);
       const [coupons, setCoupons] = useState(INITIAL_COUPONS);
+
+      // Üye arama ve filtreleme
+      const [userSearchText, setUserSearchText] = useState("");
+      const [appliedUserSearch, setAppliedUserSearch] = useState("");
+      const [userFilter, setUserFilter] = useState("all"); // all | verified | unverified | suspended
+      const [newUser, setNewUser] = useState({ name: "", phone: "", note: "", verified: true });
 
       const [newProduct, setNewProduct] = useState({ name: "", color: "", price: "", stock: "", image: "" });
       const [newCoupon, setNewCoupon] = useState({ code: "", discount: "", assignedTo: "" });
@@ -161,11 +168,66 @@
         );
       };
 
+      // Üye arama butonu işlemi
+      const handleSearchUsers = (e) => {
+        e.preventDefault();
+        setAppliedUserSearch(userSearchText.trim().toLowerCase());
+      };
+
+      const handleClearUserSearch = () => {
+        setUserSearchText("");
+        setAppliedUserSearch("");
+        setUserFilter("all");
+      };
+
+      const handleAddUser = (e) => {
+        e.preventDefault();
+        if (!newUser.name.trim() || !newUser.phone.trim()) return;
+        setUsers((prev) => [
+          {
+            id: Date.now(),
+            name: newUser.name.trim(),
+            phone: newUser.phone.trim(),
+            verified: newUser.verified,
+            active: true,
+            orders: 0,
+            note: newUser.note.trim(),
+          },
+          ...prev,
+        ]);
+        setNewUser({ name: "", phone: "", note: "", verified: true });
+      };
+
       const toggleUserVerify = (id) => {
         setUsers((prev) =>
           prev.map((u) => (u.id === id ? { ...u, verified: !u.verified } : u))
         );
       };
+
+      const toggleUserActive = (id) => {
+        setUsers((prev) =>
+          prev.map((u) => (u.id === id ? { ...u, active: !u.active } : u))
+        );
+      };
+
+      const deleteUser = (id) => {
+        setUsers((prev) => prev.filter((u) => u.id !== id));
+      };
+
+      const filteredUsers = users.filter((u) => {
+        const query = (appliedUserSearch || userSearchText.trim().toLowerCase());
+        const matchesQuery =
+          !query ||
+          u.name.toLowerCase().includes(query) ||
+          u.phone.toLowerCase().replace(/\s+/g, "").includes(query.replace(/\s+/g, "")) ||
+          (u.note && u.note.toLowerCase().includes(query));
+
+        if (!matchesQuery) return false;
+        if (userFilter === "verified") return u.verified;
+        if (userFilter === "unverified") return !u.verified;
+        if (userFilter === "suspended") return !u.active;
+        return true;
+      });
 
       const handleAddCoupon = (e) => {
         e.preventDefault();
@@ -311,7 +373,7 @@
                 <p className="text-[11px] text-emerald-700 mt-1">Kullanıma açık</p>
               </div>
               <div className="bg-white border border-[#EAE2D6] rounded-2xl p-5">
-                <p className="text-xs text-[#7D7468]">Kayıtlı Müşteriler</p>
+                <p className="text-xs text-[#7D7468]">Kayıtlı Üyeler</p>
                 <p className="text-2xl font-serif font-semibold mt-1">{users.length}</p>
                 <p className="text-[11px] text-[#7D7468] mt-1">
                   {users.filter((u) => u.verified).length} telefon onaylı
@@ -321,10 +383,10 @@
 
             <nav className="flex flex-wrap gap-2 border-b border-[#E7DFD3] pb-3">
               {[
+                { id: "users", label: "Üye Yönetim Paneli" },
                 { id: "products", label: "Stok & Çanta Yönetimi" },
                 { id: "orders", label: "Sipariş & Ödeme Onayı" },
                 { id: "coupons", label: "Özel Kuponlar" },
-                { id: "users", label: "Kullanıcı & Telefon Doğrulama" },
                 { id: "settings", label: "IBAN & Ödeme Ayarları" },
               ].map((tab) => (
                 <button
@@ -341,6 +403,177 @@
                 </button>
               ))}
             </nav>
+
+            {/* ÜYE YÖNETİM PANELİ */}
+            {activeTab === "users" && (
+              <div className="grid lg:grid-cols-3 gap-6">
+                {/* Yeni Üye Ekle */}
+                <form
+                  onSubmit={handleAddUser}
+                  className="bg-white border border-[#EAE2D6] rounded-2xl p-6 space-y-4 h-fit"
+                >
+                  <h2 className="font-serif text-lg font-semibold">Yeni Üye Ekle</h2>
+                  <input
+                    type="text"
+                    placeholder="Ad Soyad"
+                    value={newUser.name}
+                    onChange={(e) => setNewUser({ ...newUser, name: e.target.value })}
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E4DBCE] text-sm"
+                  />
+                  <input
+                    type="text"
+                    placeholder="Telefon (örn. 0532 000 00 00)"
+                    value={newUser.phone}
+                    onChange={(e) => setNewUser({ ...newUser, phone: e.target.value })}
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E4DBCE] text-sm"
+                  />
+                  <input
+                    type="text"
+                    placeholder="Not (örn. VIP, Özel İndirim)"
+                    value={newUser.note}
+                    onChange={(e) => setNewUser({ ...newUser, note: e.target.value })}
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E4DBCE] text-sm"
+                  />
+                  <label className="flex items-center justify-between text-sm pt-1">
+                    <span>Telefon Numarası Onaylı</span>
+                    <input
+                      type="checkbox"
+                      checked={newUser.verified}
+                      onChange={(e) => setNewUser({ ...newUser, verified: e.target.checked })}
+                      className="w-4 h-4 accent-[#A8864B]"
+                    />
+                  </label>
+                  <button
+                    type="submit"
+                    className="w-full py-2.5 rounded-xl bg-[#A8864B] hover:bg-[#93733D] text-white text-sm font-medium transition cursor-pointer"
+                  >
+                    Üyeyi Kaydet
+                  </button>
+                </form>
+
+                {/* Üye Arama & Yönetim Listesi */}
+                <div className="lg:col-span-2 bg-white border border-[#EAE2D6] rounded-2xl p-6 space-y-5">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <h2 className="font-serif text-lg font-semibold">
+                      Üyeler ({filteredUsers.length})
+                    </h2>
+                    <div className="flex flex-wrap gap-1.5">
+                      {[
+                        { key: "all", label: "Tümü" },
+                        { key: "verified", label: "Onaylı Tel" },
+                        { key: "unverified", label: "Onaysız" },
+                        { key: "suspended", label: "Askıda" },
+                      ].map((f) => (
+                        <button
+                          type="button"
+                          key={f.key}
+                          onClick={() => setUserFilter(f.key)}
+                          className={`text-xs px-2.5 py-1 rounded-lg border cursor-pointer ${
+                            userFilter === f.key
+                              ? "bg-[#1F1D1A] text-white border-[#1F1D1A]"
+                              : "bg-[#FAF8F5] text-[#6E665C] border-[#E4DBCE]"
+                          }`}
+                        >
+                          {f.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Arama Çubuğu + Ara Butonu */}
+                  <form onSubmit={handleSearchUsers} className="flex gap-2">
+                    <input
+                      type="text"
+                      value={userSearchText}
+                      onChange={(e) => {
+                        setUserSearchText(e.target.value);
+                        if (e.target.value === "") setAppliedUserSearch("");
+                      }}
+                      placeholder="Üye adı, telefon numarası veya not ile ara..."
+                      className="flex-1 px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E4DBCE] focus:outline-none focus:border-[#A8864B] text-sm"
+                    />
+                    <button
+                      type="submit"
+                      className="px-4 py-2.5 rounded-xl bg-[#1F1D1A] hover:bg-[#34302B] text-white text-xs sm:text-sm font-medium transition cursor-pointer shrink-0"
+                    >
+                      Ara
+                    </button>
+                    {(userSearchText || appliedUserSearch || userFilter !== "all") && (
+                      <button
+                        type="button"
+                        onClick={handleClearUserSearch}
+                        className="px-3 py-2.5 rounded-xl bg-[#FAF8F5] hover:bg-[#EFE8DC] border border-[#E4DBCE] text-xs font-medium text-[#6E665C] cursor-pointer shrink-0"
+                      >
+                        Sıfırla
+                      </button>
+                    )}
+                  </form>
+
+                  <div className="divide-y divide-[#F0E9DE]">
+                    {filteredUsers.length === 0 ? (
+                      <p className="py-8 text-center text-sm text-[#7D7468]">
+                        Arama kriterine uygun üye bulunamadı.
+                      </p>
+                    ) : (
+                      filteredUsers.map((u) => (
+                        <div
+                          key={u.id}
+                          className="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                        >
+                          <div>
+                            <div className="flex items-center gap-2 flex-wrap">
+                              <p className="font-medium text-sm">{u.name}</p>
+                              <span
+                                className={`text-[11px] px-2 py-0.5 rounded-full font-medium ${
+                                  u.verified
+                                    ? "bg-emerald-50 text-emerald-700"
+                                    : "bg-amber-50 text-amber-700"
+                                }`}
+                              >
+                                {u.verified ? "Telefon Onaylı" : "Tel Onaysız"}
+                              </span>
+                              {!u.active && (
+                                <span className="text-[11px] px-2 py-0.5 rounded-full font-medium bg-rose-50 text-rose-700">
+                                  Hesap Askıda
+                                </span>
+                              )}
+                            </div>
+                            <p className="text-xs text-[#7D7468] mt-0.5">
+                              {u.phone} • {u.orders} Sipariş
+                              {u.note ? ` • ${u.note}` : ""}
+                            </p>
+                          </div>
+
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <button
+                              type="button"
+                              onClick={() => toggleUserVerify(u.id)}
+                              className="text-xs px-2.5 py-1.5 rounded-lg border border-[#E2D9CB] hover:bg-[#FAF8F5] cursor-pointer"
+                            >
+                              {u.verified ? "Onayı Kaldır" : "Telefonu Onayla"}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => toggleUserActive(u.id)}
+                              className="text-xs px-2.5 py-1.5 rounded-lg border border-[#E2D9CB] hover:bg-[#FAF8F5] cursor-pointer"
+                            >
+                              {u.active ? "Askıya Al" : "Aktif Et"}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => deleteUser(u.id)}
+                              className="text-xs px-2.5 py-1.5 rounded-lg bg-rose-50 text-rose-700 hover:bg-rose-100 cursor-pointer"
+                            >
+                              Sil
+                            </button>
+                          </div>
+                        </div>
+                      ))
+                    )}
+                  </div>
+                </div>
+              </div>
+            )}
 
             {activeTab === "products" && (
               <div className="grid lg:grid-cols-3 gap-6">
@@ -572,44 +805,6 @@
                       >
                         {coupon.active ? "Aktif" : "Pasif"}
                       </button>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {activeTab === "users" && (
-              <div className="bg-white border border-[#EAE2D6] rounded-2xl p-6 space-y-4">
-                <h2 className="font-serif text-lg font-semibold">
-                  Kullanıcılar & Telefon Doğrulama Durumu
-                </h2>
-                <div className="divide-y divide-[#F0E9DE]">
-                  {users.map((u) => (
-                    <div key={u.id} className="py-3.5 flex items-center justify-between">
-                      <div>
-                        <p className="font-medium text-sm">{u.name}</p>
-                        <p className="text-xs text-[#7D7468]">
-                          {u.phone} • {u.orders} Sipariş
-                        </p>
-                      </div>
-                      <div className="flex items-center gap-3">
-                        <span
-                          className={`text-xs px-2.5 py-1 rounded-full ${
-                            u.verified
-                              ? "bg-emerald-50 text-emerald-700"
-                              : "bg-rose-50 text-rose-700"
-                          }`}
-                        >
-                          {u.verified ? "Telefon Doğrulandı" : "Doğrulanmadı"}
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() => toggleUserVerify(u.id)}
-                          className="text-xs px-3 py-1.5 rounded-lg border border-[#E2D9CB] hover:bg-[#FAF8F5] cursor-pointer"
-                        >
-                          Durumu Değiştir
-                        </button>
-                      </div>
                     </div>
                   ))}
                 </div>
