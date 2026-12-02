@@ -8,17 +8,17 @@
   <style>
     @keyframes floatSoft {
       0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-6px); }
+      50% { transform: translateY(-5px); }
     }
     .animate-float-soft {
       animation: floatSoft 4.5s ease-in-out infinite;
     }
     .bag-card {
-      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease, border-color 0.3s ease;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease, border-color 0.28s ease;
     }
     .bag-card:hover {
-      transform: translateY(-6px);
-      box-shadow: 0 22px 45px -18px rgba(31, 29, 26, 0.16);
+      transform: translateY(-5px);
+      box-shadow: 0 20px 42px -18px rgba(31, 29, 26, 0.16);
       border-color: #C5A467;
     }
   </style>
@@ -26,35 +26,35 @@
 <body class="bg-[#FAF8F5] text-[#1F1D1A] font-sans antialiased selection:bg-[#EBDCC3] selection:text-[#1F1D1A]">
 
   <!-- Üst Menü -->
-  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-[#EAE2D6]">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
-      <a href="#" class="flex items-center gap-3">
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-[#EAE2D6]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
+      <a href="#" class="flex items-center gap-2.5 shrink-0">
         <div class="w-9 h-9 rounded-xl bg-[#F6F1E9] border border-[#DFD2BE] flex items-center justify-center font-serif font-semibold text-[#A8864B] animate-float-soft">
           V
         </div>
         <div>
-          <span class="font-serif text-lg sm:text-xl font-semibold tracking-[0.22em] text-[#1F1D1A]">
+          <span class="font-serif text-lg sm:text-xl font-semibold tracking-[0.2em] text-[#1F1D1A]">
             VERDONA
-          </span>
-          <span class="hidden md:inline-block ml-2 text-[11px] uppercase tracking-widest text-[#9A7940]">
-            Atelier &amp; Bag
           </span>
         </div>
       </a>
 
-      <div class="flex items-center gap-2 sm:gap-3">
+      <div class="flex items-center gap-2">
+        <div id="memberHeaderArea" class="flex items-center gap-2"></div>
+
         <a
           href="/admin.html"
-          class="text-xs px-3 py-2 rounded-xl border border-[#E6DDD0] bg-[#FAF8F5] hover:border-[#C5A467] text-[#6E665C] hover:text-[#1F1D1A] transition"
+          class="hidden md:inline-flex text-xs px-3 py-2 rounded-xl border border-[#E6DDD0] bg-[#FAF8F5] hover:border-[#C5A467] text-[#6E665C] hover:text-[#1F1D1A] transition"
         >
-          Admin Paneli
+          Admin
         </a>
+
         <button
           type="button"
-          onclick="openCheckoutModal()"
-          class="relative inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#1F1D1A] hover:bg-[#34302B] text-[#FAF8F5] text-xs sm:text-sm font-medium transition cursor-pointer"
+          onclick="openCartDrawer()"
+          class="relative inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#1F1D1A] hover:bg-[#34302B] text-[#FAF8F5] text-xs sm:text-sm font-medium transition cursor-pointer"
         >
-          <span>Sepet &amp; Ödeme</span>
+          <span>Sepetim</span>
           <span
             id="cartCountBadge"
             class="px-2 py-0.5 rounded-full bg-[#C5A467] text-[#1F1D1A] text-xs font-semibold"
@@ -66,18 +66,33 @@
     </div>
   </header>
 
+  <!-- Küçük Sepete Eklendi Bildirimi -->
+  <div
+    id="toastBanner"
+    class="fixed bottom-5 right-5 z-50 hidden items-center gap-3 bg-[#1F1D1A] text-white px-4 py-3 rounded-2xl shadow-xl text-xs sm:text-sm"
+  >
+    <span id="toastText">Ürün sepete eklendi.</span>
+    <button
+      type="button"
+      onclick="openCartDrawer()"
+      class="underline text-[#D9B878] font-medium cursor-pointer"
+    >
+      Sepeti Gör
+    </button>
+  </div>
+
   <!-- Hero Alanı -->
-  <section class="max-w-7xl mx-auto px-4 sm:px-6 pt-10 pb-8">
-    <div class="bg-gradient-to-br from-white via-[#FCF9F3] to-[#F3EAD9] border border-[#E8DEC8] rounded-3xl p-7 sm:p-11 flex flex-col md:flex-row items-center justify-between gap-8 shadow-xs">
-      <div class="max-w-xl space-y-3 text-center md:text-left">
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 pt-8 pb-6">
+    <div class="bg-gradient-to-br from-white via-[#FCF9F3] to-[#F3EAD9] border border-[#E8DEC8] rounded-3xl p-6 sm:p-10 flex flex-col md:flex-row items-center justify-between gap-6">
+      <div class="max-w-xl space-y-2.5 text-center md:text-left">
         <p class="text-xs uppercase tracking-[0.35em] text-[#A8864B] font-semibold">
-          Yeni Sezon Koleksiyonu
+          VERDONA KOLEKSİYON
         </p>
         <h1 class="font-serif text-3xl sm:text-4xl lg:text-5xl font-semibold leading-tight text-[#1F1D1A]">
-          Günlük Zarafete Eşlik Eden İmzalı Çantalar
+          Zarif Çizgiler, Seçkin Çanta Tasarımları
         </h1>
         <p class="text-sm sm:text-base text-[#6E665C]">
-          Aydınlık tasarım çizgisi, seçkin tonlar ve hızlı Kredi Kartı / IBAN Havale ödeme kolaylığı ile VERDONA koleksiyonunu keşfedin.
+          Üyelik hesabınızla giriş yapın, çantalarınızı sepete ekleyin ve Kredi Kartı veya IBAN ile güvenle sipariş oluşturun.
         </p>
       </div>
       <div class="flex items-center gap-3 shrink-0">
@@ -85,7 +100,7 @@
           href="#koleksiyon"
           class="px-6 py-3.5 rounded-2xl bg-[#1F1D1A] hover:bg-[#34302B] text-white text-sm font-medium transition"
         >
-          Koleksiyonu İncele
+          Çantaları Keşfet
         </a>
       </div>
     </div>
@@ -93,30 +108,208 @@
 
   <!-- Ürün Koleksiyonu -->
   <main id="koleksiyon" class="max-w-7xl mx-auto px-4 sm:px-6 pb-16">
-    <div class="flex items-center justify-between mb-6">
-      <div>
-        <h2 class="font-serif text-2xl font-semibold text-[#1F1D1A]">Çanta Koleksiyonu</h2>
-        <p class="text-xs sm:text-sm text-[#7D7468]">
-          Stok ve ürün bilgileri yönetim paneli ile anlık senkron çalışır.
-        </p>
-      </div>
+    <div class="mb-6">
+      <h2 class="font-serif text-2xl font-semibold text-[#1F1D1A]">Çanta Koleksiyonu</h2>
+      <p class="text-xs sm:text-sm text-[#7D7468]">
+        Stoklar yönetim paneliyle canlı senkron çalışır.
+      </p>
     </div>
 
     <div id="productsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
   </main>
 
-  <!-- Sepet & Kredi Kartı / IBAN Ödeme Modalı -->
+  <!-- Sağdan Açılan Sepet Çekmecesi -->
+  <div
+    id="cartDrawerOverlay"
+    onclick="closeCartDrawer()"
+    class="fixed inset-0 z-40 hidden bg-black/40 backdrop-blur-xs"
+  ></div>
+  <aside
+    id="cartDrawer"
+    class="fixed top-0 right-0 z-50 h-full w-full max-w-md bg-white border-l border-[#EAE2D6] shadow-2xl translate-x-full transition-transform duration-300 flex flex-col justify-between p-6"
+  >
+    <div class="space-y-5 overflow-y-auto pr-1">
+      <div class="flex items-center justify-between border-b border-[#EFE8DC] pb-4">
+        <div>
+          <p class="text-[11px] uppercase tracking-[0.25em] text-[#A8864B] font-semibold">VERDONA</p>
+          <h3 class="font-serif text-xl font-semibold">Alışveriş Sepetim</h3>
+        </div>
+        <button
+          type="button"
+          onclick="closeCartDrawer()"
+          class="w-9 h-9 rounded-full bg-[#FAF8F5] border border-[#E4DBCE] text-sm font-semibold hover:bg-[#EFE8DC] cursor-pointer"
+        >
+          ✕
+        </button>
+      </div>
+
+      <div id="drawerCartItems" class="space-y-3"></div>
+    </div>
+
+    <div class="border-t border-[#EFE8DC] pt-4 space-y-4 bg-white">
+      <div class="flex items-center justify-between">
+        <span class="text-sm text-[#6E665C]">Ara Toplam</span>
+        <span id="drawerCartTotal" class="font-serif text-xl font-semibold text-[#A8864B]">0 TL</span>
+      </div>
+
+      <button
+        type="button"
+        onclick="proceedToCheckout()"
+        class="w-full py-3.5 rounded-xl bg-[#1F1D1A] hover:bg-[#34302B] text-white text-sm font-medium transition cursor-pointer"
+      >
+        Siparişi Tamamla
+      </button>
+    </div>
+  </aside>
+
+  <!-- Üyelik / Giriş Modalı -->
+  <div
+    id="authModal"
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-xs p-4"
+  >
+    <div class="bg-white border border-[#E8E0D4] rounded-3xl max-w-lg w-full max-h-[92vh] overflow-y-auto p-6 sm:p-8 shadow-2xl space-y-5">
+      <div class="flex items-center justify-between border-b border-[#EFE8DC] pb-4">
+        <div>
+          <p class="text-[11px] uppercase tracking-[0.28em] text-[#A8864B] font-semibold">
+            VERDONA ÜYELİK
+          </p>
+          <h3 class="font-serif text-2xl font-semibold">Üye Girişi / Kayıt Ol</h3>
+        </div>
+        <button
+          type="button"
+          onclick="closeAuthModal()"
+          class="w-9 h-9 rounded-full bg-[#FAF8F5] border border-[#E4DBCE] text-sm font-semibold hover:bg-[#EFE8DC] cursor-pointer"
+        >
+          ✕
+        </button>
+      </div>
+
+      <p id="authReasonText" class="text-xs sm:text-sm text-[#6E665C] bg-[#FAF8F5] border border-[#EAE2D6] rounded-2xl p-3.5">
+        Sipariş verebilmek için üye hesabı oluşturmanız veya kayıtlı telefonunuzla giriş yapmanız gerekir.
+      </p>
+
+      <div class="grid grid-cols-2 gap-2 bg-[#FAF8F5] p-1.5 rounded-2xl border border-[#EAE2D6]">
+        <button
+          type="button"
+          id="tabRegisterBtn"
+          onclick="switchAuthTab('register')"
+          class="py-2 rounded-xl text-xs sm:text-sm font-medium bg-[#1F1D1A] text-white cursor-pointer"
+        >
+          Yeni Üye Kaydı
+        </button>
+        <button
+          type="button"
+          id="tabLoginBtn"
+          onclick="switchAuthTab('login')"
+          class="py-2 rounded-xl text-xs sm:text-sm font-medium text-[#6E665C] cursor-pointer"
+        >
+          Kayıtlı Üye Girişi
+        </button>
+      </div>
+
+      <!-- Yeni Üye Kayıt Formu -->
+      <form id="registerForm" onsubmit="handleMemberRegister(event)" class="space-y-3.5">
+        <div>
+          <label class="block text-xs font-medium text-[#6E665C] mb-1">Ad Soyad *</label>
+          <input
+            id="regName"
+            type="text"
+            required
+            placeholder="Örn. Ayşe Yılmaz"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E4DBCE] text-sm"
+          />
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-[#6E665C] mb-1">Cep Telefonu (05XX XXX XX XX) *</label>
+          <input
+            id="regPhone"
+            type="tel"
+            required
+            placeholder="0532 123 45 67"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E4DBCE] text-sm font-mono"
+          />
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-[#6E665C] mb-1">İl *</label>
+            <input
+              id="regCity"
+              type="text"
+              required
+              placeholder="Örn. İstanbul"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E4DBCE] text-sm"
+            />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-[#6E665C] mb-1">İlçe *</label>
+            <input
+              id="regDistrict"
+              type="text"
+              required
+              placeholder="Örn. Kadıköy"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E4DBCE] text-sm"
+            />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-[#6E665C] mb-1">Açık Teslimat Adresi *</label>
+          <textarea
+            id="regAddress"
+            rows="2"
+            required
+            placeholder="Mahalle, sokak, bina/kapı no ve posta kodu..."
+            class="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E4DBCE] text-sm"
+          ></textarea>
+        </div>
+
+        <p id="authErrorMsg" class="hidden text-xs text-rose-600 font-medium"></p>
+
+        <button
+          type="submit"
+          class="w-full py-3.5 rounded-xl bg-[#A8864B] hover:bg-[#93733D] text-white text-sm font-medium transition cursor-pointer"
+        >
+          Üyeliği Tamamla ve Devam Et
+        </button>
+      </form>
+
+      <!-- Kayıtlı Üye Giriş Formu -->
+      <form id="loginMemberForm" onsubmit="handleMemberLogin(event)" class="hidden space-y-3.5">
+        <div>
+          <label class="block text-xs font-medium text-[#6E665C] mb-1">Kayıtlı Cep Telefonunuz *</label>
+          <input
+            id="loginPhone"
+            type="tel"
+            required
+            placeholder="0532 123 45 67"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E4DBCE] text-sm font-mono"
+          />
+        </div>
+        <p id="loginMemberErrorMsg" class="hidden text-xs text-rose-600 font-medium"></p>
+        <button
+          type="submit"
+          class="w-full py-3.5 rounded-xl bg-[#1F1D1A] hover:bg-[#34302B] text-white text-sm font-medium transition cursor-pointer"
+        >
+          Giriş Yap
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Ödeme & Teslimat Onay Modalı -->
   <div
     id="checkoutModal"
-    class="fixed inset-0 z-50 hidden items-center justify-center bg-black/45 backdrop-blur-xs p-4"
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-xs p-4"
   >
-    <div class="bg-white border border-[#E8E0D4] rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 shadow-2xl space-y-6">
+    <div class="bg-white border border-[#E8E0D4] rounded-3xl max-w-2xl w-full max-h-[92vh] overflow-y-auto p-6 sm:p-8 shadow-2xl space-y-6">
       <div class="flex items-center justify-between border-b border-[#EFE8DC] pb-4">
         <div>
           <p class="text-[11px] uppercase tracking-[0.28em] text-[#A8864B] font-semibold">
             VERDONA ÖDEME
           </p>
-          <h3 class="font-serif text-2xl font-semibold">Sepet &amp; Ödeme Ekranı</h3>
+          <h3 class="font-serif text-2xl font-semibold">Teslimat &amp; Ödeme</h3>
         </div>
         <button
           type="button"
@@ -127,42 +320,72 @@
         </button>
       </div>
 
-      <!-- Sepet Kalemleri -->
-      <div id="cartItemsList" class="space-y-3"></div>
+      <div id="checkoutCartList" class="space-y-2.5"></div>
 
       <div class="flex items-center justify-between bg-[#FAF8F5] border border-[#EAE2D6] rounded-2xl px-4 py-3">
-        <span class="text-sm font-medium text-[#6E665C]">Toplam Tutar</span>
-        <span id="cartTotalText" class="font-serif text-xl font-semibold text-[#A8864B]">0 TL</span>
+        <span class="text-sm font-medium text-[#6E665C]">Ödenecek Toplam Tutar</span>
+        <span id="checkoutTotalText" class="font-serif text-xl font-semibold text-[#A8864B]">0 TL</span>
       </div>
 
-      <!-- Sipariş & Ödeme Formu -->
       <form id="orderForm" onsubmit="submitVerdonaOrder(event)" class="space-y-4">
         <div class="grid sm:grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-medium text-[#6E665C] mb-1">Ad Soyad *</label>
             <input
-              id="customerNameInput"
+              id="orderCustomerName"
               type="text"
               required
-              placeholder="Adınız Soyadınız"
               class="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E4DBCE] text-sm"
             />
           </div>
           <div>
-            <label class="block text-xs font-medium text-[#6E665C] mb-1">Telefon *</label>
+            <label class="block text-xs font-medium text-[#6E665C] mb-1">Telefon (05XX XXX XX XX) *</label>
             <input
-              id="customerPhoneInput"
+              id="orderCustomerPhone"
               type="tel"
               required
-              placeholder="0532 000 00 00"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E4DBCE] text-sm font-mono"
+            />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-[#6E665C] mb-1">İl *</label>
+            <input
+              id="orderCity"
+              type="text"
+              required
+              placeholder="İstanbul"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E4DBCE] text-sm"
+            />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-[#6E665C] mb-1">İlçe *</label>
+            <input
+              id="orderDistrict"
+              type="text"
+              required
+              placeholder="Kadıköy"
               class="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E4DBCE] text-sm"
             />
           </div>
         </div>
 
-        <!-- Ödeme Yöntemi Seçimi -->
+        <div>
+          <label class="block text-xs font-medium text-[#6E665C] mb-1">Açık Teslimat Adresi *</label>
+          <textarea
+            id="orderAddress"
+            rows="2"
+            required
+            placeholder="Mahalle, cadde/sokak, apartman ve daire no"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E4DBCE] text-sm"
+          ></textarea>
+        </div>
+
+        <!-- Ödeme Yöntemi -->
         <div class="space-y-2">
-          <label class="block text-xs font-medium text-[#6E665C]">Ödeme Yöntemi Seçin</label>
+          <label class="block text-xs font-medium text-[#6E665C]">Ödeme Yöntemi</label>
           <div class="grid grid-cols-2 gap-3">
             <button
               type="button"
@@ -185,27 +408,30 @@
 
         <!-- Kredi Kartı Alanları -->
         <div id="cardFieldsBox" class="p-4 rounded-2xl bg-[#FAF8F5] border border-[#EAE2D6] space-y-3">
-          <p class="text-xs font-semibold text-[#1F1D1A]">Kart Bilgileri</p>
+          <p class="text-xs font-semibold text-[#1F1D1A]">Kredi Kartı Bilgileri</p>
           <input
+            id="cardNumberInput"
             type="text"
-            placeholder="Kart Numarası (0000 0000 0000 0000)"
+            placeholder="Kart Numarası (16 hane)"
             class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#E4DBCE] text-sm font-mono"
           />
           <div class="grid grid-cols-2 gap-3">
             <input
+              id="cardExpiryInput"
               type="text"
               placeholder="SKT (AA/YY)"
               class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#E4DBCE] text-sm font-mono"
             />
             <input
+              id="cardCvvInput"
               type="text"
-              placeholder="CVV"
+              placeholder="CVV (3-4 hane)"
               class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#E4DBCE] text-sm font-mono"
             />
           </div>
         </div>
 
-        <!-- IBAN Havale Bilgileri (Admin Panelinden Senkron) -->
+        <!-- IBAN Havale Bilgileri -->
         <div
           id="ibanFieldsBox"
           class="hidden p-4 rounded-2xl bg-[#FBF7F0] border border-[#DFD0B5] space-y-2 text-sm"
@@ -227,16 +453,15 @@
               Kopyala
             </button>
           </div>
-          <p class="text-xs text-[#7D7468]">
-            Açıklama kısmına ad soyadınızı yazarak transferi tamamlayıp siparişi oluşturabilirsiniz.
-          </p>
         </div>
+
+        <p id="orderErrorMsg" class="hidden text-xs text-rose-600 font-medium"></p>
 
         <button
           type="submit"
           class="w-full py-3.5 rounded-xl bg-[#A8864B] hover:bg-[#93733D] text-white text-sm font-medium transition cursor-pointer"
         >
-          Siparişi Tamamla
+          Siparişi Onayla ve Bitir
         </button>
 
         <p id="orderSuccessMsg" class="hidden text-sm text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-center font-medium"></p>
@@ -251,6 +476,7 @@
       USERS: "verdona_shared_users_v2",
       COUPONS: "verdona_shared_coupons_v2",
       PAYMENT: "verdona_shared_payment_v2",
+      CURRENT_USER: "verdona_current_member_v2",
     };
 
     const DEFAULT_BAG_IMAGE =
@@ -293,6 +519,252 @@
 
     let cart = [];
     let selectedPaymentMethod = "Kredi Kartı";
+    let toastTimer = null;
+
+    // Türkiye cep telefonu formatlama ve doğrulama (05XXXXXXXXX)
+    function normalizeTrPhone(rawPhone) {
+      let digits = String(rawPhone || "").replace(/\D/g, "");
+      if (digits.startsWith("90") && digits.length === 12) {
+        digits = digits.slice(2);
+      } else if (digits.length === 10 && digits.startsWith("5")) {
+        digits = "0" + digits;
+      }
+      return digits;
+    }
+
+    function isValidTrPhone(rawPhone) {
+      const normalized = normalizeTrPhone(rawPhone);
+      return /^05\d{9}$/.test(normalized);
+    }
+
+    function formatTrPhone(phone) {
+      const d = normalizeTrPhone(phone);
+      if (d.length !== 11) return phone;
+      return `${d.slice(0, 4)} ${d.slice(4, 7)} ${d.slice(7, 9)} ${d.slice(9, 11)}`;
+    }
+
+    function getCurrentMember() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEYS.CURRENT_USER) || "null");
+      } catch {
+        return null;
+      }
+    }
+
+    function setCurrentMember(member) {
+      if (member) {
+        localStorage.setItem(STORAGE_KEYS.CURRENT_USER, JSON.stringify(member));
+      } else {
+        localStorage.removeItem(STORAGE_KEYS.CURRENT_USER);
+      }
+      renderMemberHeader();
+    }
+
+    function getSharedUsers() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEYS.USERS) || "[]");
+      } catch {
+        return [];
+      }
+    }
+
+    function saveSharedUsers(list) {
+      localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(list));
+      window.dispatchEvent(new Event("verdona:data-updated"));
+    }
+
+    function renderMemberHeader() {
+      const container = document.getElementById("memberHeaderArea");
+      const member = getCurrentMember();
+
+      if (member) {
+        container.innerHTML = `
+          <span class="hidden sm:inline-block text-xs px-3 py-2 rounded-xl bg-[#F6F1E9] text-[#6E665C] font-medium">
+            ${member.name}
+          </span>
+          <button
+            type="button"
+            onclick="logoutMember()"
+            class="text-xs px-3 py-2 rounded-xl border border-[#E6DDD0] bg-white hover:bg-[#FAF8F5] text-[#6E665C] cursor-pointer"
+          >
+            Çıkış
+          </button>
+        `;
+      } else {
+        container.innerHTML = `
+          <button
+            type="button"
+            onclick="openAuthModal('register')"
+            class="text-xs px-3 py-2 rounded-xl border border-[#DFD2BE] bg-[#FAF8F5] hover:border-[#A8864B] text-[#1F1D1A] font-medium cursor-pointer"
+          >
+            Üye Ol / Giriş
+          </button>
+        `;
+      }
+    }
+
+    function logoutMember() {
+      setCurrentMember(null);
+    }
+
+    function openAuthModal(defaultTab = "register", reasonText = "") {
+      switchAuthTab(defaultTab);
+      if (reasonText) {
+        document.getElementById("authReasonText").textContent = reasonText;
+      }
+      const modal = document.getElementById("authModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeAuthModal() {
+      const modal = document.getElementById("authModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+      document.getElementById("authErrorMsg").classList.add("hidden");
+      document.getElementById("loginMemberErrorMsg").classList.add("hidden");
+    }
+
+    function switchAuthTab(tab) {
+      const regBtn = document.getElementById("tabRegisterBtn");
+      const logBtn = document.getElementById("tabLoginBtn");
+      const regForm = document.getElementById("registerForm");
+      const logForm = document.getElementById("loginMemberForm");
+
+      if (tab === "register") {
+        regBtn.className = "py-2 rounded-xl text-xs sm:text-sm font-medium bg-[#1F1D1A] text-white cursor-pointer";
+        logBtn.className = "py-2 rounded-xl text-xs sm:text-sm font-medium text-[#6E665C] cursor-pointer";
+        regForm.classList.remove("hidden");
+        logForm.classList.add("hidden");
+      } else {
+        logBtn.className = "py-2 rounded-xl text-xs sm:text-sm font-medium bg-[#1F1D1A] text-white cursor-pointer";
+        regBtn.className = "py-2 rounded-xl text-xs sm:text-sm font-medium text-[#6E665C] cursor-pointer";
+        logForm.classList.remove("hidden");
+        regForm.classList.add("hidden");
+      }
+    }
+
+    function handleMemberRegister(e) {
+      e.preventDefault();
+      const errEl = document.getElementById("authErrorMsg");
+      errEl.classList.add("hidden");
+
+      const name = document.getElementById("regName").value.trim();
+      const rawPhone = document.getElementById("regPhone").value.trim();
+      const city = document.getElementById("regCity").value.trim();
+      const district = document.getElementById("regDistrict").value.trim();
+      const address = document.getElementById("regAddress").value.trim();
+
+      if (name.length < 3) {
+        errEl.textContent = "Lütfen geçerli bir Ad Soyad girin.";
+        errEl.classList.remove("hidden");
+        return;
+      }
+
+      if (!isValidTrPhone(rawPhone)) {
+        errEl.textContent = "Geçersiz telefon numarası. 05 ile başlayan 11 haneli cep telefonu girin (örn. 0532 123 45 67).";
+        errEl.classList.remove("hidden");
+        return;
+      }
+
+      if (!city || !district || address.length < 10) {
+        errEl.textContent = "Lütfen il, ilçe ve açık teslimat adresini eksiksiz girin.";
+        errEl.classList.remove("hidden");
+        return;
+      }
+
+      const formattedPhone = formatTrPhone(rawPhone);
+      const users = getSharedUsers();
+      const existingIndex = users.findIndex(
+        (u) => normalizeTrPhone(u.phone) === normalizeTrPhone(formattedPhone)
+      );
+
+      let memberRecord;
+      if (existingIndex >= 0) {
+        memberRecord = {
+          ...users[existingIndex],
+          name,
+          phone: formattedPhone,
+          city,
+          district,
+          address,
+        };
+        users[existingIndex] = memberRecord;
+      } else {
+        memberRecord = {
+          id: Date.now(),
+          name,
+          phone: formattedPhone,
+          city,
+          district,
+          address,
+          verified: true,
+          active: true,
+          orders: 0,
+          note: `${city} / ${district}`,
+        };
+        users.unshift(memberRecord);
+      }
+
+      saveSharedUsers(users);
+      setCurrentMember(memberRecord);
+      closeAuthModal();
+      showToast(`Hoş geldiniz ${memberRecord.name}`);
+
+      if (cart.length > 0) {
+        openCheckoutModal();
+      }
+    }
+
+    function handleMemberLogin(e) {
+      e.preventDefault();
+      const errEl = document.getElementById("loginMemberErrorMsg");
+      errEl.classList.add("hidden");
+
+      const rawPhone = document.getElementById("loginPhone").value.trim();
+      if (!isValidTrPhone(rawPhone)) {
+        errEl.textContent = "Geçersiz telefon numarası. 05XX XXX XX XX formatında girin.";
+        errEl.classList.remove("hidden");
+        return;
+      }
+
+      const users = getSharedUsers();
+      const found = users.find(
+        (u) => normalizeTrPhone(u.phone) === normalizeTrPhone(rawPhone)
+      );
+
+      if (!found) {
+        errEl.textContent = "Bu telefon numarasıyla kayıtlı üye bulunamadı. Önce 'Yeni Üye Kaydı' yapın.";
+        errEl.classList.remove("hidden");
+        return;
+      }
+
+      if (found.active === false) {
+        errEl.textContent = "Bu üyelik hesabı şu an askıya alınmıştır.";
+        errEl.classList.remove("hidden");
+        return;
+      }
+
+      setCurrentMember(found);
+      closeAuthModal();
+      showToast(`Tekrar hoş geldiniz, ${found.name}`);
+
+      if (cart.length > 0) {
+        openCheckoutModal();
+      }
+    }
+
+    function showToast(message) {
+      const banner = document.getElementById("toastBanner");
+      document.getElementById("toastText").textContent = message;
+      banner.classList.remove("hidden");
+      banner.classList.add("flex");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        banner.classList.add("hidden");
+        banner.classList.remove("flex");
+      }, 2800);
+    }
 
     function getVerdonaProducts() {
       try {
@@ -381,6 +853,7 @@
         .join("");
     }
 
+    // Sepete ekle dendiğinde modal açılmaz, sadece sepet güncellenir ve bildirim çıkar
     function addToCart(productId) {
       const products = getVerdonaProducts();
       const prod = products.find((p) => Number(p.id) === Number(productId));
@@ -388,7 +861,10 @@
 
       const existing = cart.find((c) => Number(c.id) === Number(productId));
       const currentQty = existing ? existing.qty : 0;
-      if (currentQty + 1 > Number(prod.stock)) return;
+      if (currentQty + 1 > Number(prod.stock)) {
+        showToast("Stok sınırına ulaşıldı.");
+        return;
+      }
 
       if (existing) {
         existing.qty += 1;
@@ -401,8 +877,9 @@
           image: prod.image || DEFAULT_BAG_IMAGE,
         });
       }
+
       updateCartUI();
-      openCheckoutModal();
+      showToast(`${prod.name} sepete eklendi.`);
     }
 
     function changeCartQty(productId, delta) {
@@ -424,16 +901,21 @@
     function updateCartUI() {
       const totalCount = cart.reduce((acc, item) => acc + item.qty, 0);
       const totalAmount = cart.reduce((acc, item) => acc + item.qty * item.price, 0);
-      document.getElementById("cartCountBadge").textContent = totalCount;
-      document.getElementById("cartTotalText").textContent = `${totalAmount.toLocaleString("tr-TR")} TL`;
 
-      const listEl = document.getElementById("cartItemsList");
+      document.getElementById("cartCountBadge").textContent = totalCount;
+      document.getElementById("drawerCartTotal").textContent = `${totalAmount.toLocaleString("tr-TR")} TL`;
+      document.getElementById("checkoutTotalText").textContent = `${totalAmount.toLocaleString("tr-TR")} TL`;
+
+      const drawerList = document.getElementById("drawerCartItems");
+      const checkoutList = document.getElementById("checkoutCartList");
+
       if (!cart.length) {
-        listEl.innerHTML = `<p class="text-sm text-[#7D7468] py-4 text-center">Sepetiniz şu an boş.</p>`;
+        drawerList.innerHTML = `<p class="text-sm text-[#7D7468] py-8 text-center">Sepetiniz şu an boş.</p>`;
+        checkoutList.innerHTML = `<p class="text-sm text-[#7D7468] py-3 text-center">Sepetiniz boş.</p>`;
         return;
       }
 
-      listEl.innerHTML = cart
+      drawerList.innerHTML = cart
         .map(
           (item) => `
           <div class="flex items-center justify-between gap-3 p-3 rounded-2xl bg-[#FAF8F5] border border-[#EAE2D6]">
@@ -453,6 +935,48 @@
         `
         )
         .join("");
+
+      checkoutList.innerHTML = cart
+        .map(
+          (item) => `
+          <div class="flex items-center justify-between text-sm bg-[#FAF8F5] border border-[#EAE2D6] rounded-xl px-3.5 py-2.5">
+            <span class="truncate pr-2">${item.name} × ${item.qty}</span>
+            <span class="font-semibold text-[#A8864B] shrink-0">${(item.price * item.qty).toLocaleString("tr-TR")} TL</span>
+          </div>
+        `
+        )
+        .join("");
+    }
+
+    function openCartDrawer() {
+      updateCartUI();
+      document.getElementById("cartDrawerOverlay").classList.remove("hidden");
+      const drawer = document.getElementById("cartDrawer");
+      drawer.classList.remove("translate-x-full");
+    }
+
+    function closeCartDrawer() {
+      document.getElementById("cartDrawerOverlay").classList.add("hidden");
+      document.getElementById("cartDrawer").classList.add("translate-x-full");
+    }
+
+    function proceedToCheckout() {
+      if (!cart.length) {
+        showToast("Önce sepete en az bir çanta ekleyin.");
+        return;
+      }
+      closeCartDrawer();
+
+      const member = getCurrentMember();
+      if (!member) {
+        openAuthModal(
+          "register",
+          "Sipariş verebilmek için önce üye kaydı oluşturun veya kayıtlı telefon numaranızla giriş yapın."
+        );
+        return;
+      }
+
+      openCheckoutModal();
     }
 
     function syncPaymentBoxUI() {
@@ -495,11 +1019,30 @@
     function copyIbanNumber() {
       const ibanText = document.getElementById("ibanNumberText").textContent.trim();
       navigator.clipboard?.writeText(ibanText);
+      showToast("IBAN kopyalandı.");
     }
 
     function openCheckoutModal() {
+      const member = getCurrentMember();
+      if (!member) {
+        openAuthModal(
+          "register",
+          "Sipariş verebilmek için önce üye kaydı oluşturun veya giriş yapın."
+        );
+        return;
+      }
+
+      document.getElementById("orderCustomerName").value = member.name || "";
+      document.getElementById("orderCustomerPhone").value = member.phone || "";
+      document.getElementById("orderCity").value = member.city || "";
+      document.getElementById("orderDistrict").value = member.district || "";
+      document.getElementById("orderAddress").value = member.address || "";
+      document.getElementById("orderErrorMsg").classList.add("hidden");
+      document.getElementById("orderSuccessMsg").classList.add("hidden");
+
       syncPaymentBoxUI();
       updateCartUI();
+
       const modal = document.getElementById("checkoutModal");
       modal.classList.remove("hidden");
       modal.classList.add("flex");
@@ -513,11 +1056,106 @@
 
     function submitVerdonaOrder(e) {
       e.preventDefault();
-      if (!cart.length) return;
+      const errEl = document.getElementById("orderErrorMsg");
+      const successEl = document.getElementById("orderSuccessMsg");
+      errEl.classList.add("hidden");
+      successEl.classList.add("hidden");
 
-      const customer = document.getElementById("customerNameInput").value.trim() || "Müşteri";
-      const phone = document.getElementById("customerPhoneInput").value.trim() || "0530 000 00 00";
+      const member = getCurrentMember();
+      if (!member) {
+        closeCheckoutModal();
+        openAuthModal("register", "Üye olmadan sipariş verilemez.");
+        return;
+      }
+
+      if (!cart.length) {
+        errEl.textContent = "Sepetiniz boş.";
+        errEl.classList.remove("hidden");
+        return;
+      }
+
+      const customer = document.getElementById("orderCustomerName").value.trim();
+      const rawPhone = document.getElementById("orderCustomerPhone").value.trim();
+      const city = document.getElementById("orderCity").value.trim();
+      const district = document.getElementById("orderDistrict").value.trim();
+      const address = document.getElementById("orderAddress").value.trim();
+
+      if (customer.length < 3) {
+        errEl.textContent = "Lütfen geçerli bir ad soyad girin.";
+        errEl.classList.remove("hidden");
+        return;
+      }
+
+      if (!isValidTrPhone(rawPhone)) {
+        errEl.textContent = "Geçersiz telefon numarası! 05 ile başlayan 11 haneli cep telefonu girin (örn. 0532 123 45 67).";
+        errEl.classList.remove("hidden");
+        return;
+      }
+
+      if (!city || !district || address.length < 10) {
+        errEl.textContent = "Teslimat adresi zorunludur. Lütfen il, ilçe ve açık adres bilgilerini girin.";
+        errEl.classList.remove("hidden");
+        return;
+      }
+
+      if (selectedPaymentMethod === "Kredi Kartı") {
+        const cardDigits = (document.getElementById("cardNumberInput").value || "").replace(/\D/g, "");
+        const expiry = (document.getElementById("cardExpiryInput").value || "").trim();
+        const cvv = (document.getElementById("cardCvvInput").value || "").replace(/\D/g, "");
+        if (cardDigits.length < 15 || cardDigits.length > 16) {
+          errEl.textContent = "Lütfen 16 haneli geçerli bir kart numarası girin.";
+          errEl.classList.remove("hidden");
+          return;
+        }
+        if (!/^(0[1-9]|1[0-2])\/?\d{2}$/.test(expiry)) {
+          errEl.textContent = "Lütfen geçerli son kullanma tarihi (AA/YY) girin.";
+          errEl.classList.remove("hidden");
+          return;
+        }
+        if (cvv.length < 3 || cvv.length > 4) {
+          errEl.textContent = "Lütfen geçerli CVV güvenlik kodunu girin.";
+          errEl.classList.remove("hidden");
+          return;
+        }
+      }
+
+      const formattedPhone = formatTrPhone(rawPhone);
+      const fullAddress = `${address} — ${district} / ${city}`;
       const todayISO = new Date().toISOString().slice(0, 10);
+
+      // Üye profilini güncel adres & telefonla senkronize et
+      const updatedMember = { ...member, name: customer, phone: formattedPhone, city, district, address };
+      setCurrentMember(updatedMember);
+
+      const users = getSharedUsers();
+      const totalCartQty = cart.reduce((sum, c) => sum + Number(c.qty || 1), 0);
+      const uIdx = users.findIndex((u) => normalizeTrPhone(u.phone) === normalizeTrPhone(formattedPhone));
+      if (uIdx >= 0) {
+        users[uIdx] = {
+          ...users[uIdx],
+          name: customer,
+          phone: formattedPhone,
+          city,
+          district,
+          address,
+          orders: Number(users[uIdx].orders || 0) + totalCartQty,
+          note: `${city} / ${district}`,
+        };
+      } else {
+        users.unshift({
+          id: Date.now(),
+          name: customer,
+          phone: formattedPhone,
+          city,
+          district,
+          address,
+          verified: true,
+          active: true,
+          orders: totalCartQty,
+          note: `${city} / ${district}`,
+        });
+      }
+      saveSharedUsers(users);
 
       let products = getVerdonaProducts();
       let existingOrders = [];
@@ -538,7 +1176,8 @@
           id: orderId,
           date: todayISO,
           customer,
-          phone,
+          phone: formattedPhone,
+          address: fullAddress,
           productId: item.id,
           product: item.name,
           qty: item.qty,
@@ -555,25 +1194,26 @@
       cart = [];
       updateCartUI();
       renderProducts();
-      document.getElementById("orderForm").reset();
 
-      const msgEl = document.getElementById("orderSuccessMsg");
-      msgEl.textContent = `Siparişiniz (${createdOrders.map((o) => o.id).join(", ")}) alındı, stok ve ciro verileri güncellendi.`;
-      msgEl.classList.remove("hidden");
+      successEl.textContent = `Siparişiniz (${createdOrders.map((o) => o.id).join(", ")}) ${fullAddress} adresine gönderilmek üzere kaydedildi.`;
+      successEl.classList.remove("hidden");
     }
 
     window.addEventListener("DOMContentLoaded", () => {
+      renderMemberHeader();
       renderProducts();
       updateCartUI();
       syncPaymentBoxUI();
     });
 
     window.addEventListener("verdona:data-updated", () => {
+      renderMemberHeader();
       renderProducts();
       syncPaymentBoxUI();
     });
 
     window.addEventListener("storage", () => {
+      renderMemberHeader();
       renderProducts();
       syncPaymentBoxUI();
     });
