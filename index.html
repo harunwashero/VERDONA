@@ -204,7 +204,7 @@
     </div>
   </aside>
 
-  <!-- Üyelik Modalı -->
+  <!-- Üyelik & E-posta Doğrulama Modalı -->
   <div id="authModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/55 p-4">
     <div class="bg-white border border-[#E8E0D4] rounded-3xl max-w-xl w-full max-h-[92vh] overflow-y-auto p-6 sm:p-8 shadow-2xl space-y-5">
       <div class="flex items-center justify-between border-b border-[#EFE8DC] pb-4">
@@ -218,7 +218,7 @@
       </div>
 
       <p id="authReasonText" class="text-xs sm:text-sm text-[#6E665C] bg-[#FAF8F5] border border-[#EAE2D6] rounded-2xl p-3.5">
-        Sipariş verebilmek için üye hesabı oluşturmanız veya kayıtlı telefonunuzla giriş yapmanız gerekir.
+        Sipariş verebilmek için e-posta doğrulamalı üye hesabı oluşturmanız veya kayıtlı telefon/e-postanızla giriş yapmanız gerekir.
       </p>
 
       <div class="grid grid-cols-2 gap-2 bg-[#FAF8F5] p-1.5 rounded-2xl border border-[#EAE2D6]">
@@ -235,10 +235,53 @@
           <label class="block text-xs font-medium text-[#6E665C] mb-1">Ad Soyad *</label>
           <input id="regName" type="text" required placeholder="Örn. Ayşe Yılmaz" class="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E4DBCE] text-sm" />
         </div>
-        <div>
-          <label class="block text-xs font-medium text-[#6E665C] mb-1">Cep Telefonu (05XX XXX XX XX) *</label>
-          <input id="regPhone" type="tel" required placeholder="0532 123 45 67" class="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E4DBCE] text-sm font-mono" />
+
+        <div class="grid sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-[#6E665C] mb-1">Cep Telefonu (05XX XXX XX XX) *</label>
+            <input id="regPhone" type="tel" required placeholder="0532 123 45 67" class="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E4DBCE] text-sm font-mono" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-[#6E665C] mb-1">E-posta Adresi *</label>
+            <div class="flex gap-1.5">
+              <input id="regEmail" type="email" required oninput="resetEmailVerifyState()" placeholder="ornek@mail.com" class="w-full px-3 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E4DBCE] text-sm" />
+              <button
+                type="button"
+                id="sendCodeBtn"
+                onclick="sendVerificationCode()"
+                class="px-3 py-2 rounded-xl bg-[#1A1816] hover:bg-[#322E2A] text-white text-xs font-semibold shrink-0 cursor-pointer"
+              >
+                Kod Gönder
+              </button>
+            </div>
+          </div>
         </div>
+
+        <!-- 6 Haneli E-posta Doğrulama Kutusu -->
+        <div id="emailVerifyBox" class="hidden p-3.5 rounded-2xl bg-[#FBF7F0] border border-[#DFD0B5] space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-semibold text-[#9A7940]">E-postanıza gelen 6 haneli doğrulama kodunu girin:</span>
+            <span id="emailVerifiedBadge" class="hidden text-xs font-bold text-emerald-700 bg-emerald-100 px-2.5 py-0.5 rounded-full">✓ Doğrulandı</span>
+          </div>
+          <div id="emailVerifyInputRow" class="flex gap-2">
+            <input
+              id="emailCodeInput"
+              type="text"
+              maxlength="6"
+              placeholder="6 haneli kod"
+              class="flex-1 px-3.5 py-2 rounded-xl bg-white border border-[#E4DBCE] text-sm font-mono tracking-widest"
+            />
+            <button
+              type="button"
+              onclick="confirmVerificationCode()"
+              class="px-4 py-2 rounded-xl bg-[#A8864B] hover:bg-[#93733D] text-white text-xs font-semibold cursor-pointer"
+            >
+              Kodu Onayla
+            </button>
+          </div>
+          <p id="emailVerifyStatus" class="text-xs text-[#6E665C]"></p>
+        </div>
+
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-medium text-[#6E665C] mb-1">İl Seçin *</label>
@@ -249,6 +292,7 @@
             <select id="regDistrict" onchange="onLocationChange('reg', 'district')" class="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E4DBCE] text-sm cursor-pointer"></select>
           </div>
         </div>
+
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-medium text-[#6E665C] mb-1">Mahalle Seçin *</label>
@@ -261,11 +305,14 @@
             <input id="regStreetCustom" type="text" placeholder="Cadde veya sokak yazın" class="hidden mt-2 w-full px-3.5 py-2 rounded-xl bg-white border border-[#E4DBCE] text-sm" />
           </div>
         </div>
+
         <div>
           <label class="block text-xs font-medium text-[#6E665C] mb-1">Açık Adres (Bina No, Daire, Tarif) *</label>
           <textarea id="regAddress" rows="2" required placeholder="Örn. No: 14, Kat: 3, Daire: 7..." class="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E4DBCE] text-sm"></textarea>
         </div>
+
         <p id="authErrorMsg" class="hidden text-xs text-rose-600 font-medium"></p>
+
         <button type="submit" class="w-full py-3.5 rounded-xl bg-[#A8864B] hover:bg-[#93733D] text-white text-sm font-semibold cursor-pointer">
           Üyeliği Tamamla ve Devam Et
         </button>
@@ -273,8 +320,8 @@
 
       <form id="loginMemberForm" onsubmit="handleMemberLogin(event)" class="hidden space-y-3.5">
         <div>
-          <label class="block text-xs font-medium text-[#6E665C] mb-1">Kayıtlı Cep Telefonunuz *</label>
-          <input id="loginPhone" type="tel" required placeholder="0532 123 45 67" class="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E4DBCE] text-sm font-mono" />
+          <label class="block text-xs font-medium text-[#6E665C] mb-1">Kayıtlı Cep Telefonu veya E-posta Adresiniz *</label>
+          <input id="loginIdentifier" type="text" required placeholder="0532 123 45 67 veya ornek@mail.com" class="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E4DBCE] text-sm" />
         </div>
         <p id="loginMemberErrorMsg" class="hidden text-xs text-rose-600 font-medium"></p>
         <button type="submit" class="w-full py-3.5 rounded-xl bg-[#1A1816] hover:bg-[#322E2A] text-white text-sm font-semibold cursor-pointer">
@@ -547,6 +594,11 @@
     let selectedPaymentMethod = "Kredi Kartı";
     let toastTimer = null;
 
+    // E-posta doğrulama durum değişkenleri
+    let pendingVerifyCode = "";
+    let pendingVerifyEmail = "";
+    let isEmailVerified = false;
+
     function getDbBase() {
       return (FIREBASE_DB_URL || "").trim().replace(/\/+$/, "");
     }
@@ -774,6 +826,88 @@
       return `${d.slice(0, 4)} ${d.slice(4, 7)} ${d.slice(7, 9)} ${d.slice(9, 11)}`;
     }
 
+    function resetEmailVerifyState() {
+      isEmailVerified = false;
+      pendingVerifyCode = "";
+      pendingVerifyEmail = "";
+      document.getElementById("emailVerifyBox").classList.add("hidden");
+      document.getElementById("emailVerifiedBadge").classList.add("hidden");
+      document.getElementById("emailVerifyInputRow").classList.remove("hidden");
+      document.getElementById("emailCodeInput").value = "";
+      document.getElementById("emailVerifyStatus").textContent = "";
+    }
+
+    async function sendVerificationCode() {
+      const email = (document.getElementById("regEmail").value || "").trim().toLowerCase();
+      const errEl = document.getElementById("authErrorMsg");
+      const btn = document.getElementById("sendCodeBtn");
+      const statusEl = document.getElementById("emailVerifyStatus");
+      errEl.classList.add("hidden");
+
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        errEl.textContent = "Lütfen geçerli bir e-posta adresi girin.";
+        errEl.classList.remove("hidden");
+        return;
+      }
+
+      const code = String(Math.floor(100000 + Math.random() * 900000));
+      btn.disabled = true;
+      btn.textContent = "Gönderiliyor...";
+
+      try {
+        const res = await fetch("/api/send-email", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email, code }),
+        });
+        const data = await res.json().catch(() => ({}));
+
+        if (!res.ok) {
+          throw new Error(data.error || "Doğrulama e-postası gönderilemedi.");
+        }
+
+        pendingVerifyCode = code;
+        pendingVerifyEmail = email;
+        isEmailVerified = false;
+
+        document.getElementById("emailVerifyBox").classList.remove("hidden");
+        document.getElementById("emailVerifiedBadge").classList.add("hidden");
+        document.getElementById("emailVerifyInputRow").classList.remove("hidden");
+        statusEl.textContent = `✓ ${email} adresine 6 haneli doğrulama kodu gönderildi (Gelen kutusu ve Spam klasörünü kontrol edin).`;
+        statusEl.className = "text-xs text-emerald-700 font-medium";
+      } catch (err) {
+        errEl.textContent = err.message || "E-posta gönderilirken hata oluştu.";
+        errEl.classList.remove("hidden");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Kod Gönder";
+      }
+    }
+
+    function confirmVerificationCode() {
+      const entered = (document.getElementById("emailCodeInput").value || "").trim();
+      const currentEmail = (document.getElementById("regEmail").value || "").trim().toLowerCase();
+      const statusEl = document.getElementById("emailVerifyStatus");
+
+      if (!pendingVerifyCode || currentEmail !== pendingVerifyEmail) {
+        statusEl.textContent = "Lütfen önce bu e-posta adresine yeni kod gönderin.";
+        statusEl.className = "text-xs text-rose-600 font-medium";
+        return;
+      }
+
+      if (entered !== pendingVerifyCode) {
+        statusEl.textContent = "Girdiğiniz 6 haneli kod hatalı. Lütfen kontrol edip tekrar deneyin.";
+        statusEl.className = "text-xs text-rose-600 font-medium";
+        return;
+      }
+
+      isEmailVerified = true;
+      document.getElementById("emailVerifiedBadge").classList.remove("hidden");
+      document.getElementById("emailVerifyInputRow").classList.add("hidden");
+      statusEl.textContent = "✓ E-posta adresiniz başarıyla doğrulandı.";
+      statusEl.className = "text-xs text-emerald-700 font-semibold";
+    }
+
     function getCurrentMember() {
       return readLocal(STORAGE_KEYS.CURRENT_USER, null);
     }
@@ -843,6 +977,7 @@
 
       const name = document.getElementById("regName").value.trim();
       const rawPhone = document.getElementById("regPhone").value.trim();
+      const email = (document.getElementById("regEmail").value || "").trim().toLowerCase();
       const loc = readSelectedLocation("reg");
       const address = document.getElementById("regAddress").value.trim();
 
@@ -853,6 +988,16 @@
       }
       if (!isValidTrPhone(rawPhone)) {
         errEl.textContent = "Geçersiz telefon numarası. 05XX XXX XX XX formatında girin.";
+        errEl.classList.remove("hidden");
+        return;
+      }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        errEl.textContent = "Lütfen geçerli bir e-posta adresi girin.";
+        errEl.classList.remove("hidden");
+        return;
+      }
+      if (!isEmailVerified || email !== pendingVerifyEmail) {
+        errEl.textContent = "Lütfen önce e-posta adresinize doğrulama kodu gönderip onaylayın.";
         errEl.classList.remove("hidden");
         return;
       }
@@ -869,12 +1014,15 @@
 
       const formattedPhone = formatTrPhone(rawPhone);
       const users = Array.isArray((await cloudGet("users")) || stateUsers) ? [...((await cloudGet("users")) || stateUsers)] : [];
-      const idx = users.findIndex((u) => normalizeTrPhone(u.phone) === normalizeTrPhone(formattedPhone));
+      const idx = users.findIndex(
+        (u) => normalizeTrPhone(u.phone) === normalizeTrPhone(formattedPhone) || (u.email && u.email.toLowerCase() === email)
+      );
 
       const record = {
         id: idx >= 0 ? users[idx].id : Date.now(),
         name,
         phone: formattedPhone,
+        email,
         city: loc.city,
         district: loc.district,
         neighborhood: loc.neighborhood,
@@ -883,7 +1031,7 @@
         verified: true,
         active: idx >= 0 ? users[idx].active !== false : true,
         orders: idx >= 0 ? users[idx].orders || 0 : 0,
-        note: `${loc.district} / ${loc.city}`,
+        note: `${email} • ${loc.district} / ${loc.city}`,
       };
 
       if (idx >= 0) users[idx] = record;
@@ -904,17 +1052,23 @@
       const errEl = document.getElementById("loginMemberErrorMsg");
       errEl.classList.add("hidden");
 
-      const rawPhone = document.getElementById("loginPhone").value.trim();
-      if (!isValidTrPhone(rawPhone)) {
-        errEl.textContent = "Geçersiz telefon numarası. 05XX XXX XX XX formatında girin.";
-        errEl.classList.remove("hidden");
-        return;
+      const val = (document.getElementById("loginIdentifier").value || "").trim();
+      const users = (await cloudGet("users")) || stateUsers;
+
+      let found = null;
+      if (val.includes("@")) {
+        found = (users || []).find((u) => (u.email || "").toLowerCase() === val.toLowerCase());
+      } else {
+        if (!isValidTrPhone(val)) {
+          errEl.textContent = "Geçerli bir 05XX telefon numarası veya kayıtlı e-posta adresi girin.";
+          errEl.classList.remove("hidden");
+          return;
+        }
+        found = (users || []).find((u) => normalizeTrPhone(u.phone) === normalizeTrPhone(val));
       }
 
-      const users = (await cloudGet("users")) || stateUsers;
-      const found = (users || []).find((u) => normalizeTrPhone(u.phone) === normalizeTrPhone(rawPhone));
       if (!found) {
-        errEl.textContent = "Bu telefon numarasıyla kayıtlı üye bulunamadı.";
+        errEl.textContent = "Bu bilgilere ait kayıtlı üye bulunamadı.";
         errEl.classList.remove("hidden");
         return;
       }
@@ -1262,7 +1416,7 @@
       if (uIdx >= 0) {
         users[uIdx] = { ...users[uIdx], name: customer, phone: formattedPhone, city: loc.city, district: loc.district, neighborhood: loc.neighborhood, street: loc.street, address, orders: Number(users[uIdx].orders || 0) + qtySum };
       } else {
-        users.unshift({ id: Date.now(), name: customer, phone: formattedPhone, city: loc.city, district: loc.district, neighborhood: loc.neighborhood, street: loc.street, address, verified: true, active: true, orders: qtySum, note: `${loc.district} / ${loc.city}` });
+        users.unshift({ id: Date.now(), name: customer, phone: formattedPhone, email: m.email || "", city: loc.city, district: loc.district, neighborhood: loc.neighborhood, street: loc.street, address, verified: true, active: true, orders: qtySum, note: `${loc.district} / ${loc.city}` });
       }
       stateUsers = users;
       writeLocal(STORAGE_KEYS.USERS, users);
