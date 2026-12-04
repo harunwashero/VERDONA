@@ -9,48 +9,55 @@
   <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
   <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
 </head>
-<body class="bg-[#FAF8F5] text-[#1F1D1A]">
+<body class="bg-[#FAF8F5] text-[#1A1816]">
   <div id="root"></div>
 
   <script type="text/babel">
     const { useState, useEffect } = React;
 
+    const FIREBASE_DB_URL = "https://verdona-c6925-default-rtdb.firebaseio.com";
     const ADMIN_PASS = "WazEsx159++";
-    const DEFAULT_BAG_IMAGE =
-      "https://images.unsplash.com/photo-1584917865442-de89df76afd3?w=300&q=80";
+    const DEFAULT_BAG_IMAGE = "https://images.unsplash.com/photo-1584917865442-de89df76afd3?w=600&q=85";
 
     const STORAGE_KEYS = {
-      PRODUCTS: "verdona_shared_products_v2",
-      ORDERS: "verdona_shared_orders_v2",
-      USERS: "verdona_shared_users_v2",
-      COUPONS: "verdona_shared_coupons_v2",
-      PAYMENT: "verdona_shared_payment_v2",
+      PRODUCTS: "verdona_shared_products_v3",
+      ORDERS: "verdona_shared_orders_v3",
+      USERS: "verdona_shared_users_v3",
+      COUPONS: "verdona_shared_coupons_v3",
+      PAYMENT: "verdona_shared_payment_v3",
+      VITRIN: "verdona_shared_vitrin_v3",
     };
 
     const INITIAL_PRODUCTS = [
       {
         id: 1,
         name: "VERDONA Milano Kapitone Omuz Çantası",
+        category: "Omuz Çantası",
+        badge: "Yeni Sezon",
         color: "Ekru / Altın Zincir",
         price: 2450,
         stock: 8,
-        image: "https://images.unsplash.com/photo-1584917865442-de89df76afd3?w=300&q=80",
+        image: "https://images.unsplash.com/photo-1584917865442-de89df76afd3?w=600&q=85",
       },
       {
         id: 2,
         name: "VERDONA Aura Mini El Çantası",
+        category: "El Çantası",
+        badge: "Çok Satan",
         color: "Vizon",
         price: 2190,
         stock: 4,
-        image: "https://images.unsplash.com/photo-1591561954557-26941169b49e?w=300&q=80",
+        image: "https://images.unsplash.com/photo-1591561954557-26941169b49e?w=600&q=85",
       },
       {
         id: 3,
         name: "VERDONA Noir Klasik Tote",
+        category: "Tote Çanta",
+        badge: "Sınırlı Stok",
         color: "Siyah",
         price: 2790,
         stock: 2,
-        image: "https://images.unsplash.com/photo-1548036328-c9fa89d128fa?w=300&q=80",
+        image: "https://images.unsplash.com/photo-1548036328-c9fa89d128fa?w=600&q=85",
       },
     ];
 
@@ -60,724 +67,404 @@
       iban: "TR00 0000 0000 0000 0000 0000 00",
       cardPaymentActive: true,
       ibanPaymentActive: true,
+      freeShippingThreshold: 2500,
+      shippingFee: 79,
     };
 
-    function loadShared(key, fallback) {
+    const INITIAL_VITRIN = {
+      badge: "VERDONA KOLEKSİYON",
+      title: "Zarif Çizgiler, Seçkin Çanta Tasarımları",
+      subtitle: "Üyelik hesabınızla giriş yapın, çantalarınızı sepete ekleyin ve Kredi Kartı veya IBAN ile güvenle sipariş oluşturun.",
+      bannerImage: "https://images.unsplash.com/photo-1584917865442-de89df76afd3?w=1600&q=85",
+    };
+
+    function getDbBase() {
+      return (FIREBASE_DB_URL || "").trim().replace(/\/+$/, "");
+    }
+
+    async function cloudGet(node) {
+      const base = getDbBase();
+      if (!base) return null;
+      try {
+        const res = await fetch(`${base}/${node}.json`, { cache: "no-store" });
+        if (!res.ok) return null;
+        return await res.json();
+      } catch {
+        return null;
+      }
+    }
+
+    async function cloudPut(node, value) {
+      const base = getDbBase();
+      if (!base) return;
+      try {
+        await fetch(`${base}/${node}.json`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(value),
+        });
+      } catch (e) {
+        console.warn("Firebase kayıt hatası:", e);
+      }
+    }
+
+    function loadLocal(key, fallback) {
       try {
         const raw = localStorage.getItem(key);
-        if (!raw) {
-          localStorage.setItem(key, JSON.stringify(fallback));
-          return fallback;
-        }
-        return JSON.parse(raw);
+        return raw ? JSON.parse(raw) : fallback;
       } catch {
         return fallback;
       }
     }
 
-    function formatMemberAddress(u) {
+    function formatAddress(u) {
       if (!u) return "";
-      const parts = [u.neighborhood, u.street, u.address].filter(Boolean);
-      const base = parts.join(" ");
-      const region = [u.district, u.city].filter(Boolean).join(" / ");
-      return [base, region].filter(Boolean).join(" — ");
+      const left = [u.neighborhood, u.street, u.address].filter(Boolean).join(" ");
+      const right = [u.district, u.city].filter(Boolean).join(" / ");
+      return [left, right].filter(Boolean).join(" — ");
     }
 
-    function VerdonaAdminPanel() {
-      const [isAuthenticated, setIsAuthenticated] = useState(false);
-      const [passwordInput, setPasswordInput] = useState("");
-      const [showPassword, setShowPassword] = useState(false);
-      const [loginError, setLoginError] = useState("");
+    function VerdonaAdmin() {
+      const [auth, setAuth] = useState(false);
+      const [pass, setPass] = useState("");
+      const [err, setErr] = useState("");
+      const [tab, setTab] = useState("revenue");
 
-      const [activeTab, setActiveTab] = useState("revenue");
-      const [products, setProducts] = useState(() =>
-        loadShared(STORAGE_KEYS.PRODUCTS, INITIAL_PRODUCTS)
-      );
-      const [orders, setOrders] = useState(() =>
-        loadShared(STORAGE_KEYS.ORDERS, [])
-      );
-      const [users, setUsers] = useState(() =>
-        loadShared(STORAGE_KEYS.USERS, [])
-      );
-      const [coupons, setCoupons] = useState(() =>
-        loadShared(STORAGE_KEYS.COUPONS, [])
-      );
-      const [paymentSettings, setPaymentSettings] = useState(() =>
-        loadShared(STORAGE_KEYS.PAYMENT, INITIAL_PAYMENT)
-      );
+      const [products, setProducts] = useState(() => loadLocal(STORAGE_KEYS.PRODUCTS, INITIAL_PRODUCTS));
+      const [orders, setOrders] = useState(() => loadLocal(STORAGE_KEYS.ORDERS, []));
+      const [users, setUsers] = useState(() => loadLocal(STORAGE_KEYS.USERS, []));
+      const [coupons, setCoupons] = useState(() => loadLocal(STORAGE_KEYS.COUPONS, []));
+      const [payment, setPayment] = useState(() => ({ ...INITIAL_PAYMENT, ...loadLocal(STORAGE_KEYS.PAYMENT, INITIAL_PAYMENT) }));
+      const [vitrin, setVitrin] = useState(() => ({ ...INITIAL_VITRIN, ...loadLocal(STORAGE_KEYS.VITRIN, INITIAL_VITRIN) }));
 
-      const [userSearchText, setUserSearchText] = useState("");
-      const [appliedUserSearch, setAppliedUserSearch] = useState("");
-      const [userFilter, setUserFilter] = useState("all");
-      const [newUser, setNewUser] = useState({ name: "", phone: "", note: "", verified: true });
-
-      const [newProduct, setNewProduct] = useState({
-        name: "",
-        color: "",
-        price: "",
-        stock: "",
-        image: "",
-        fileName: "",
-      });
-
+      const [newProd, setNewProd] = useState({ name: "", category: "Omuz Çantası", color: "", price: "", stock: "", image: "", fileName: "" });
       const [newCoupon, setNewCoupon] = useState({ code: "", discount: "", assignedTo: "" });
-      const [savedNotice, setSavedNotice] = useState(false);
-      const [syncNotice, setSyncNotice] = useState("");
+      const [userSearch, setUserSearch] = useState("");
+      const [notice, setNotice] = useState("");
+      const [syncMsg, setSyncMsg] = useState("");
 
       useEffect(() => {
-        if (sessionStorage.getItem("verdona_admin_auth") === "true") {
-          setIsAuthenticated(true);
+        if (sessionStorage.getItem("verdona_admin_auth") === "true") setAuth(true);
+      }, []);
+
+      const pullCloud = async () => {
+        setSyncMsg("Eşitleniyor...");
+        const [cP, cO, cU, cC, cPay, cVit] = await Promise.all([
+          cloudGet("products"),
+          cloudGet("orders"),
+          cloudGet("users"),
+          cloudGet("coupons"),
+          cloudGet("payment"),
+          cloudGet("vitrin"),
+        ]);
+        if (Array.isArray(cP) && cP.length) {
+          setProducts(cP);
+          localStorage.setItem(STORAGE_KEYS.PRODUCTS, JSON.stringify(cP));
         }
-      }, []);
+        if (Array.isArray(cO)) {
+          setOrders(cO);
+          localStorage.setItem(STORAGE_KEYS.ORDERS, JSON.stringify(cO));
+        }
+        if (Array.isArray(cU)) {
+          setUsers(cU);
+          localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(cU));
+        }
+        if (Array.isArray(cC)) {
+          setCoupons(cC);
+          localStorage.setItem(STORAGE_KEYS.COUPONS, JSON.stringify(cC));
+        }
+        if (cPay && typeof cPay === "object") setPayment({ ...INITIAL_PAYMENT, ...cPay });
+        if (cVit && typeof cVit === "object") setVitrin({ ...INITIAL_VITRIN, ...cVit });
+        setSyncMsg("Bulut Senkron Aktif ✓");
+      };
 
       useEffect(() => {
-        localStorage.setItem(STORAGE_KEYS.PRODUCTS, JSON.stringify(products));
-        window.dispatchEvent(new Event("verdona:data-updated"));
-      }, [products]);
+        if (!auth) return;
+        pullCloud();
+        const t = setInterval(pullCloud, 15000);
+        return () => clearInterval(t);
+      }, [auth]);
 
-      useEffect(() => {
-        localStorage.setItem(STORAGE_KEYS.ORDERS, JSON.stringify(orders));
-        window.dispatchEvent(new Event("verdona:data-updated"));
-      }, [orders]);
+      const saveProducts = async (next) => {
+        setProducts(next);
+        localStorage.setItem(STORAGE_KEYS.PRODUCTS, JSON.stringify(next));
+        await cloudPut("products", next);
+      };
 
-      useEffect(() => {
-        localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(users));
-      }, [users]);
+      const saveOrders = async (next) => {
+        setOrders(next);
+        localStorage.setItem(STORAGE_KEYS.ORDERS, JSON.stringify(next));
+        await cloudPut("orders", next);
+      };
 
-      useEffect(() => {
-        localStorage.setItem(STORAGE_KEYS.COUPONS, JSON.stringify(coupons));
-      }, [coupons]);
+      const saveUsers = async (next) => {
+        setUsers(next);
+        localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(next));
+        await cloudPut("users", next);
+      };
 
-      useEffect(() => {
-        localStorage.setItem(STORAGE_KEYS.PAYMENT, JSON.stringify(paymentSettings));
-        window.dispatchEvent(new Event("verdona:data-updated"));
-      }, [paymentSettings]);
-
-      useEffect(() => {
-        const syncFromStore = (e) => {
-          if (e && e.type === "storage" && !Object.values(STORAGE_KEYS).includes(e.key)) {
-            return;
-          }
-          setProducts(loadShared(STORAGE_KEYS.PRODUCTS, INITIAL_PRODUCTS));
-          setOrders(loadShared(STORAGE_KEYS.ORDERS, []));
-          setUsers(loadShared(STORAGE_KEYS.USERS, []));
-          setSyncNotice("Mağaza verileri güncellendi");
-          setTimeout(() => setSyncNotice(""), 2000);
-        };
-        window.addEventListener("storage", syncFromStore);
-        return () => window.removeEventListener("storage", syncFromStore);
-      }, []);
+      const saveCoupons = async (next) => {
+        setCoupons(next);
+        localStorage.setItem(STORAGE_KEYS.COUPONS, JSON.stringify(next));
+        await cloudPut("coupons", next);
+      };
 
       const handleLogin = (e) => {
         e.preventDefault();
-        if (passwordInput === ADMIN_PASS) {
+        if (pass === ADMIN_PASS) {
           sessionStorage.setItem("verdona_admin_auth", "true");
-          setIsAuthenticated(true);
-          setLoginError("");
-          setPasswordInput("");
+          setAuth(true);
+          setErr("");
+          setPass("");
         } else {
-          setLoginError("Yönetici şifresi hatalı. Lütfen tekrar deneyin.");
+          setErr("Yönetici şifresi hatalı.");
         }
       };
 
-      const handleLogout = () => {
-        sessionStorage.removeItem("verdona_admin_auth");
-        setIsAuthenticated(false);
-        setPasswordInput("");
+      const handleFile = (e) => {
+        const f = e.target.files && e.target.files[0];
+        if (!f) return;
+        const r = new FileReader();
+        r.onload = () => setNewProd((p) => ({ ...p, image: r.result, fileName: f.name }));
+        r.readAsDataURL(f);
       };
 
-      const handleImageFileChange = (e) => {
-        const file = e.target.files && e.target.files[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = () => {
-          setNewProduct((prev) => ({
-            ...prev,
-            image: reader.result,
-            fileName: file.name,
-          }));
-        };
-        reader.readAsDataURL(file);
-      };
-
-      const updateStock = (id, delta) => {
-        setProducts((prev) =>
-          prev.map((item) =>
-            item.id === id ? { ...item, stock: Math.max(0, Number(item.stock) + delta) } : item
-          )
-        );
-      };
-
-      const deleteProduct = (id) => {
-        setProducts((prev) => prev.filter((item) => item.id !== id));
-      };
-
-      const handleAddProduct = (e) => {
+      const addProduct = (e) => {
         e.preventDefault();
-        if (!newProduct.name || !newProduct.price) return;
+        if (!newProd.name || !newProd.price) return;
         const created = {
           id: Date.now(),
-          name: newProduct.name,
-          color: newProduct.color || "Standart",
-          price: Number(newProduct.price),
-          stock: Math.max(0, Number(newProduct.stock) || 0),
-          image: newProduct.image || DEFAULT_BAG_IMAGE,
+          name: newProd.name,
+          category: newProd.category || "Omuz Çantası",
+          color: newProd.color || "Standart",
+          price: Number(newProd.price),
+          stock: Math.max(0, Number(newProd.stock) || 0),
+          image: newProd.image || DEFAULT_BAG_IMAGE,
         };
-        setProducts((prev) => [created, ...prev]);
-        setNewProduct({ name: "", color: "", price: "", stock: "", image: "", fileName: "" });
+        saveProducts([created, ...products]);
+        setNewProd({ name: "", category: "Omuz Çantası", color: "", price: "", stock: "", image: "", fileName: "" });
       };
 
-      const toggleOrderStatus = (id) => {
-        setOrders((prev) =>
-          prev.map((o) =>
-            o.id === id
-              ? { ...o, status: o.status === "Onaylandı" ? "Ödeme Bekliyor" : "Onaylandı" }
-              : o
-          )
-        );
+      const changeStock = (id, delta) => {
+        saveProducts(products.map((p) => (p.id === id ? { ...p, stock: Math.max(0, Number(p.stock) + delta) } : p)));
       };
 
-      const handleSearchUsers = (e) => {
-        e.preventDefault();
-        setAppliedUserSearch(userSearchText.trim().toLowerCase());
+      const removeProduct = (id) => {
+        saveProducts(products.filter((p) => p.id !== id));
       };
 
-      const handleClearUserSearch = () => {
-        setUserSearchText("");
-        setAppliedUserSearch("");
-        setUserFilter("all");
+      const toggleOrder = (id) => {
+        saveOrders(orders.map((o) => (o.id === id ? { ...o, status: o.status === "Onaylandı" ? "Ödeme Bekliyor" : "Onaylandı" } : o)));
       };
 
-      const handleAddUser = (e) => {
-        e.preventDefault();
-        if (!newUser.name.trim() || !newUser.phone.trim()) return;
-        setUsers((prev) => [
-          {
-            id: Date.now(),
-            name: newUser.name.trim(),
-            phone: newUser.phone.trim(),
-            verified: newUser.verified,
-            active: true,
-            orders: 0,
-            note: newUser.note.trim(),
-          },
-          ...prev,
-        ]);
-        setNewUser({ name: "", phone: "", note: "", verified: true });
-      };
-
-      const toggleUserVerify = (id) => {
-        setUsers((prev) =>
-          prev.map((u) => (u.id === id ? { ...u, verified: !u.verified } : u))
-        );
-      };
-
-      const toggleUserActive = (id) => {
-        setUsers((prev) =>
-          prev.map((u) => (u.id === id ? { ...u, active: !u.active } : u))
-        );
-      };
-
-      const deleteUser = (id) => {
-        setUsers((prev) => prev.filter((u) => u.id !== id));
-      };
-
-      const filteredUsers = users.filter((u) => {
-        const query = appliedUserSearch || userSearchText.trim().toLowerCase();
-        const addrText = formatMemberAddress(u).toLowerCase();
-        const matchesQuery =
-          !query ||
-          u.name.toLowerCase().includes(query) ||
-          u.phone.toLowerCase().replace(/\s+/g, "").includes(query.replace(/\s+/g, "")) ||
-          (u.note && u.note.toLowerCase().includes(query)) ||
-          addrText.includes(query);
-
-        if (!matchesQuery) return false;
-        if (userFilter === "verified") return u.verified;
-        if (userFilter === "unverified") return !u.verified;
-        if (userFilter === "suspended") return !u.active;
-        return true;
-      });
-
-      const handleAddCoupon = (e) => {
+      const addCoupon = (e) => {
         e.preventDefault();
         if (!newCoupon.code || !newCoupon.discount) return;
-        setCoupons((prev) => [
-          {
-            id: Date.now(),
-            code: newCoupon.code.toUpperCase(),
-            discount: newCoupon.discount,
-            assignedTo: newCoupon.assignedTo || "Tüm Müşteriler",
-            active: true,
-          },
-          ...prev,
-        ]);
+        saveCoupons([{ id: Date.now(), code: newCoupon.code.toUpperCase(), discount: newCoupon.discount, assignedTo: newCoupon.assignedTo || "Tüm Müşteriler", active: true }, ...coupons]);
         setNewCoupon({ code: "", discount: "", assignedTo: "" });
       };
 
-      const toggleCouponActive = (id) => {
-        setCoupons((prev) =>
-          prev.map((c) => (c.id === id ? { ...c, active: !c.active } : c))
-        );
+      const toggleCoupon = (id) => {
+        saveCoupons(coupons.map((c) => (c.id === id ? { ...c, active: !c.active } : c)));
       };
 
-      if (!isAuthenticated) {
+      const publishSettings = async () => {
+        localStorage.setItem(STORAGE_KEYS.PAYMENT, JSON.stringify(payment));
+        localStorage.setItem(STORAGE_KEYS.VITRIN, JSON.stringify(vitrin));
+        await Promise.all([cloudPut("payment", payment), cloudPut("vitrin", vitrin)]);
+        setNotice("Ayarlar kaydedildi ✓");
+        setTimeout(() => setNotice(""), 2500);
+      };
+
+      if (!auth) {
         return (
-          <div className="min-h-screen bg-[#FAF8F5] flex items-center justify-center p-4 font-sans text-[#1F1D1A]">
-            <div className="w-full max-w-md bg-white border border-[#E8E0D4] rounded-3xl shadow-lg p-8 sm:p-10">
-              <div className="text-center mb-8">
-                <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-[#F6F1E9] border border-[#DFD3C1] text-[#A8864B] font-serif text-2xl font-semibold mb-4">
+          <div className="min-h-screen bg-[#FAF8F5] flex items-center justify-center p-4">
+            <div className="w-full max-w-md bg-white border border-[#E8E0D4] rounded-3xl shadow-lg p-8">
+              <div className="text-center mb-6">
+                <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-[#1A1816] text-[#DFC086] font-serif text-2xl font-bold mb-3">
                   V
                 </div>
-                <p className="text-xs uppercase tracking-[0.35em] text-[#A8864B] font-medium">
-                  VERDONA
-                </p>
-                <h1 className="text-2xl font-serif font-semibold mt-1 text-[#1F1D1A]">
-                  Yönetim Paneli Girişi
-                </h1>
-                <p className="text-sm text-[#7A7267] mt-2">
-                  Mağaza, stok ve ödeme ayarlarına erişmek için yönetici şifrenizi girin.
-                </p>
+                <p className="text-xs uppercase tracking-[0.35em] text-[#A8864B] font-semibold">VERDONA</p>
+                <h1 className="text-2xl font-serif font-semibold mt-1">Yönetim Paneli Girişi</h1>
               </div>
-
-              <form onSubmit={handleLogin} className="space-y-5">
-                <div>
-                  <label className="block text-xs uppercase tracking-wider text-[#6E665C] font-medium mb-2">
-                    Yönetici Şifresi
-                  </label>
-                  <div className="relative">
-                    <input
-                      type={showPassword ? "text" : "password"}
-                      value={passwordInput}
-                      onChange={(e) => setPasswordInput(e.target.value)}
-                      placeholder="••••••••••"
-                      className="w-full px-4 py-3.5 rounded-xl bg-[#FAF8F5] border border-[#E2D9CB] focus:outline-none focus:border-[#B59254] text-sm pr-16"
-                      autoFocus
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setShowPassword(!showPassword)}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-[#8C7A5B] hover:text-[#1F1D1A] px-2 py-1"
-                    >
-                      {showPassword ? "Gizle" : "Göster"}
-                    </button>
-                  </div>
-                  {loginError && (
-                    <p className="text-xs text-rose-600 mt-2 font-medium">{loginError}</p>
-                  )}
-                </div>
-
-                <button
-                  type="submit"
-                  className="w-full py-3.5 rounded-xl bg-[#1F1D1A] hover:bg-[#332F2A] text-[#FAF8F5] text-sm font-medium tracking-wide transition cursor-pointer"
-                >
-                  Panele Giriş Yap
+              <form onSubmit={handleLogin} className="space-y-4">
+                <input
+                  type="password"
+                  value={pass}
+                  onChange={(e) => setPass(e.target.value)}
+                  placeholder="Yönetici Şifresi"
+                  className="w-full px-4 py-3 rounded-xl bg-[#FAF8F5] border border-[#E2D9CB] text-sm"
+                  autoFocus
+                />
+                {err && <p className="text-xs text-rose-600 font-medium">{err}</p>}
+                <button type="submit" className="w-full py-3 rounded-xl bg-[#1A1816] text-white text-sm font-medium cursor-pointer">
+                  Giriş Yap
                 </button>
               </form>
-
-              <p className="text-center text-[11px] text-[#9B9286] mt-6">
-                verdona.com.tr • Güvenli Yönetici Oturumu
-              </p>
             </div>
           </div>
         );
       }
 
       const now = new Date();
-      const todayStr = now.toISOString().slice(0, 10);
-      const currentMonthStr = now.toISOString().slice(0, 7);
-      const currentYearStr = String(now.getFullYear());
+      const today = now.toISOString().slice(0, 10);
+      const month = now.toISOString().slice(0, 7);
+      const year = String(now.getFullYear());
+      const confirmed = orders.filter((o) => o.status === "Onaylandı");
 
-      const confirmedOrders = orders.filter((o) => o.status === "Onaylandı");
+      const dailyRev = confirmed.filter((o) => o.date === today).reduce((s, o) => s + Number(o.amount || 0), 0);
+      const monthlyRev = confirmed.filter((o) => (o.date || "").startsWith(month)).reduce((s, o) => s + Number(o.amount || 0), 0);
+      const yearlyRev = confirmed.filter((o) => (o.date || "").startsWith(year)).reduce((s, o) => s + Number(o.amount || 0), 0);
 
-      const dailyOrdersList = confirmedOrders.filter((o) => o.date === todayStr);
-      const dailyOrderCount = dailyOrdersList.length;
-      const dailyRevenue = dailyOrdersList.reduce((acc, o) => acc + Number(o.amount || 0), 0);
-
-      const monthlyOrdersList = confirmedOrders.filter((o) =>
-        (o.date || "").startsWith(currentMonthStr)
-      );
-      const monthlyOrderCount = monthlyOrdersList.length;
-      const monthlyRevenue = monthlyOrdersList.reduce((acc, o) => acc + Number(o.amount || 0), 0);
-
-      const yearlyOrdersList = confirmedOrders.filter((o) =>
-        (o.date || "").startsWith(currentYearStr)
-      );
-      const yearlyOrderCount = yearlyOrdersList.length;
-      const yearlyRevenue = yearlyOrdersList.reduce((acc, o) => acc + Number(o.amount || 0), 0);
-
-      const totalStock = products.reduce((acc, p) => acc + Number(p.stock || 0), 0);
-      const pendingOrders = orders.filter((o) => o.status !== "Onaylandı").length;
-      const activeCoupons = coupons.filter((c) => c.active).length;
+      const filteredUsers = users.filter((u) => {
+        const q = userSearch.trim().toLowerCase();
+        if (!q) return true;
+        return (u.name || "").toLowerCase().includes(q) || (u.phone || "").includes(q) || formatAddress(u).toLowerCase().includes(q);
+      });
 
       return (
-        <div className="min-h-screen bg-[#FAF8F5] text-[#1F1D1A] font-sans">
+        <div className="min-h-screen bg-[#FAF8F5] text-[#1A1816]">
           <header className="bg-white border-b border-[#EAE2D6] sticky top-0 z-20">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-xl bg-[#F5EFE6] border border-[#DFD2BE] flex items-center justify-center font-serif font-semibold text-[#A8864B]">
-                  V
-                </div>
-                <div>
-                  <span className="font-serif text-lg font-semibold tracking-wider text-[#1F1D1A]">
-                    VERDONA
-                  </span>
-                  <span className="ml-2 text-xs px-2.5 py-0.5 rounded-full bg-[#F5EFE6] text-[#9A7940] font-medium">
-                    Admin
-                  </span>
-                  {syncNotice && (
-                    <span className="ml-2 text-[11px] text-emerald-700 hidden md:inline">
-                      • {syncNotice}
-                    </span>
-                  )}
-                </div>
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2.5">
+                <div className="w-9 h-9 rounded-xl bg-[#1A1816] text-[#DFC086] flex items-center justify-center font-serif font-bold">V</div>
+                <span className="font-serif text-lg font-semibold tracking-wider">VERDONA Admin</span>
+                {syncMsg && <span className="text-xs text-emerald-700 hidden sm:inline">• {syncMsg}</span>}
               </div>
-
-              <div className="flex items-center gap-3">
-                <a
-                  href="https://verdona.com.tr"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="hidden sm:inline-flex text-xs text-[#6E665C] hover:text-[#1F1D1A] px-3 py-2 rounded-lg border border-[#E6DDD0] bg-[#FAF8F5]"
-                >
-                  Mağazayı Gör ↗
+              <div className="flex items-center gap-2">
+                <button type="button" onClick={pullCloud} className="text-xs px-3 py-2 rounded-lg border border-[#E6DDD0] bg-[#FAF8F5] cursor-pointer">
+                  Yenile ↻
+                </button>
+                <a href="/" className="text-xs px-3 py-2 rounded-lg border border-[#E6DDD0] bg-[#FAF8F5]">
+                  Mağaza ↗
                 </a>
                 <button
                   type="button"
-                  onClick={handleLogout}
-                  className="text-xs font-medium px-3.5 py-2 rounded-lg bg-[#1F1D1A] text-white hover:bg-[#38342E] transition cursor-pointer"
+                  onClick={() => {
+                    sessionStorage.removeItem("verdona_admin_auth");
+                    setAuth(false);
+                  }}
+                  className="text-xs px-3.5 py-2 rounded-lg bg-[#1A1816] text-white cursor-pointer"
                 >
-                  Çıkış Yap
+                  Çıkış
                 </button>
               </div>
             </div>
           </header>
 
           <main className="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-8">
-            <section className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <section className="grid grid-cols-2 lg:grid-cols-3 gap-4">
               <div className="bg-white border border-[#EAE2D6] rounded-2xl p-5">
                 <p className="text-xs text-[#7D7468]">Günlük Ciro</p>
-                <p className="text-2xl font-serif font-semibold mt-1 text-[#A8864B]">
-                  {dailyRevenue.toLocaleString("tr-TR")} TL
-                </p>
-                <p className="text-[11px] text-[#7D7468] mt-1">
-                  Bugün {dailyOrderCount} onaylı sipariş
-                </p>
+                <p className="text-2xl font-serif font-semibold mt-1 text-[#A8864B]">{dailyRev.toLocaleString("tr-TR")} TL</p>
               </div>
               <div className="bg-white border border-[#EAE2D6] rounded-2xl p-5">
                 <p className="text-xs text-[#7D7468]">Aylık Ciro</p>
-                <p className="text-2xl font-serif font-semibold mt-1">
-                  {monthlyRevenue.toLocaleString("tr-TR")} TL
-                </p>
-                <p className="text-[11px] text-emerald-700 mt-1">
-                  Bu ay {monthlyOrderCount} onaylı sipariş
-                </p>
+                <p className="text-2xl font-serif font-semibold mt-1">{monthlyRev.toLocaleString("tr-TR")} TL</p>
               </div>
-              <div className="bg-white border border-[#EAE2D6] rounded-2xl p-5">
+              <div className="bg-white border border-[#EAE2D6] rounded-2xl p-5 col-span-2 lg:col-span-1">
                 <p className="text-xs text-[#7D7468]">Yıllık Ciro</p>
-                <p className="text-2xl font-serif font-semibold mt-1">
-                  {yearlyRevenue.toLocaleString("tr-TR")} TL
-                </p>
-                <p className="text-[11px] text-[#7D7468] mt-1">
-                  {currentYearStr} yılı {yearlyOrderCount} onaylı sipariş
-                </p>
-              </div>
-              <div className="bg-white border border-[#EAE2D6] rounded-2xl p-5">
-                <p className="text-xs text-[#7D7468]">Toplam Çanta Stoğu</p>
-                <p className="text-2xl font-serif font-semibold mt-1">{totalStock} Adet</p>
-                <p className="text-[11px] text-amber-700 mt-1">
-                  {pendingOrders} onay bekleyen • {activeCoupons} aktif kupon
-                </p>
+                <p className="text-2xl font-serif font-semibold mt-1">{yearlyRev.toLocaleString("tr-TR")} TL</p>
               </div>
             </section>
 
             <nav className="flex flex-wrap gap-2 border-b border-[#E7DFD3] pb-3">
               {[
-                { id: "revenue", label: "Ciro & Satış Raporu" },
-                { id: "products", label: "Stok & Çanta Yönetimi" },
-                { id: "users", label: "Üye Yönetim Paneli" },
-                { id: "orders", label: "Sipariş & Ödeme Onayı" },
-                { id: "coupons", label: "Özel Kuponlar" },
-                { id: "settings", label: "IBAN & Ödeme Ayarları" },
-              ].map((tab) => (
+                { id: "revenue", label: "Ciro & Satış" },
+                { id: "products", label: "Ürün & Stok" },
+                { id: "orders", label: "Siparişler" },
+                { id: "users", label: "Üyeler" },
+                { id: "coupons", label: "Kuponlar" },
+                { id: "settings", label: "Vitrin & IBAN" },
+              ].map((t) => (
                 <button
                   type="button"
-                  key={tab.id}
-                  onClick={() => setActiveTab(tab.id)}
-                  className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-medium transition cursor-pointer ${
-                    activeTab === tab.id
-                      ? "bg-[#1F1D1A] text-white"
-                      : "bg-white text-[#6A6258] border border-[#E7DFD3] hover:border-[#C5A467]"
+                  key={t.id}
+                  onClick={() => setTab(t.id)}
+                  className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-medium cursor-pointer ${
+                    tab === t.id ? "bg-[#1A1816] text-white" : "bg-white text-[#6A6258] border border-[#E7DFD3]"
                   }`}
                 >
-                  {tab.label}
+                  {t.label}
                 </button>
               ))}
             </nav>
 
-            {activeTab === "revenue" && (
-              <div className="space-y-6">
-                <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                  <div className="bg-white border border-[#EAE2D6] rounded-2xl p-5">
-                    <p className="text-xs text-[#7D7468]">Günlük Sipariş Adedi</p>
-                    <p className="text-3xl font-serif font-semibold mt-1">{dailyOrderCount}</p>
-                    <p className="text-[11px] text-[#7D7468] mt-1">Tarih: {todayStr}</p>
-                  </div>
-                  <div className="bg-white border border-[#EAE2D6] rounded-2xl p-5">
-                    <p className="text-xs text-[#7D7468]">Günlük Ciro</p>
-                    <p className="text-3xl font-serif font-semibold mt-1 text-[#A8864B]">
-                      {dailyRevenue.toLocaleString("tr-TR")} TL
-                    </p>
-                    <p className="text-[11px] text-[#7D7468] mt-1">Siteden gelen onaylı satışlar</p>
-                  </div>
-                  <div className="bg-white border border-[#EAE2D6] rounded-2xl p-5">
-                    <p className="text-xs text-[#7D7468]">Aylık Ciro</p>
-                    <p className="text-3xl font-serif font-semibold mt-1 text-emerald-700">
-                      {monthlyRevenue.toLocaleString("tr-TR")} TL
-                    </p>
-                    <p className="text-[11px] text-[#7D7468] mt-1">
-                      {monthlyOrderCount} aylık sipariş
-                    </p>
-                  </div>
-                  <div className="bg-white border border-[#EAE2D6] rounded-2xl p-5">
-                    <p className="text-xs text-[#7D7468]">Yıllık Ciro</p>
-                    <p className="text-3xl font-serif font-semibold mt-1">
-                      {yearlyRevenue.toLocaleString("tr-TR")} TL
-                    </p>
-                    <p className="text-[11px] text-[#7D7468] mt-1">
-                      {yearlyOrderCount} yıllık sipariş
-                    </p>
-                  </div>
-                </div>
-
-                <div className="bg-white border border-[#EAE2D6] rounded-2xl p-6 space-y-4">
-                  <div className="flex items-center justify-between">
-                    <h2 className="font-serif text-lg font-semibold">
-                      Mağaza Satış Hareketleri (Otomatik)
-                    </h2>
-                    <span className="text-xs text-[#7D7468]">Toplam {orders.length} kayıt</span>
-                  </div>
-
-                  {orders.length === 0 ? (
-                    <div className="py-10 text-center space-y-1">
-                      <p className="text-sm font-medium text-[#1F1D1A]">
-                        Henüz mağazadan gelen bir sipariş yok.
-                      </p>
-                      <p className="text-xs text-[#7D7468]">
-                        Üye olan müşteriler sipariş verdiğinde ciro, stok ve teslimat adresleri otomatik düşer.
-                      </p>
-                    </div>
-                  ) : (
-                    <div className="divide-y divide-[#F0E9DE]">
-                      {orders.map((ord) => (
-                        <div
-                          key={ord.id}
-                          className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
-                        >
-                          <div>
-                            <p className="text-sm font-medium">
-                              {ord.id} • {ord.customer} ({ord.phone})
-                            </p>
-                            <p className="text-xs text-[#7D7468]">
-                              {ord.product} ({ord.qty || 1} adet) • {ord.date} • {ord.method}
-                            </p>
-                            {ord.address && (
-                              <p className="text-xs text-[#5E564C] mt-0.5">
-                                Adres: {ord.address}
-                              </p>
-                            )}
-                          </div>
-                          <div className="flex items-center gap-3 self-end sm:self-center">
-                            <span className="text-sm font-semibold text-[#A8864B]">
-                              {Number(ord.amount).toLocaleString("tr-TR")} TL
-                            </span>
-                            <button
-                              type="button"
-                              onClick={() => toggleOrderStatus(ord.id)}
-                              className={`text-[11px] px-2.5 py-1 rounded-full font-medium cursor-pointer ${
-                                ord.status === "Onaylandı"
-                                  ? "bg-emerald-50 text-emerald-700"
-                                  : "bg-amber-50 text-amber-700"
-                              }`}
-                            >
-                              {ord.status}
-                            </button>
-                          </div>
+            {(tab === "revenue" || tab === "orders") && (
+              <div className="bg-white border border-[#EAE2D6] rounded-2xl p-6 space-y-4">
+                <h2 className="font-serif text-lg font-semibold">Sipariş &amp; Satış Kayıtları ({orders.length})</h2>
+                {orders.length === 0 ? (
+                  <p className="py-8 text-center text-sm text-[#7D7468]">Henüz sipariş yok.</p>
+                ) : (
+                  <div className="divide-y divide-[#F0E9DE]">
+                    {orders.map((o) => (
+                      <div key={o.id} className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                          <p className="text-sm font-medium">{o.id} • {o.customer} ({o.phone})</p>
+                          <p className="text-xs text-[#7D7468]">{o.product} ({o.qty || 1} adet) • {o.date} • {o.method}</p>
+                          {o.address && <p className="text-xs text-[#5E564C] mt-0.5">Adres: {o.address}</p>}
                         </div>
-                      ))}
-                    </div>
-                  )}
-                </div>
+                        <div className="flex items-center gap-3">
+                          <span className="text-sm font-semibold text-[#A8864B]">{Number(o.amount).toLocaleString("tr-TR")} TL</span>
+                          <button
+                            type="button"
+                            onClick={() => toggleOrder(o.id)}
+                            className={`text-xs px-3 py-1 rounded-full font-medium cursor-pointer ${
+                              o.status === "Onaylandı" ? "bg-emerald-50 text-emerald-700" : "bg-amber-50 text-amber-700"
+                            }`}
+                          >
+                            {o.status}
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
             )}
 
-            {activeTab === "products" && (
+            {tab === "products" && (
               <div className="grid lg:grid-cols-3 gap-6">
-                <form
-                  onSubmit={handleAddProduct}
-                  className="bg-white border border-[#EAE2D6] rounded-2xl p-6 space-y-4 h-fit"
-                >
+                <form onSubmit={addProduct} className="bg-white border border-[#EAE2D6] rounded-2xl p-6 space-y-3.5 h-fit">
                   <h2 className="font-serif text-lg font-semibold">Yeni Çanta Ekle</h2>
-                  <input
-                    type="text"
-                    placeholder="Model Adı (örn. VERDONA Luna)"
-                    value={newProduct.name}
-                    onChange={(e) => setNewProduct({ ...newProduct, name: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E4DBCE] text-sm"
-                  />
-                  <input
-                    type="text"
-                    placeholder="Renk / Detay"
-                    value={newProduct.color}
-                    onChange={(e) => setNewProduct({ ...newProduct, color: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E4DBCE] text-sm"
-                  />
-                  <div className="grid grid-cols-2 gap-3">
-                    <input
-                      type="number"
-                      placeholder="Fiyat (TL)"
-                      value={newProduct.price}
-                      onChange={(e) => setNewProduct({ ...newProduct, price: e.target.value })}
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E4DBCE] text-sm"
-                    />
-                    <input
-                      type="number"
-                      placeholder="Stok Adedi"
-                      value={newProduct.stock}
-                      onChange={(e) => setNewProduct({ ...newProduct, stock: e.target.value })}
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E4DBCE] text-sm"
-                    />
+                  <input type="text" placeholder="Model Adı" value={newProd.name} onChange={(e) => setNewProd({ ...newProd, name: e.target.value })} className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E4DBCE] text-sm" />
+                  <select value={newProd.category} onChange={(e) => setNewProd({ ...newProd, category: e.target.value })} className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E4DBCE] text-sm">
+                    <option value="Yeni Sezon">Yeni Sezon</option>
+                    <option value="Omuz Çantası">Omuz Çantası</option>
+                    <option value="El Çantası">El Çantası</option>
+                    <option value="Tote Çanta">Tote Çanta</option>
+                  </select>
+                  <input type="text" placeholder="Renk" value={newProd.color} onChange={(e) => setNewProd({ ...newProd, color: e.target.value })} className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E4DBCE] text-sm" />
+                  <div className="grid grid-cols-2 gap-2">
+                    <input type="number" placeholder="Fiyat (TL)" value={newProd.price} onChange={(e) => setNewProd({ ...newProd, price: e.target.value })} className="w-full px-3 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E4DBCE] text-sm" />
+                    <input type="number" placeholder="Stok" value={newProd.stock} onChange={(e) => setNewProd({ ...newProd, stock: e.target.value })} className="w-full px-3 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E4DBCE] text-sm" />
                   </div>
-
-                  <div className="space-y-2 pt-1">
-                    <label className="block text-xs font-medium text-[#6E665C]">
-                      Ürün Görseli Yükle
-                    </label>
-                    <label className="flex flex-col items-center justify-center w-full p-4 rounded-xl border border-dashed border-[#D2C3AB] bg-[#FAF8F5] hover:bg-[#F5EFE6] cursor-pointer transition text-center">
-                      <span className="text-xs font-medium text-[#1F1D1A]">
-                        {newProduct.fileName
-                          ? `Seçilen: ${newProduct.fileName}`
-                          : "Cihazdan Çanta Fotoğrafı Seç"}
-                      </span>
-                      <span className="text-[11px] text-[#7D7468] mt-0.5">
-                        PNG, JPG, WEBP desteklenir
-                      </span>
-                      <input
-                        type="file"
-                        accept="image/*"
-                        onChange={handleImageFileChange}
-                        className="hidden"
-                      />
-                    </label>
-                  </div>
-
-                  <input
-                    type="text"
-                    placeholder="veya Görsel Bağlantısı (URL) yapıştırın"
-                    value={newProduct.image.startsWith("data:") ? "" : newProduct.image}
-                    onChange={(e) =>
-                      setNewProduct({
-                        ...newProduct,
-                        image: e.target.value,
-                        fileName: "",
-                      })
-                    }
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E4DBCE] text-sm"
-                  />
-
-                  <div className="flex items-center gap-3 p-3 rounded-xl bg-[#FAF8F5] border border-[#EAE2D6]">
-                    <img
-                      src={newProduct.image || DEFAULT_BAG_IMAGE}
-                      alt="Ürün önizleme"
-                      className="w-16 h-16 rounded-lg object-contain bg-white border border-[#EAE2D6] p-1 shrink-0"
-                    />
-                    <div className="min-w-0 flex-1">
-                      <p className="text-xs font-medium text-[#1F1D1A]">Görsel Önizleme</p>
-                      <p className="text-[11px] text-[#7D7468] truncate">
-                        {newProduct.image
-                          ? newProduct.fileName || "Özel görsel seçildi"
-                          : "Varsayılan görsel kullanılacak"}
-                      </p>
-                    </div>
-                    {newProduct.image && (
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setNewProduct((prev) => ({ ...prev, image: "", fileName: "" }))
-                        }
-                        className="text-[11px] px-2 py-1 rounded bg-white border border-[#E2D9CB] text-rose-600 cursor-pointer shrink-0"
-                      >
-                        Kaldır
-                      </button>
-                    )}
-                  </div>
-
-                  <button
-                    type="submit"
-                    className="w-full py-2.5 rounded-xl bg-[#A8864B] hover:bg-[#93733D] text-white text-sm font-medium transition cursor-pointer"
-                  >
-                    Koleksiyona Ekle
+                  <label className="flex flex-col items-center justify-center w-full p-3 rounded-xl border border-dashed border-[#D2C3AB] bg-[#FAF8F5] cursor-pointer text-center">
+                    <span className="text-xs font-medium">{newProd.fileName || "Cihazdan Fotoğraf Seç"}</span>
+                    <input type="file" accept="image/*" onChange={handleFile} className="hidden" />
+                  </label>
+                  <input type="text" placeholder="veya Görsel Linki (URL)" value={newProd.image.startsWith("data:") ? "" : newProd.image} onChange={(e) => setNewProd({ ...newProd, image: e.target.value, fileName: "" })} className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E4DBCE] text-xs" />
+                  <button type="submit" className="w-full py-2.5 rounded-xl bg-[#A8864B] text-white text-sm font-medium cursor-pointer">
+                    Ürünü Kaydet
                   </button>
                 </form>
 
                 <div className="lg:col-span-2 bg-white border border-[#EAE2D6] rounded-2xl p-6 space-y-4">
-                  <h2 className="font-serif text-lg font-semibold">
-                    Mevcut Koleksiyon & Stok (Mağaza ile Senkron)
-                  </h2>
+                  <h2 className="font-serif text-lg font-semibold">Ürünler</h2>
                   <div className="divide-y divide-[#F0E9DE]">
-                    {products.map((item) => (
-                      <div
-                        key={item.id}
-                        className="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
-                      >
-                        <div className="flex items-center gap-4">
-                          <img
-                            src={item.image}
-                            alt={item.name}
-                            className="w-16 h-16 rounded-xl object-contain bg-[#FAF8F5] border border-[#EAE2D6] p-1"
-                          />
+                    {products.map((p) => (
+                      <div key={p.id} className="py-3.5 flex items-center justify-between gap-3">
+                        <div className="flex items-center gap-3">
+                          <img src={p.image} alt={p.name} className="w-14 h-14 rounded-xl object-contain bg-[#FAF8F5] border border-[#EAE2D6] p-1" />
                           <div>
-                            <h3 className="font-medium text-sm">{item.name}</h3>
-                            <p className="text-xs text-[#7D7468]">{item.color}</p>
-                            <p className="text-sm font-semibold text-[#A8864B] mt-0.5">
-                              {Number(item.price).toLocaleString("tr-TR")} TL
-                            </p>
+                            <p className="text-sm font-medium">{p.name}</p>
+                            <p className="text-xs text-[#A8864B] font-semibold">{Number(p.price).toLocaleString("tr-TR")} TL • Stok: {p.stock}</p>
                           </div>
                         </div>
-
-                        <div className="flex items-center gap-2.5 self-end sm:self-center">
-                          <span
-                            className={`text-xs px-2.5 py-1 rounded-full font-medium ${
-                              item.stock <= 2
-                                ? "bg-rose-50 text-rose-700 border border-rose-200"
-                                : "bg-emerald-50 text-emerald-700 border border-emerald-200"
-                            }`}
-                          >
-                            Stok: {item.stock}
-                          </span>
-                          <div className="flex items-center border border-[#E4DBCE] rounded-lg overflow-hidden">
-                            <button
-                              type="button"
-                              onClick={() => updateStock(item.id, -1)}
-                              className="px-3 py-1 bg-[#FAF8F5] hover:bg-[#EFE8DC] text-sm font-semibold cursor-pointer"
-                            >
-                              -
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => updateStock(item.id, 1)}
-                              className="px-3 py-1 bg-[#FAF8F5] hover:bg-[#EFE8DC] text-sm font-semibold border-l border-[#E4DBCE] cursor-pointer"
-                            >
-                              +
-                            </button>
-                          </div>
-                          <button
-                            type="button"
-                            onClick={() => deleteProduct(item.id)}
-                            className="text-xs px-2.5 py-1.5 rounded-lg bg-rose-50 text-rose-700 hover:bg-rose-100 cursor-pointer"
-                          >
-                            Sil
-                          </button>
+                        <div className="flex items-center gap-1.5">
+                          <button type="button" onClick={() => changeStock(p.id, -1)} className="px-2.5 py-1 rounded-lg border border-[#E4DBCE] text-xs font-bold cursor-pointer">-</button>
+                          <button type="button" onClick={() => changeStock(p.id, 1)} className="px-2.5 py-1 rounded-lg border border-[#E4DBCE] text-xs font-bold cursor-pointer">+</button>
+                          <button type="button" onClick={() => removeProduct(p.id)} className="text-xs px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 cursor-pointer">Sil</button>
                         </div>
                       </div>
                     ))}
@@ -786,406 +473,61 @@
               </div>
             )}
 
-            {activeTab === "users" && (
-              <div className="grid lg:grid-cols-3 gap-6">
-                <form
-                  onSubmit={handleAddUser}
-                  className="bg-white border border-[#EAE2D6] rounded-2xl p-6 space-y-4 h-fit"
-                >
-                  <h2 className="font-serif text-lg font-semibold">Yeni Üye Ekle</h2>
-                  <input
-                    type="text"
-                    placeholder="Ad Soyad"
-                    value={newUser.name}
-                    onChange={(e) => setNewUser({ ...newUser, name: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E4DBCE] text-sm"
-                  />
-                  <input
-                    type="text"
-                    placeholder="Telefon (05XX XXX XX XX)"
-                    value={newUser.phone}
-                    onChange={(e) => setNewUser({ ...newUser, phone: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E4DBCE] text-sm"
-                  />
-                  <input
-                    type="text"
-                    placeholder="Not (örn. VIP, Özel İndirim)"
-                    value={newUser.note}
-                    onChange={(e) => setNewUser({ ...newUser, note: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E4DBCE] text-sm"
-                  />
-                  <label className="flex items-center justify-between text-sm pt-1">
-                    <span>Telefon Numarası Onaylı</span>
-                    <input
-                      type="checkbox"
-                      checked={newUser.verified}
-                      onChange={(e) => setNewUser({ ...newUser, verified: e.target.checked })}
-                      className="w-4 h-4 accent-[#A8864B]"
-                    />
-                  </label>
-                  <button
-                    type="submit"
-                    className="w-full py-2.5 rounded-xl bg-[#A8864B] hover:bg-[#93733D] text-white text-sm font-medium transition cursor-pointer"
-                  >
-                    Üyeyi Kaydet
-                  </button>
-                </form>
-
-                <div className="lg:col-span-2 bg-white border border-[#EAE2D6] rounded-2xl p-6 space-y-5">
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                    <h2 className="font-serif text-lg font-semibold">
-                      Üyeler ({filteredUsers.length})
-                    </h2>
-                    <div className="flex flex-wrap gap-1.5">
-                      {[
-                        { key: "all", label: "Tümü" },
-                        { key: "verified", label: "Onaylı Tel" },
-                        { key: "unverified", label: "Onaysız" },
-                        { key: "suspended", label: "Askıda" },
-                      ].map((f) => (
-                        <button
-                          type="button"
-                          key={f.key}
-                          onClick={() => setUserFilter(f.key)}
-                          className={`text-xs px-2.5 py-1 rounded-lg border cursor-pointer ${
-                            userFilter === f.key
-                              ? "bg-[#1F1D1A] text-white border-[#1F1D1A]"
-                              : "bg-[#FAF8F5] text-[#6E665C] border-[#E4DBCE]"
-                          }`}
-                        >
-                          {f.label}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-
-                  <form onSubmit={handleSearchUsers} className="flex gap-2">
-                    <input
-                      type="text"
-                      value={userSearchText}
-                      onChange={(e) => {
-                        setUserSearchText(e.target.value);
-                        if (e.target.value === "") setAppliedUserSearch("");
-                      }}
-                      placeholder="Üye adı, telefon, adres veya not ile ara..."
-                      className="flex-1 px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E4DBCE] focus:outline-none focus:border-[#A8864B] text-sm"
-                    />
-                    <button
-                      type="submit"
-                      className="px-4 py-2.5 rounded-xl bg-[#1F1D1A] hover:bg-[#34302B] text-white text-xs sm:text-sm font-medium transition cursor-pointer shrink-0"
-                    >
-                      Ara
-                    </button>
-                    {(userSearchText || appliedUserSearch || userFilter !== "all") && (
-                      <button
-                        type="button"
-                        onClick={handleClearUserSearch}
-                        className="px-3 py-2.5 rounded-xl bg-[#FAF8F5] hover:bg-[#EFE8DC] border border-[#E4DBCE] text-xs font-medium text-[#6E665C] cursor-pointer shrink-0"
-                      >
-                        Sıfırla
-                      </button>
-                    )}
-                  </form>
-
-                  <div className="divide-y divide-[#F0E9DE]">
-                    {filteredUsers.length === 0 ? (
-                      <p className="py-8 text-center text-sm text-[#7D7468]">
-                        Kayıtlı üye bulunamadı.
-                      </p>
-                    ) : (
-                      filteredUsers.map((u) => {
-                        const formattedAddr = formatMemberAddress(u);
-                        return (
-                          <div
-                            key={u.id}
-                            className="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
-                          >
-                            <div>
-                              <div className="flex items-center gap-2 flex-wrap">
-                                <p className="font-medium text-sm">{u.name}</p>
-                                <span
-                                  className={`text-[11px] px-2 py-0.5 rounded-full font-medium ${
-                                    u.verified
-                                      ? "bg-emerald-50 text-emerald-700"
-                                      : "bg-amber-50 text-amber-700"
-                                  }`}
-                                >
-                                  {u.verified ? "Telefon Onaylı" : "Tel Onaysız"}
-                                </span>
-                                {!u.active && (
-                                  <span className="text-[11px] px-2 py-0.5 rounded-full font-medium bg-rose-50 text-rose-700">
-                                    Hesap Askıda
-                                  </span>
-                                )}
-                              </div>
-                              <p className="text-xs text-[#7D7468] mt-0.5">
-                                {u.phone} • {u.orders} Ürün Siparişi
-                                {u.note ? ` • ${u.note}` : ""}
-                              </p>
-                              {formattedAddr && (
-                                <p className="text-xs text-[#5E564C] mt-0.5">
-                                  Adres: {formattedAddr}
-                                </p>
-                              )}
-                            </div>
-
-                            <div className="flex items-center gap-2 flex-wrap">
-                              <button
-                                type="button"
-                                onClick={() => toggleUserVerify(u.id)}
-                                className="text-xs px-2.5 py-1.5 rounded-lg border border-[#E2D9CB] hover:bg-[#FAF8F5] cursor-pointer"
-                              >
-                                {u.verified ? "Onayı Kaldır" : "Telefonu Onayla"}
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => toggleUserActive(u.id)}
-                                className="text-xs px-2.5 py-1.5 rounded-lg border border-[#E2D9CB] hover:bg-[#FAF8F5] cursor-pointer"
-                              >
-                                {u.active ? "Askıya Al" : "Aktif Et"}
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => deleteUser(u.id)}
-                                className="text-xs px-2.5 py-1.5 rounded-lg bg-rose-50 text-rose-700 hover:bg-rose-100 cursor-pointer"
-                              >
-                                Sil
-                              </button>
-                            </div>
-                          </div>
-                        );
-                      })
-                    )}
-                  </div>
+            {tab === "users" && (
+              <div className="bg-white border border-[#EAE2D6] rounded-2xl p-6 space-y-4">
+                <div className="flex items-center justify-between gap-2">
+                  <h2 className="font-serif text-lg font-semibold">Üyeler ({filteredUsers.length})</h2>
+                  <input type="text" value={userSearch} onChange={(e) => setUserSearch(e.target.value)} placeholder="Ara..." className="px-3.5 py-2 rounded-xl bg-[#FAF8F5] border border-[#E4DBCE] text-xs" />
                 </div>
-              </div>
-            )}
-
-            {activeTab === "orders" && (
-              <div className="bg-white border border-[#EAE2D6] rounded-2xl p-6 overflow-x-auto">
-                <h2 className="font-serif text-lg font-semibold mb-4">Sipariş & Ödeme Akışı</h2>
-                {orders.length === 0 ? (
-                  <p className="py-8 text-center text-sm text-[#7D7468]">
-                    Henüz mağazadan gelen sipariş bulunmuyor.
-                  </p>
-                ) : (
-                  <table className="w-full text-left text-sm">
-                    <thead>
-                      <tr className="border-b border-[#EAE2D6] text-xs uppercase text-[#7D7468]">
-                        <th className="py-3 pr-4">Sipariş No</th>
-                        <th className="py-3 pr-4">Müşteri & Adres</th>
-                        <th className="py-3 pr-4">Ürün</th>
-                        <th className="py-3 pr-4">Tutar / Yöntem</th>
-                        <th className="py-3 pr-4">Durum</th>
-                        <th className="py-3 text-right">İşlem</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-[#F2ECE2]">
-                      {orders.map((order) => (
-                        <tr key={order.id}>
-                          <td className="py-3.5 pr-4 font-medium">{order.id}</td>
-                          <td className="py-3.5 pr-4">
-                            <div className="font-medium">{order.customer}</div>
-                            <div className="text-xs text-[#7D7468]">{order.phone}</div>
-                            {order.address && (
-                              <div className="text-xs text-[#5E564C] max-w-xs mt-0.5">
-                                {order.address}
-                              </div>
-                            )}
-                          </td>
-                          <td className="py-3.5 pr-4">
-                            {order.product} ({order.qty || 1} adet)
-                          </td>
-                          <td className="py-3.5 pr-4">
-                            <div className="font-semibold">
-                              {Number(order.amount).toLocaleString("tr-TR")} TL
-                            </div>
-                            <div className="text-xs text-[#8C7A5B]">{order.method}</div>
-                          </td>
-                          <td className="py-3.5 pr-4">
-                            <span
-                              className={`text-xs px-2.5 py-1 rounded-full font-medium ${
-                                order.status === "Onaylandı"
-                                  ? "bg-emerald-50 text-emerald-700"
-                                  : "bg-amber-50 text-amber-700"
-                              }`}
-                            >
-                              {order.status}
-                            </span>
-                          </td>
-                          <td className="py-3.5 text-right">
-                            <button
-                              type="button"
-                              onClick={() => toggleOrderStatus(order.id)}
-                              className="text-xs px-3 py-1.5 rounded-lg border border-[#DFD3C1] hover:bg-[#FAF8F5] cursor-pointer"
-                            >
-                              {order.status === "Onaylandı" ? "Beklemeye Al" : "Ödemeyi Onayla"}
-                            </button>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                )}
-              </div>
-            )}
-
-            {activeTab === "coupons" && (
-              <div className="grid lg:grid-cols-3 gap-6">
-                <form
-                  onSubmit={handleAddCoupon}
-                  className="bg-white border border-[#EAE2D6] rounded-2xl p-6 space-y-4 h-fit"
-                >
-                  <h2 className="font-serif text-lg font-semibold">Özel Kupon Oluştur</h2>
-                  <input
-                    type="text"
-                    placeholder="Kupon Kodu (örn. VIP20)"
-                    value={newCoupon.code}
-                    onChange={(e) => setNewCoupon({ ...newCoupon, code: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E4DBCE] text-sm uppercase"
-                  />
-                  <input
-                    type="text"
-                    placeholder="İndirim (örn. %20 veya 300 TL)"
-                    value={newCoupon.discount}
-                    onChange={(e) => setNewCoupon({ ...newCoupon, discount: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E4DBCE] text-sm"
-                  />
-                  <input
-                    type="text"
-                    placeholder="Kime Özel (boşsa tümü)"
-                    value={newCoupon.assignedTo}
-                    onChange={(e) => setNewCoupon({ ...newCoupon, assignedTo: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E4DBCE] text-sm"
-                  />
-                  <button
-                    type="submit"
-                    className="w-full py-2.5 rounded-xl bg-[#1F1D1A] text-white text-sm font-medium cursor-pointer"
-                  >
-                    Kuponu Tanımla
-                  </button>
-                </form>
-
-                <div className="lg:col-span-2 bg-white border border-[#EAE2D6] rounded-2xl p-6 space-y-3">
-                  <h2 className="font-serif text-lg font-semibold">Tanımlı Kuponlar</h2>
-                  {coupons.length === 0 ? (
-                    <p className="py-6 text-sm text-[#7D7468]">Henüz tanımlı kupon yok.</p>
-                  ) : (
-                    coupons.map((coupon) => (
-                      <div
-                        key={coupon.id}
-                        className="p-4 rounded-xl bg-[#FAF8F5] border border-[#EAE2D6] flex items-center justify-between"
-                      >
-                        <div>
-                          <span className="font-mono font-semibold text-sm text-[#A8864B]">
-                            {coupon.code}
-                          </span>
-                          <span className="ml-2 text-xs px-2 py-0.5 rounded bg-white border border-[#E4DBCE]">
-                            {coupon.discount}
-                          </span>
-                          <p className="text-xs text-[#7D7468] mt-1">
-                            Tanımlı Kişi: {coupon.assignedTo}
-                          </p>
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() => toggleCouponActive(coupon.id)}
-                          className={`text-xs px-3 py-1.5 rounded-lg font-medium cursor-pointer ${
-                            coupon.active
-                              ? "bg-emerald-100 text-emerald-800"
-                              : "bg-stone-200 text-stone-600"
-                          }`}
-                        >
-                          {coupon.active ? "Aktif" : "Pasif"}
-                        </button>
+                <div className="divide-y divide-[#F0E9DE]">
+                  {filteredUsers.map((u) => (
+                    <div key={u.id} className="py-3 flex items-center justify-between gap-3">
+                      <div>
+                        <p className="text-sm font-medium">{u.name} • {u.phone}</p>
+                        {formatAddress(u) && <p className="text-xs text-[#5E564C]">{formatAddress(u)}</p>}
                       </div>
-                    ))
-                  )}
+                      <button type="button" onClick={() => saveUsers(users.filter((x) => x.id !== u.id))} className="text-xs px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 cursor-pointer">
+                        Sil
+                      </button>
+                    </div>
+                  ))}
                 </div>
               </div>
             )}
 
-            {activeTab === "settings" && (
-              <div className="max-w-xl bg-white border border-[#EAE2D6] rounded-2xl p-6 space-y-4">
-                <h2 className="font-serif text-lg font-semibold">IBAN & Ödeme Yöntemi Ayarları</h2>
-                <div>
-                  <label className="block text-xs text-[#7D7468] mb-1">Banka Adı</label>
-                  <input
-                    type="text"
-                    value={paymentSettings.bankName}
-                    onChange={(e) =>
-                      setPaymentSettings({ ...paymentSettings, bankName: e.target.value })
-                    }
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E4DBCE] text-sm"
-                  />
+            {tab === "coupons" && (
+              <div className="grid lg:grid-cols-3 gap-6">
+                <form onSubmit={addCoupon} className="bg-white border border-[#EAE2D6] rounded-2xl p-6 space-y-3 h-fit">
+                  <h2 className="font-serif text-lg font-semibold">Yeni Kupon</h2>
+                  <input type="text" placeholder="Kod (örn. VIP20)" value={newCoupon.code} onChange={(e) => setNewCoupon({ ...newCoupon, code: e.target.value })} className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E4DBCE] text-sm uppercase" />
+                  <input type="text" placeholder="İndirim (örn. %20 veya 250 TL)" value={newCoupon.discount} onChange={(e) => setNewCoupon({ ...newCoupon, discount: e.target.value })} className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E4DBCE] text-sm" />
+                  <button type="submit" className="w-full py-2.5 rounded-xl bg-[#1A1816] text-white text-sm font-medium cursor-pointer">Ekle</button>
+                </form>
+                <div className="lg:col-span-2 bg-white border border-[#EAE2D6] rounded-2xl p-6 space-y-2.5">
+                  {coupons.map((c) => (
+                    <div key={c.id} className="p-3.5 rounded-xl bg-[#FAF8F5] border border-[#EAE2D6] flex items-center justify-between">
+                      <span className="font-mono font-bold text-sm">{c.code} ({c.discount})</span>
+                      <button type="button" onClick={() => toggleCoupon(c.id)} className="text-xs px-3 py-1 rounded-lg bg-white border border-[#E4DBCE] cursor-pointer">
+                        {c.active ? "Aktif" : "Pasif"}
+                      </button>
+                    </div>
+                  ))}
                 </div>
-                <div>
-                  <label className="block text-xs text-[#7D7468] mb-1">Alıcı Ad Soyad</label>
-                  <input
-                    type="text"
-                    value={paymentSettings.accountHolder}
-                    onChange={(e) =>
-                      setPaymentSettings({ ...paymentSettings, accountHolder: e.target.value })
-                    }
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E4DBCE] text-sm"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs text-[#7D7468] mb-1">IBAN Numarası</label>
-                  <input
-                    type="text"
-                    value={paymentSettings.iban}
-                    onChange={(e) =>
-                      setPaymentSettings({ ...paymentSettings, iban: e.target.value })
-                    }
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E4DBCE] text-sm font-mono"
-                  />
-                </div>
+              </div>
+            )}
 
-                <div className="flex items-center justify-between pt-2">
-                  <span className="text-sm">Kredi Kartı ile Ödeme</span>
-                  <input
-                    type="checkbox"
-                    checked={paymentSettings.cardPaymentActive}
-                    onChange={(e) =>
-                      setPaymentSettings({
-                        ...paymentSettings,
-                        cardPaymentActive: e.target.checked,
-                      })
-                    }
-                    className="w-4 h-4 accent-[#A8864B]"
-                  />
-                </div>
-                <div className="flex items-center justify-between">
-                  <span className="text-sm">IBAN Havale / EFT ile Ödeme</span>
-                  <input
-                    type="checkbox"
-                    checked={paymentSettings.ibanPaymentActive}
-                    onChange={(e) =>
-                      setPaymentSettings({
-                        ...paymentSettings,
-                        ibanPaymentActive: e.target.checked,
-                      })
-                    }
-                    className="w-4 h-4 accent-[#A8864B]"
-                  />
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSavedNotice(true);
-                    setTimeout(() => setSavedNotice(false), 2500);
-                  }}
-                  className="w-full py-2.5 rounded-xl bg-[#1F1D1A] text-white text-sm font-medium mt-2 cursor-pointer"
-                >
-                  Ayarları Kaydet
+            {tab === "settings" && (
+              <div className="bg-white border border-[#EAE2D6] rounded-2xl p-6 space-y-4 max-w-2xl">
+                <h2 className="font-serif text-lg font-semibold">Vitrin &amp; IBAN Ayarları</h2>
+                <input type="text" value={vitrin.title} onChange={(e) => setVitrin({ ...vitrin, title: e.target.value })} placeholder="Vitrin Başlığı" className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E4DBCE] text-sm" />
+                <input type="text" value={vitrin.bannerImage} onChange={(e) => setVitrin({ ...vitrin, bannerImage: e.target.value })} placeholder="Vitrin Görsel URL" className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E4DBCE] text-xs" />
+                <input type="text" value={payment.bankName} onChange={(e) => setPayment({ ...payment, bankName: e.target.value })} placeholder="Banka Adı" className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E4DBCE] text-sm" />
+                <input type="text" value={payment.accountHolder} onChange={(e) => setPayment({ ...payment, accountHolder: e.target.value })} placeholder="Alıcı Ad Soyad" className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E4DBCE] text-sm" />
+                <input type="text" value={payment.iban} onChange={(e) => setPayment({ ...payment, iban: e.target.value })} placeholder="IBAN" className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E4DBCE] text-sm font-mono" />
+                <button type="button" onClick={publishSettings} className="w-full py-3 rounded-xl bg-[#1A1816] text-white text-sm font-medium cursor-pointer">
+                  Kaydet ve Yayınla
                 </button>
-                {savedNotice && (
-                  <p className="text-xs text-emerald-700 text-center font-medium">
-                    Ödeme ayarları güncellendi.
-                  </p>
-                )}
+                {notice && <p className="text-xs text-emerald-700 font-medium text-center">{notice}</p>}
               </div>
             )}
           </main>
@@ -1193,8 +535,7 @@
       );
     }
 
-    const root = ReactDOM.createRoot(document.getElementById("root"));
-    root.render(<VerdonaAdminPanel/>);
+    ReactDOM.createRoot(document.getElementById("root")).render(<VerdonaAdmin />);
   </script>
 </body>
 </html>
