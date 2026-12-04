@@ -5,172 +5,214 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>VERDONA — Zarif Çanta Koleksiyonu</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
-    @keyframes floatSoft {
-      0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-5px); }
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
     }
-    .animate-float-soft {
-      animation: floatSoft 4.5s ease-in-out infinite;
+    .font-serif-brand {
+      font-family: 'Cormorant Garamond', serif;
     }
     .bag-card {
-      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease, border-color 0.28s ease;
+      transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
     }
     .bag-card:hover {
-      transform: translateY(-5px);
-      box-shadow: 0 20px 42px -18px rgba(31, 29, 26, 0.16);
+      transform: translateY(-4px);
+      box-shadow: 0 18px 34px -18px rgba(26, 24, 22, 0.2);
       border-color: #C5A467;
     }
-    /* Tescil belgesi sabit rozeti bildirim kutusuyla çakışmasın diye konum ayarı */
     #belgecontainer {
       z-index: 25;
     }
   </style>
 </head>
-<body class="bg-[#FAF8F5] text-[#1F1D1A] font-sans antialiased selection:bg-[#EBDCC3] selection:text-[#1F1D1A]">
+<body class="bg-[#FAF8F5] text-[#1A1816] antialiased selection:bg-[#E8D8BC] selection:text-[#1A1816]">
+
+  <div class="bg-[#1A1816] text-[#F5EFE6] text-xs py-2 px-4">
+    <div class="max-w-7xl mx-auto flex items-center justify-between gap-3 overflow-x-auto whitespace-nowrap">
+      <span>✦ 2.500 TL ve Üzeri Kargo Ücretsiz</span>
+      <span class="hidden sm:inline">✦ Kredi Kartı &amp; IBAN Havale/EFT</span>
+      <span id="cloudStatusBadge" class="text-[11px] px-2.5 py-0.5 rounded-full bg-white/10 text-[#DFC086]">
+        Bulut Senkron Aktif
+      </span>
+    </div>
+  </div>
 
   <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-[#EAE2D6]">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
-      <a href="#" class="flex items-center gap-2.5 shrink-0">
-        <div class="w-9 h-9 rounded-xl bg-[#F6F1E9] border border-[#DFD2BE] flex items-center justify-center font-serif font-semibold text-[#A8864B] animate-float-soft">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 sm:h-20 flex items-center justify-between gap-3">
+      <a href="#" onclick="filterCategory('Tümü')" class="flex items-center gap-2.5 shrink-0">
+        <div class="w-9 h-9 rounded-xl bg-[#1A1816] text-[#DFC086] flex items-center justify-center font-serif-brand text-2xl font-bold">
           V
         </div>
-        <span class="font-serif text-lg sm:text-xl font-semibold tracking-[0.2em] text-[#1F1D1A]">
+        <span class="font-serif-brand text-xl sm:text-2xl font-bold tracking-[0.2em] text-[#1A1816]">
           VERDONA
         </span>
       </a>
 
+      <nav class="hidden lg:flex items-center gap-6 text-xs font-semibold uppercase tracking-wider text-[#5E564C]">
+        <button type="button" onclick="filterCategory('Tümü')" class="hover:text-[#A8864B] cursor-pointer">Tümü</button>
+        <button type="button" onclick="filterCategory('Yeni Sezon')" class="hover:text-[#A8864B] cursor-pointer">Yeni Sezon</button>
+        <button type="button" onclick="filterCategory('Omuz Çantası')" class="hover:text-[#A8864B] cursor-pointer">Omuz Çantası</button>
+        <button type="button" onclick="filterCategory('El Çantası')" class="hover:text-[#A8864B] cursor-pointer">El Çantası</button>
+        <button type="button" onclick="filterCategory('Tote Çanta')" class="hover:text-[#A8864B] cursor-pointer">Tote Çanta</button>
+      </nav>
+
       <div class="flex items-center gap-2">
-        <div id="memberHeaderArea" class="flex items-center gap-2"></div>
+        <input
+          id="searchInput"
+          type="text"
+          oninput="handleSearch(this.value)"
+          placeholder="Çanta ara..."
+          class="hidden md:block w-44 px-3.5 py-2 rounded-full bg-[#FAF8F5] border border-[#E4DBCE] text-xs focus:outline-none focus:border-[#A8864B]"
+        />
+
+        <div id="memberHeaderArea" class="flex items-center gap-1.5"></div>
+
         <a
           href="/admin.html"
-          class="hidden md:inline-flex text-xs px-3 py-2 rounded-xl border border-[#E6DDD0] bg-[#FAF8F5] hover:border-[#C5A467] text-[#6E665C] hover:text-[#1F1D1A] transition"
+          class="hidden md:inline-flex text-xs px-3 py-2 rounded-full border border-[#E6DDD0] bg-[#FAF8F5] hover:border-[#A8864B] text-[#6E665C] hover:text-[#1A1816]"
         >
           Admin
         </a>
+
         <button
           type="button"
           onclick="openCartDrawer()"
-          class="relative inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#1F1D1A] hover:bg-[#34302B] text-[#FAF8F5] text-xs sm:text-sm font-medium transition cursor-pointer"
+          class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#1A1816] hover:bg-[#322E2A] text-white text-xs font-semibold cursor-pointer"
         >
           <span>Sepetim</span>
-          <span
-            id="cartCountBadge"
-            class="px-2 py-0.5 rounded-full bg-[#C5A467] text-[#1F1D1A] text-xs font-semibold"
-          >
+          <span id="cartCountBadge" class="px-2 py-0.5 rounded-full bg-[#DFC086] text-[#1A1816] text-[11px] font-bold">
             0
           </span>
         </button>
       </div>
     </div>
+
+    <div class="lg:hidden border-t border-[#F0E9DE] px-4 py-2 flex items-center gap-4 overflow-x-auto whitespace-nowrap text-xs font-medium text-[#5E564C]">
+      <button type="button" onclick="filterCategory('Tümü')">Tümü</button>
+      <button type="button" onclick="filterCategory('Yeni Sezon')">Yeni Sezon</button>
+      <button type="button" onclick="filterCategory('Omuz Çantası')">Omuz Çantası</button>
+      <button type="button" onclick="filterCategory('El Çantası')">El Çantası</button>
+      <button type="button" onclick="filterCategory('Tote Çanta')">Tote Çanta</button>
+    </div>
   </header>
 
   <div
     id="toastBanner"
-    class="fixed bottom-20 right-5 z-50 hidden items-center gap-3 bg-[#1F1D1A] text-white px-4 py-3 rounded-2xl shadow-xl text-xs sm:text-sm"
+    class="fixed bottom-20 right-5 z-50 hidden items-center gap-3 bg-[#1A1816] text-white px-4 py-3 rounded-2xl shadow-xl text-xs sm:text-sm"
   >
     <span id="toastText">Ürün sepete eklendi.</span>
-    <button
-      type="button"
-      onclick="openCartDrawer()"
-      class="underline text-[#D9B878] font-medium cursor-pointer"
-    >
+    <button type="button" onclick="openCartDrawer()" class="underline text-[#DFC086] font-semibold cursor-pointer">
       Sepeti Gör
     </button>
   </div>
 
-  <section class="max-w-7xl mx-auto px-4 sm:px-6 pt-8 pb-6">
-    <div class="bg-gradient-to-br from-white via-[#FCF9F3] to-[#F3EAD9] border border-[#E8DEC8] rounded-3xl p-6 sm:p-10 flex flex-col md:flex-row items-center justify-between gap-6">
-      <div class="max-w-xl space-y-2.5 text-center md:text-left">
-        <p class="text-xs uppercase tracking-[0.35em] text-[#A8864B] font-semibold">
-          VERDONA KOLEKSİYON
-        </p>
-        <h1 class="font-serif text-3xl sm:text-4xl lg:text-5xl font-semibold leading-tight text-[#1F1D1A]">
-          Zarif Çizgiler, Seçkin Çanta Tasarımları
-        </h1>
-        <p class="text-sm sm:text-base text-[#6E665C]">
-          Üyelik hesabınızla giriş yapın, çantalarınızı sepete ekleyin ve Kredi Kartı veya IBAN ile güvenle sipariş oluşturun.
-        </p>
+  <section class="relative overflow-hidden bg-[#1A1816] text-white">
+    <div class="relative min-h-[380px] sm:min-h-[460px] flex items-center">
+      <img
+        id="heroBannerImage"
+        src="https://images.unsplash.com/photo-1584917865442-de89df76afd3?w=1600&q=85"
+        alt="VERDONA Koleksiyon"
+        class="absolute inset-0 w-full h-full object-cover opacity-50"
+      />
+      <div class="absolute inset-0 bg-gradient-to-r from-[#141210]/90 via-[#141210]/55 to-transparent"></div>
+      <div class="relative max-w-7xl mx-auto px-4 sm:px-6 py-12 w-full">
+        <div class="max-w-xl space-y-4">
+          <span id="heroBadgeText" class="inline-block text-[11px] uppercase tracking-[0.3em] px-3 py-1 rounded-full bg-white/10 border border-white/20 text-[#DFC086] font-semibold">
+            VERDONA KOLEKSİYON
+          </span>
+          <h1 id="heroTitleText" class="font-serif-brand text-4xl sm:text-6xl font-bold leading-tight">
+            Zarif Çizgiler, Seçkin Çanta Tasarımları
+          </h1>
+          <p id="heroSubtitleText" class="text-sm sm:text-base text-stone-200">
+            Üyelik hesabınızla giriş yapın, çantalarınızı sepete ekleyin ve Kredi Kartı veya IBAN ile güvenle sipariş oluşturun.
+          </p>
+          <div class="pt-2 flex flex-wrap gap-3">
+            <a href="#koleksiyon" class="px-6 py-3 rounded-full bg-white text-[#1A1816] hover:bg-[#DFC086] text-xs sm:text-sm font-bold transition">
+              Alışverişe Başla
+            </a>
+            <button type="button" onclick="openAuthModal('register')" class="px-5 py-3 rounded-full border border-white/30 bg-white/10 hover:bg-white/20 text-white text-xs sm:text-sm font-medium cursor-pointer">
+              Üye Ol / Giriş
+            </button>
+          </div>
+        </div>
       </div>
-      <a
-        href="#koleksiyon"
-        class="px-6 py-3.5 rounded-2xl bg-[#1F1D1A] hover:bg-[#34302B] text-white text-sm font-medium transition shrink-0"
-      >
-        Çantaları Keşfet
-      </a>
     </div>
   </section>
 
-  <main id="koleksiyon" class="max-w-7xl mx-auto px-4 sm:px-6 pb-16">
-    <div class="mb-6">
-      <h2 class="font-serif text-2xl font-semibold text-[#1F1D1A]">Çanta Koleksiyonu</h2>
-      <p class="text-xs sm:text-sm text-[#7D7468]">
-        Stoklar yönetim paneliyle canlı senkron çalışır.
-      </p>
+  <main id="koleksiyon" class="max-w-7xl mx-auto px-4 sm:px-6 py-12 space-y-6">
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-[#EAE2D6] pb-4">
+      <div>
+        <p class="text-xs uppercase tracking-[0.3em] text-[#A8864B] font-semibold">VERDONA</p>
+        <h2 id="collectionTitle" class="font-serif-brand text-3xl sm:text-4xl font-bold mt-1">Çanta Koleksiyonu</h2>
+      </div>
+      <select
+        id="sortSelect"
+        onchange="renderProducts()"
+        class="px-3.5 py-2 rounded-xl bg-white border border-[#E4DBCE] text-xs font-medium text-[#4E473F] cursor-pointer w-fit"
+      >
+        <option value="featured">Önerilen Sıralama</option>
+        <option value="price-asc">Fiyat: Düşükten Yükseğe</option>
+        <option value="price-desc">Fiyat: Yüksekten Düşüğe</option>
+      </select>
     </div>
-    <div id="productsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+
+    <div id="productsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"></div>
   </main>
 
   <!-- Sepet Çekmecesi -->
-  <div
-    id="cartDrawerOverlay"
-    onclick="closeCartDrawer()"
-    class="fixed inset-0 z-40 hidden bg-black/40 backdrop-blur-xs"
-  ></div>
+  <div id="cartDrawerOverlay" onclick="closeCartDrawer()" class="fixed inset-0 z-40 hidden bg-black/45"></div>
   <aside
     id="cartDrawer"
     class="fixed top-0 right-0 z-50 h-full w-full max-w-md bg-white border-l border-[#EAE2D6] shadow-2xl translate-x-full transition-transform duration-300 flex flex-col justify-between p-6"
   >
-    <div class="space-y-5 overflow-y-auto pr-1">
+    <div class="space-y-4 overflow-y-auto pr-1">
       <div class="flex items-center justify-between border-b border-[#EFE8DC] pb-4">
         <div>
-          <p class="text-[11px] uppercase tracking-[0.25em] text-[#A8864B] font-semibold">VERDONA</p>
-          <h3 class="font-serif text-xl font-semibold">Alışveriş Sepetim</h3>
+          <p class="text-[10px] uppercase tracking-[0.28em] text-[#A8864B] font-bold">VERDONA</p>
+          <h3 class="font-serif-brand text-2xl font-bold">Alışveriş Sepetim</h3>
         </div>
-        <button
-          type="button"
-          onclick="closeCartDrawer()"
-          class="w-9 h-9 rounded-full bg-[#FAF8F5] border border-[#E4DBCE] text-sm font-semibold hover:bg-[#EFE8DC] cursor-pointer"
-        >
+        <button type="button" onclick="closeCartDrawer()" class="w-9 h-9 rounded-full bg-[#FAF8F5] border border-[#E4DBCE] text-sm font-bold cursor-pointer">
           ✕
         </button>
       </div>
+
+      <div class="p-3 rounded-2xl bg-[#FAF8F5] border border-[#EAE2D6] space-y-1.5">
+        <p id="freeShippingText" class="text-xs font-medium text-[#4E473F]">2.500 TL üzeri kargo ücretsiz!</p>
+        <div class="w-full h-1.5 rounded-full bg-[#E8DFD1] overflow-hidden">
+          <div id="freeShippingBar" class="h-full bg-[#A8864B] transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+
       <div id="drawerCartItems" class="space-y-3"></div>
     </div>
 
-    <div class="border-t border-[#EFE8DC] pt-4 space-y-4 bg-white">
-      <div class="flex items-center justify-between">
-        <span class="text-sm text-[#6E665C]">Ara Toplam</span>
-        <span id="drawerCartTotal" class="font-serif text-xl font-semibold text-[#A8864B]">0 TL</span>
+    <div class="border-t border-[#EFE8DC] pt-4 space-y-3 bg-white">
+      <div class="flex items-center justify-between text-xs text-[#7D7468]">
+        <span>Kargo</span>
+        <span id="drawerShippingText" class="font-semibold text-[#1A1816]">0 TL</span>
       </div>
-      <button
-        type="button"
-        onclick="proceedToCheckout()"
-        class="w-full py-3.5 rounded-xl bg-[#1F1D1A] hover:bg-[#34302B] text-white text-sm font-medium transition cursor-pointer"
-      >
+      <div class="flex items-center justify-between">
+        <span class="text-sm font-medium text-[#6E665C]">Toplam</span>
+        <span id="drawerCartTotal" class="font-serif-brand text-2xl font-bold text-[#A8864B]">0 TL</span>
+      </div>
+      <button type="button" onclick="proceedToCheckout()" class="w-full py-3.5 rounded-xl bg-[#1A1816] hover:bg-[#322E2A] text-white text-sm font-semibold cursor-pointer">
         Siparişi Tamamla
       </button>
     </div>
   </aside>
 
-  <!-- Üyelik / Giriş Modalı -->
-  <div
-    id="authModal"
-    class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-xs p-4"
-  >
+  <!-- Üyelik Modalı -->
+  <div id="authModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/55 p-4">
     <div class="bg-white border border-[#E8E0D4] rounded-3xl max-w-xl w-full max-h-[92vh] overflow-y-auto p-6 sm:p-8 shadow-2xl space-y-5">
       <div class="flex items-center justify-between border-b border-[#EFE8DC] pb-4">
         <div>
-          <p class="text-[11px] uppercase tracking-[0.28em] text-[#A8864B] font-semibold">
-            VERDONA ÜYELİK
-          </p>
-          <h3 class="font-serif text-2xl font-semibold">Üye Girişi / Kayıt Ol</h3>
+          <p class="text-[11px] uppercase tracking-[0.28em] text-[#A8864B] font-bold">VERDONA ÜYELİK</p>
+          <h3 class="font-serif-brand text-2xl font-bold">Üye Girişi / Kayıt Ol</h3>
         </div>
-        <button
-          type="button"
-          onclick="closeAuthModal()"
-          class="w-9 h-9 rounded-full bg-[#FAF8F5] border border-[#E4DBCE] text-sm font-semibold hover:bg-[#EFE8DC] cursor-pointer"
-        >
+        <button type="button" onclick="closeAuthModal()" class="w-9 h-9 rounded-full bg-[#FAF8F5] border border-[#E4DBCE] text-sm font-bold cursor-pointer">
           ✕
         </button>
       </div>
@@ -180,20 +222,10 @@
       </p>
 
       <div class="grid grid-cols-2 gap-2 bg-[#FAF8F5] p-1.5 rounded-2xl border border-[#EAE2D6]">
-        <button
-          type="button"
-          id="tabRegisterBtn"
-          onclick="switchAuthTab('register')"
-          class="py-2 rounded-xl text-xs sm:text-sm font-medium bg-[#1F1D1A] text-white cursor-pointer"
-        >
+        <button type="button" id="tabRegisterBtn" onclick="switchAuthTab('register')" class="py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[#1A1816] text-white cursor-pointer">
           Yeni Üye Kaydı
         </button>
-        <button
-          type="button"
-          id="tabLoginBtn"
-          onclick="switchAuthTab('login')"
-          class="py-2 rounded-xl text-xs sm:text-sm font-medium text-[#6E665C] cursor-pointer"
-        >
+        <button type="button" id="tabLoginBtn" onclick="switchAuthTab('login')" class="py-2 rounded-xl text-xs sm:text-sm font-semibold text-[#6E665C] cursor-pointer">
           Kayıtlı Üye Girişi
         </button>
       </div>
@@ -201,93 +233,40 @@
       <form id="registerForm" onsubmit="handleMemberRegister(event)" class="space-y-3.5">
         <div>
           <label class="block text-xs font-medium text-[#6E665C] mb-1">Ad Soyad *</label>
-          <input
-            id="regName"
-            type="text"
-            required
-            placeholder="Örn. Ayşe Yılmaz"
-            class="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E4DBCE] text-sm"
-          />
+          <input id="regName" type="text" required placeholder="Örn. Ayşe Yılmaz" class="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E4DBCE] text-sm" />
         </div>
-
         <div>
           <label class="block text-xs font-medium text-[#6E665C] mb-1">Cep Telefonu (05XX XXX XX XX) *</label>
-          <input
-            id="regPhone"
-            type="tel"
-            required
-            placeholder="0532 123 45 67"
-            class="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E4DBCE] text-sm font-mono"
-          />
+          <input id="regPhone" type="tel" required placeholder="0532 123 45 67" class="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E4DBCE] text-sm font-mono" />
         </div>
-
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-medium text-[#6E665C] mb-1">İl Seçin *</label>
-            <select
-              id="regCity"
-              onchange="onLocationChange('reg', 'city')"
-              class="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E4DBCE] text-sm cursor-pointer"
-            ></select>
+            <select id="regCity" onchange="onLocationChange('reg', 'city')" class="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E4DBCE] text-sm cursor-pointer"></select>
           </div>
           <div>
             <label class="block text-xs font-medium text-[#6E665C] mb-1">İlçe Seçin *</label>
-            <select
-              id="regDistrict"
-              onchange="onLocationChange('reg', 'district')"
-              class="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E4DBCE] text-sm cursor-pointer"
-            ></select>
+            <select id="regDistrict" onchange="onLocationChange('reg', 'district')" class="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E4DBCE] text-sm cursor-pointer"></select>
           </div>
         </div>
-
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-medium text-[#6E665C] mb-1">Mahalle Seçin *</label>
-            <select
-              id="regNeighborhood"
-              onchange="onLocationChange('reg', 'neighborhood')"
-              class="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E4DBCE] text-sm cursor-pointer"
-            ></select>
-            <input
-              id="regNeighborhoodCustom"
-              type="text"
-              placeholder="Mahalle adı yazın"
-              class="hidden mt-2 w-full px-3.5 py-2 rounded-xl bg-white border border-[#E4DBCE] text-sm"
-            />
+            <select id="regNeighborhood" onchange="onLocationChange('reg', 'neighborhood')" class="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E4DBCE] text-sm cursor-pointer"></select>
+            <input id="regNeighborhoodCustom" type="text" placeholder="Mahalle adı yazın" class="hidden mt-2 w-full px-3.5 py-2 rounded-xl bg-white border border-[#E4DBCE] text-sm" />
           </div>
           <div>
             <label class="block text-xs font-medium text-[#6E665C] mb-1">Cadde / Sokak Seçin *</label>
-            <select
-              id="regStreet"
-              onchange="onLocationChange('reg', 'street')"
-              class="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E4DBCE] text-sm cursor-pointer"
-            ></select>
-            <input
-              id="regStreetCustom"
-              type="text"
-              placeholder="Cadde veya sokak yazın"
-              class="hidden mt-2 w-full px-3.5 py-2 rounded-xl bg-white border border-[#E4DBCE] text-sm"
-            />
+            <select id="regStreet" onchange="onLocationChange('reg', 'street')" class="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E4DBCE] text-sm cursor-pointer"></select>
+            <input id="regStreetCustom" type="text" placeholder="Cadde veya sokak yazın" class="hidden mt-2 w-full px-3.5 py-2 rounded-xl bg-white border border-[#E4DBCE] text-sm" />
           </div>
         </div>
-
         <div>
           <label class="block text-xs font-medium text-[#6E665C] mb-1">Açık Adres (Bina No, Daire, Tarif) *</label>
-          <textarea
-            id="regAddress"
-            rows="2"
-            required
-            placeholder="Örn. No: 14, Kat: 3, Daire: 7, Beyaz Kapı..."
-            class="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E4DBCE] text-sm"
-          ></textarea>
+          <textarea id="regAddress" rows="2" required placeholder="Örn. No: 14, Kat: 3, Daire: 7..." class="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E4DBCE] text-sm"></textarea>
         </div>
-
         <p id="authErrorMsg" class="hidden text-xs text-rose-600 font-medium"></p>
-
-        <button
-          type="submit"
-          class="w-full py-3.5 rounded-xl bg-[#A8864B] hover:bg-[#93733D] text-white text-sm font-medium transition cursor-pointer"
-        >
+        <button type="submit" class="w-full py-3.5 rounded-xl bg-[#A8864B] hover:bg-[#93733D] text-white text-sm font-semibold cursor-pointer">
           Üyeliği Tamamla ve Devam Et
         </button>
       </form>
@@ -295,19 +274,10 @@
       <form id="loginMemberForm" onsubmit="handleMemberLogin(event)" class="hidden space-y-3.5">
         <div>
           <label class="block text-xs font-medium text-[#6E665C] mb-1">Kayıtlı Cep Telefonunuz *</label>
-          <input
-            id="loginPhone"
-            type="tel"
-            required
-            placeholder="0532 123 45 67"
-            class="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E4DBCE] text-sm font-mono"
-          />
+          <input id="loginPhone" type="tel" required placeholder="0532 123 45 67" class="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E4DBCE] text-sm font-mono" />
         </div>
         <p id="loginMemberErrorMsg" class="hidden text-xs text-rose-600 font-medium"></p>
-        <button
-          type="submit"
-          class="w-full py-3.5 rounded-xl bg-[#1F1D1A] hover:bg-[#34302B] text-white text-sm font-medium transition cursor-pointer"
-        >
+        <button type="submit" class="w-full py-3.5 rounded-xl bg-[#1A1816] hover:bg-[#322E2A] text-white text-sm font-semibold cursor-pointer">
           Giriş Yap
         </button>
       </form>
@@ -315,181 +285,102 @@
   </div>
 
   <!-- Ödeme & Teslimat Modalı -->
-  <div
-    id="checkoutModal"
-    class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-xs p-4"
-  >
-    <div class="bg-white border border-[#E8E0D4] rounded-3xl max-w-2xl w-full max-h-[92vh] overflow-y-auto p-6 sm:p-8 shadow-2xl space-y-6">
+  <div id="checkoutModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/55 p-4">
+    <div class="bg-white border border-[#E8E0D4] rounded-3xl max-w-2xl w-full max-h-[92vh] overflow-y-auto p-6 sm:p-8 shadow-2xl space-y-5">
       <div class="flex items-center justify-between border-b border-[#EFE8DC] pb-4">
         <div>
-          <p class="text-[11px] uppercase tracking-[0.28em] text-[#A8864B] font-semibold">
-            VERDONA ÖDEME
-          </p>
-          <h3 class="font-serif text-2xl font-semibold">Teslimat &amp; Ödeme</h3>
+          <p class="text-[11px] uppercase tracking-[0.28em] text-[#A8864B] font-bold">VERDONA ÖDEME</p>
+          <h3 class="font-serif-brand text-2xl font-bold">Teslimat &amp; Ödeme</h3>
         </div>
-        <button
-          type="button"
-          onclick="closeCheckoutModal()"
-          class="w-9 h-9 rounded-full bg-[#FAF8F5] border border-[#E4DBCE] text-sm font-semibold hover:bg-[#EFE8DC] cursor-pointer"
-        >
+        <button type="button" onclick="closeCheckoutModal()" class="w-9 h-9 rounded-full bg-[#FAF8F5] border border-[#E4DBCE] text-sm font-bold cursor-pointer">
           ✕
         </button>
       </div>
 
-      <div id="checkoutCartList" class="space-y-2.5"></div>
+      <div id="checkoutCartList" class="space-y-2"></div>
+
+      <div class="flex gap-2">
+        <input id="couponCodeInput" type="text" placeholder="Kupon kodu (örn. VIP20)" class="flex-1 px-3.5 py-2 rounded-xl bg-[#FAF8F5] border border-[#E4DBCE] text-xs uppercase font-mono" />
+        <button type="button" onclick="applyCoupon()" class="px-4 py-2 rounded-xl bg-[#1A1816] text-white text-xs font-semibold cursor-pointer">
+          Uygula
+        </button>
+      </div>
+      <p id="couponMsg" class="hidden text-xs font-medium"></p>
 
       <div class="flex items-center justify-between bg-[#FAF8F5] border border-[#EAE2D6] rounded-2xl px-4 py-3">
         <span class="text-sm font-medium text-[#6E665C]">Ödenecek Toplam Tutar</span>
-        <span id="checkoutTotalText" class="font-serif text-xl font-semibold text-[#A8864B]">0 TL</span>
+        <span id="checkoutTotalText" class="font-serif-brand text-2xl font-bold text-[#A8864B]">0 TL</span>
       </div>
 
-      <form id="orderForm" onsubmit="submitVerdonaOrder(event)" class="space-y-4">
+      <form id="orderForm" onsubmit="submitOrder(event)" class="space-y-4">
         <div class="grid sm:grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-medium text-[#6E665C] mb-1">Ad Soyad *</label>
-            <input
-              id="orderCustomerName"
-              type="text"
-              required
-              class="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E4DBCE] text-sm"
-            />
+            <input id="orderCustomerName" type="text" required class="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E4DBCE] text-sm" />
           </div>
           <div>
             <label class="block text-xs font-medium text-[#6E665C] mb-1">Telefon (05XX XXX XX XX) *</label>
-            <input
-              id="orderCustomerPhone"
-              type="tel"
-              required
-              class="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E4DBCE] text-sm font-mono"
-            />
+            <input id="orderCustomerPhone" type="tel" required class="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E4DBCE] text-sm font-mono" />
           </div>
         </div>
 
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-medium text-[#6E665C] mb-1">İl Seçin *</label>
-            <select
-              id="orderCity"
-              onchange="onLocationChange('order', 'city')"
-              class="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E4DBCE] text-sm cursor-pointer"
-            ></select>
+            <select id="orderCity" onchange="onLocationChange('order', 'city')" class="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E4DBCE] text-sm cursor-pointer"></select>
           </div>
           <div>
             <label class="block text-xs font-medium text-[#6E665C] mb-1">İlçe Seçin *</label>
-            <select
-              id="orderDistrict"
-              onchange="onLocationChange('order', 'district')"
-              class="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E4DBCE] text-sm cursor-pointer"
-            ></select>
+            <select id="orderDistrict" onchange="onLocationChange('order', 'district')" class="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E4DBCE] text-sm cursor-pointer"></select>
           </div>
         </div>
 
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-medium text-[#6E665C] mb-1">Mahalle Seçin *</label>
-            <select
-              id="orderNeighborhood"
-              onchange="onLocationChange('order', 'neighborhood')"
-              class="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E4DBCE] text-sm cursor-pointer"
-            ></select>
-            <input
-              id="orderNeighborhoodCustom"
-              type="text"
-              placeholder="Mahalle adı yazın"
-              class="hidden mt-2 w-full px-3.5 py-2 rounded-xl bg-white border border-[#E4DBCE] text-sm"
-            />
+            <select id="orderNeighborhood" onchange="onLocationChange('order', 'neighborhood')" class="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E4DBCE] text-sm cursor-pointer"></select>
+            <input id="orderNeighborhoodCustom" type="text" placeholder="Mahalle adı yazın" class="hidden mt-2 w-full px-3.5 py-2 rounded-xl bg-white border border-[#E4DBCE] text-sm" />
           </div>
           <div>
             <label class="block text-xs font-medium text-[#6E665C] mb-1">Cadde / Sokak Seçin *</label>
-            <select
-              id="orderStreet"
-              onchange="onLocationChange('order', 'street')"
-              class="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E4DBCE] text-sm cursor-pointer"
-            ></select>
-            <input
-              id="orderStreetCustom"
-              type="text"
-              placeholder="Cadde veya sokak yazın"
-              class="hidden mt-2 w-full px-3.5 py-2 rounded-xl bg-white border border-[#E4DBCE] text-sm"
-            />
+            <select id="orderStreet" onchange="onLocationChange('order', 'street')" class="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E4DBCE] text-sm cursor-pointer"></select>
+            <input id="orderStreetCustom" type="text" placeholder="Cadde veya sokak yazın" class="hidden mt-2 w-full px-3.5 py-2 rounded-xl bg-white border border-[#E4DBCE] text-sm" />
           </div>
         </div>
 
         <div>
           <label class="block text-xs font-medium text-[#6E665C] mb-1">Açık Adres (Bina No, Daire, Tarif) *</label>
-          <textarea
-            id="orderAddress"
-            rows="2"
-            required
-            placeholder="Örn. No: 14, Kat: 3, Daire: 7..."
-            class="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E4DBCE] text-sm"
-          ></textarea>
+          <textarea id="orderAddress" rows="2" required placeholder="Örn. No: 14, Kat: 3, Daire: 7..." class="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#E4DBCE] text-sm"></textarea>
         </div>
 
         <div class="space-y-2">
           <label class="block text-xs font-medium text-[#6E665C]">Ödeme Yöntemi</label>
           <div class="grid grid-cols-2 gap-3">
-            <button
-              type="button"
-              id="btnMethodCard"
-              onclick="selectPaymentMethod('Kredi Kartı')"
-              class="py-3 px-4 rounded-xl border text-xs sm:text-sm font-medium transition cursor-pointer bg-[#1F1D1A] text-white border-[#1F1D1A]"
-            >
+            <button type="button" id="btnMethodCard" onclick="selectPaymentMethod('Kredi Kartı')" class="py-3 px-4 rounded-xl border text-xs sm:text-sm font-semibold cursor-pointer bg-[#1A1816] text-white border-[#1A1816]">
               Kredi Kartı
             </button>
-            <button
-              type="button"
-              id="btnMethodIban"
-              onclick="selectPaymentMethod('IBAN Havale')"
-              class="py-3 px-4 rounded-xl border text-xs sm:text-sm font-medium transition cursor-pointer bg-[#FAF8F5] text-[#1F1D1A] border-[#E4DBCE]"
-            >
+            <button type="button" id="btnMethodIban" onclick="selectPaymentMethod('IBAN Havale')" class="py-3 px-4 rounded-xl border text-xs sm:text-sm font-semibold cursor-pointer bg-[#FAF8F5] text-[#1A1816] border-[#E4DBCE]">
               IBAN Havale / EFT
             </button>
           </div>
         </div>
 
         <div id="cardFieldsBox" class="p-4 rounded-2xl bg-[#FAF8F5] border border-[#EAE2D6] space-y-3">
-          <p class="text-xs font-semibold text-[#1F1D1A]">Kredi Kartı Bilgileri</p>
-          <input
-            id="cardNumberInput"
-            type="text"
-            placeholder="Kart Numarası (16 hane)"
-            class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#E4DBCE] text-sm font-mono"
-          />
+          <p class="text-xs font-semibold text-[#1A1816]">Kredi Kartı Bilgileri</p>
+          <input id="cardNumberInput" type="text" maxlength="19" placeholder="Kart Numarası (16 hane)" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#E4DBCE] text-sm font-mono" />
           <div class="grid grid-cols-2 gap-3">
-            <input
-              id="cardExpiryInput"
-              type="text"
-              placeholder="SKT (AA/YY)"
-              class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#E4DBCE] text-sm font-mono"
-            />
-            <input
-              id="cardCvvInput"
-              type="text"
-              placeholder="CVV (3-4 hane)"
-              class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#E4DBCE] text-sm font-mono"
-            />
+            <input id="cardExpiryInput" type="text" maxlength="5" placeholder="SKT (AA/YY)" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#E4DBCE] text-sm font-mono" />
+            <input id="cardCvvInput" type="text" maxlength="4" placeholder="CVV (3-4 hane)" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#E4DBCE] text-sm font-mono" />
           </div>
         </div>
 
-        <div
-          id="ibanFieldsBox"
-          class="hidden p-4 rounded-2xl bg-[#FBF7F0] border border-[#DFD0B5] space-y-2 text-sm"
-        >
-          <p class="text-xs font-semibold uppercase tracking-wider text-[#9A7940]">
-            Havale / EFT Hesap Bilgileri
-          </p>
+        <div id="ibanFieldsBox" class="hidden p-4 rounded-2xl bg-[#FBF7F0] border border-[#DFD0B5] space-y-2 text-sm">
+          <p class="text-xs font-semibold uppercase tracking-wider text-[#9A7940]">Havale / EFT Hesap Bilgileri</p>
           <p><span class="text-[#7D7468]">Banka:</span> <strong id="ibanBankText">Ziraat Bankası</strong></p>
           <p><span class="text-[#7D7468]">Alıcı:</span> <strong id="ibanHolderText">Harun Bektaşoğlu</strong></p>
           <div class="flex items-center justify-between gap-2 bg-white border border-[#E4DBCE] rounded-xl px-3 py-2">
-            <span id="ibanNumberText" class="font-mono text-xs sm:text-sm select-all">
-              TR00 0000 0000 0000 0000 0000 00
-            </span>
-            <button
-              type="button"
-              onclick="copyIbanNumber()"
-              class="text-xs px-2.5 py-1 rounded-lg bg-[#F5EFE6] text-[#9A7940] font-medium hover:bg-[#EAE0CE] cursor-pointer shrink-0"
-            >
+            <span id="ibanNumberText" class="font-mono text-xs sm:text-sm select-all">TR00 0000 0000 0000 0000 0000 00</span>
+            <button type="button" onclick="copyIban()" class="text-xs px-2.5 py-1 rounded-lg bg-[#F5EFE6] text-[#9A7940] font-semibold cursor-pointer">
               Kopyala
             </button>
           </div>
@@ -497,10 +388,7 @@
 
         <p id="orderErrorMsg" class="hidden text-xs text-rose-600 font-medium"></p>
 
-        <button
-          type="submit"
-          class="w-full py-3.5 rounded-xl bg-[#A8864B] hover:bg-[#93733D] text-white text-sm font-medium transition cursor-pointer"
-        >
+        <button type="submit" id="submitOrderBtn" class="w-full py-3.5 rounded-xl bg-[#A8864B] hover:bg-[#93733D] text-white text-sm font-semibold cursor-pointer">
           Siparişi Onayla ve Bitir
         </button>
 
@@ -513,6 +401,18 @@
   <div id="belgecontainer"><div id="oatb" onmouseover="gst()" onmouseout="gz()" token='05423445a4b1c6c40de4976d8b75ce61' styleType='bl' imgsize='small' position='fixed'></div><script type="text/javascript">(function(){var ga=document.createElement("script"); ga.type = "text/javascript"; ga.async = true; ga.src = ("https:"==document.location.protocol?"https://":"http://")+"www.turkticaret.net/siberhosting/js/tescilbelge.js";var s=document.getElementsByTagName("script")[0];s.parentNode.insertBefore(ga,s);})();</script></div>
 
   <script>
+    const FIREBASE_DB_URL = "https://verdona-c6925-default-rtdb.firebaseio.com";
+
+    const STORAGE_KEYS = {
+      PRODUCTS: "verdona_shared_products_v3",
+      ORDERS: "verdona_shared_orders_v3",
+      USERS: "verdona_shared_users_v3",
+      COUPONS: "verdona_shared_coupons_v3",
+      PAYMENT: "verdona_shared_payment_v3",
+      VITRIN: "verdona_shared_vitrin_v3",
+      CURRENT_USER: "verdona_current_member_v3",
+    };
+
     const TR_ADDRESS_DATA = {
       "İstanbul": {
         "Kadıköy": {
@@ -581,42 +481,38 @@
       }
     };
 
-    const STORAGE_KEYS = {
-      PRODUCTS: "verdona_shared_products_v2",
-      ORDERS: "verdona_shared_orders_v2",
-      USERS: "verdona_shared_users_v2",
-      COUPONS: "verdona_shared_coupons_v2",
-      PAYMENT: "verdona_shared_payment_v2",
-      CURRENT_USER: "verdona_current_member_v2",
-    };
-
-    const DEFAULT_BAG_IMAGE =
-      "https://images.unsplash.com/photo-1584917865442-de89df76afd3?w=300&q=80";
+    const DEFAULT_BAG_IMAGE = "https://images.unsplash.com/photo-1584917865442-de89df76afd3?w=600&q=85";
 
     const DEFAULT_PRODUCTS = [
       {
         id: 1,
         name: "VERDONA Milano Kapitone Omuz Çantası",
+        category: "Omuz Çantası",
+        badge: "Yeni Sezon",
         color: "Ekru / Altın Zincir",
         price: 2450,
         stock: 8,
-        image: "https://images.unsplash.com/photo-1584917865442-de89df76afd3?w=300&q=80",
+        image: "https://images.unsplash.com/photo-1584917865442-de89df76afd3?w=600&q=85",
       },
       {
         id: 2,
         name: "VERDONA Aura Mini El Çantası",
+        category: "El Çantası",
+        badge: "Çok Satan",
         color: "Vizon",
         price: 2190,
         stock: 4,
-        image: "https://images.unsplash.com/photo-1591561954557-26941169b49e?w=300&q=80",
+        image: "https://images.unsplash.com/photo-1591561954557-26941169b49e?w=600&q=85",
       },
       {
         id: 3,
         name: "VERDONA Noir Klasik Tote",
+        category: "Tote Çanta",
+        badge: "Sınırlı Stok",
         color: "Siyah",
         price: 2790,
         stock: 2,
-        image: "https://images.unsplash.com/photo-1548036328-c9fa89d128fa?w=300&q=80",
+        image: "https://images.unsplash.com/photo-1548036328-c9fa89d128fa?w=600&q=85",
       },
     ];
 
@@ -626,11 +522,128 @@
       iban: "TR00 0000 0000 0000 0000 0000 00",
       cardPaymentActive: true,
       ibanPaymentActive: true,
+      freeShippingThreshold: 2500,
+      shippingFee: 79,
     };
 
+    const DEFAULT_VITRIN = {
+      badge: "VERDONA KOLEKSİYON",
+      title: "Zarif Çizgiler, Seçkin Çanta Tasarımları",
+      subtitle: "Üyelik hesabınızla giriş yapın, çantalarınızı sepete ekleyin ve Kredi Kartı veya IBAN ile güvenle sipariş oluşturun.",
+      bannerImage: "https://images.unsplash.com/photo-1584917865442-de89df76afd3?w=1600&q=85",
+    };
+
+    let stateProducts = [...DEFAULT_PRODUCTS];
+    let stateOrders = [];
+    let stateUsers = [];
+    let stateCoupons = [];
+    let statePayment = { ...DEFAULT_PAYMENT };
+    let stateVitrin = { ...DEFAULT_VITRIN };
+
     let cart = [];
+    let activeCategory = "Tümü";
+    let searchText = "";
+    let appliedCoupon = null;
     let selectedPaymentMethod = "Kredi Kartı";
     let toastTimer = null;
+
+    function getDbBase() {
+      return (FIREBASE_DB_URL || "").trim().replace(/\/+$/, "");
+    }
+
+    async function cloudGet(node) {
+      const base = getDbBase();
+      if (!base) return null;
+      try {
+        const res = await fetch(`${base}/${node}.json`, { cache: "no-store" });
+        if (!res.ok) return null;
+        return await res.json();
+      } catch {
+        return null;
+      }
+    }
+
+    async function cloudPut(node, value) {
+      const base = getDbBase();
+      if (!base) return;
+      try {
+        await fetch(`${base}/${node}.json`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(value),
+        });
+      } catch (e) {
+        console.warn("Firebase kayıt hatası:", e);
+      }
+    }
+
+    function readLocal(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch {
+        return fallback;
+      }
+    }
+
+    function writeLocal(key, val) {
+      localStorage.setItem(key, JSON.stringify(val));
+    }
+
+    async function syncStore() {
+      const [cProd, cOrd, cUsr, cCoup, cPay, cVit] = await Promise.all([
+        cloudGet("products"),
+        cloudGet("orders"),
+        cloudGet("users"),
+        cloudGet("coupons"),
+        cloudGet("payment"),
+        cloudGet("vitrin"),
+      ]);
+
+      if (Array.isArray(cProd) && cProd.length) {
+        stateProducts = cProd;
+        writeLocal(STORAGE_KEYS.PRODUCTS, stateProducts);
+      } else {
+        stateProducts = readLocal(STORAGE_KEYS.PRODUCTS, DEFAULT_PRODUCTS);
+        await cloudPut("products", stateProducts);
+      }
+
+      stateOrders = Array.isArray(cOrd) ? cOrd : readLocal(STORAGE_KEYS.ORDERS, []);
+      writeLocal(STORAGE_KEYS.ORDERS, stateOrders);
+
+      stateUsers = Array.isArray(cUsr) ? cUsr : readLocal(STORAGE_KEYS.USERS, []);
+      writeLocal(STORAGE_KEYS.USERS, stateUsers);
+
+      stateCoupons = Array.isArray(cCoup) ? cCoup : readLocal(STORAGE_KEYS.COUPONS, []);
+      writeLocal(STORAGE_KEYS.COUPONS, stateCoupons);
+
+      statePayment = cPay && typeof cPay === "object" ? { ...DEFAULT_PAYMENT, ...cPay } : { ...DEFAULT_PAYMENT, ...readLocal(STORAGE_KEYS.PAYMENT, DEFAULT_PAYMENT) };
+      stateVitrin = cVit && typeof cVit === "object" ? { ...DEFAULT_VITRIN, ...cVit } : { ...DEFAULT_VITRIN, ...readLocal(STORAGE_KEYS.VITRIN, DEFAULT_VITRIN) };
+
+      applyVitrin();
+      renderProducts();
+      updateCartUI();
+      syncPaymentUI();
+    }
+
+    function applyVitrin() {
+      document.getElementById("heroBadgeText").textContent = stateVitrin.badge || DEFAULT_VITRIN.badge;
+      document.getElementById("heroTitleText").textContent = stateVitrin.title || DEFAULT_VITRIN.title;
+      document.getElementById("heroSubtitleText").textContent = stateVitrin.subtitle || DEFAULT_VITRIN.subtitle;
+      document.getElementById("heroBannerImage").src = stateVitrin.bannerImage || DEFAULT_VITRIN.bannerImage;
+    }
+
+    function filterCategory(cat) {
+      activeCategory = cat;
+      document.getElementById("collectionTitle").textContent = cat === "Tümü" ? "Çanta Koleksiyonu" : cat;
+      renderProducts();
+      document.getElementById("koleksiyon")?.scrollIntoView({ behavior: "smooth" });
+    }
+
+    function handleSearch(val) {
+      searchText = (val || "").trim().toLowerCase();
+      renderProducts();
+    }
 
     function populateLocationSelectors(prefix, selected = {}) {
       const citySelect = document.getElementById(`${prefix}City`);
@@ -642,31 +655,18 @@
 
       const cities = Object.keys(TR_ADDRESS_DATA);
       const activeCity = selected.city && TR_ADDRESS_DATA[selected.city] ? selected.city : cities[0];
-
-      citySelect.innerHTML = cities
-        .map((c) => `<option value="${c}" ${c === activeCity ? "selected" : ""}>${c}</option>`)
-        .join("");
+      citySelect.innerHTML = cities.map((c) => `<option value="${c}" ${c === activeCity ? "selected" : ""}>${c}</option>`).join("");
 
       const districts = Object.keys(TR_ADDRESS_DATA[activeCity]);
-      const activeDistrict =
-        selected.district && TR_ADDRESS_DATA[activeCity][selected.district]
-          ? selected.district
-          : districts[0];
-
-      districtSelect.innerHTML = districts
-        .map((d) => `<option value="${d}" ${d === activeDistrict ? "selected" : ""}>${d}</option>`)
-        .join("");
+      const activeDistrict = selected.district && TR_ADDRESS_DATA[activeCity][selected.district] ? selected.district : districts[0];
+      districtSelect.innerHTML = districts.map((d) => `<option value="${d}" ${d === activeDistrict ? "selected" : ""}>${d}</option>`).join("");
 
       const neighborhoods = Object.keys(TR_ADDRESS_DATA[activeCity][activeDistrict]);
-      const hasPresetNeigh = selected.neighborhood && neighborhoods.includes(selected.neighborhood);
-      const activeNeigh = hasPresetNeigh ? selected.neighborhood : neighborhoods[0];
+      const hasNeigh = selected.neighborhood && neighborhoods.includes(selected.neighborhood);
+      const activeNeigh = hasNeigh ? selected.neighborhood : neighborhoods[0];
+      neighSelect.innerHTML = neighborhoods.map((n) => `<option value="${n}" ${n === activeNeigh ? "selected" : ""}>${n}</option>`).join("") + `<option value="__CUSTOM__">Diğer (Elle Yaz)</option>`;
 
-      neighSelect.innerHTML =
-        neighborhoods
-          .map((n) => `<option value="${n}" ${n === activeNeigh ? "selected" : ""}>${n}</option>`)
-          .join("") + `<option value="__CUSTOM__">Diğer (Elle Yaz)</option>`;
-
-      if (selected.neighborhood && !hasPresetNeigh) {
+      if (selected.neighborhood && !hasNeigh) {
         neighSelect.value = "__CUSTOM__";
         neighCustom.classList.remove("hidden");
         neighCustom.value = selected.neighborhood;
@@ -675,19 +675,12 @@
         neighCustom.value = "";
       }
 
-      const streets =
-        neighSelect.value !== "__CUSTOM__"
-          ? TR_ADDRESS_DATA[activeCity][activeDistrict][neighSelect.value] || []
-          : [];
-      const hasPresetStreet = selected.street && streets.includes(selected.street);
-      const activeStreet = hasPresetStreet ? selected.street : streets[0] || "";
+      const streets = neighSelect.value !== "__CUSTOM__" ? TR_ADDRESS_DATA[activeCity][activeDistrict][neighSelect.value] || [] : [];
+      const hasStreet = selected.street && streets.includes(selected.street);
+      const activeStreet = hasStreet ? selected.street : streets[0] || "";
+      streetSelect.innerHTML = streets.map((s) => `<option value="${s}" ${s === activeStreet ? "selected" : ""}>${s}</option>`).join("") + `<option value="__CUSTOM__">Diğer (Elle Yaz)</option>`;
 
-      streetSelect.innerHTML =
-        streets
-          .map((s) => `<option value="${s}" ${s === activeStreet ? "selected" : ""}>${s}</option>`)
-          .join("") + `<option value="__CUSTOM__">Diğer (Elle Yaz)</option>`;
-
-      if (selected.street && !hasPresetStreet) {
+      if (selected.street && !hasStreet) {
         streetSelect.value = "__CUSTOM__";
         streetCustom.classList.remove("hidden");
         streetCustom.value = selected.street;
@@ -706,7 +699,6 @@
       const streetCustom = document.getElementById(`${prefix}StreetCustom`);
 
       const city = citySelect.value;
-
       if (level === "city") {
         const districts = Object.keys(TR_ADDRESS_DATA[city]);
         districtSelect.innerHTML = districts.map((d) => `<option value="${d}">${d}</option>`).join("");
@@ -715,12 +707,9 @@
       }
 
       const district = districtSelect.value;
-
       if (level === "district") {
         const neighborhoods = Object.keys(TR_ADDRESS_DATA[city][district]);
-        neighSelect.innerHTML =
-          neighborhoods.map((n) => `<option value="${n}">${n}</option>`).join("") +
-          `<option value="__CUSTOM__">Diğer (Elle Yaz)</option>`;
+        neighSelect.innerHTML = neighborhoods.map((n) => `<option value="${n}">${n}</option>`).join("") + `<option value="__CUSTOM__">Diğer (Elle Yaz)</option>`;
         neighCustom.classList.add("hidden");
         neighCustom.value = "";
         onLocationChange(prefix, "neighborhood");
@@ -737,9 +726,7 @@
           neighCustom.classList.add("hidden");
           neighCustom.value = "";
           const streets = TR_ADDRESS_DATA[city][district][neighSelect.value] || [];
-          streetSelect.innerHTML =
-            streets.map((s) => `<option value="${s}">${s}</option>`).join("") +
-            `<option value="__CUSTOM__">Diğer (Elle Yaz)</option>`;
+          streetSelect.innerHTML = streets.map((s) => `<option value="${s}">${s}</option>`).join("") + `<option value="__CUSTOM__">Diğer (Elle Yaz)</option>`;
           streetCustom.classList.add("hidden");
           streetCustom.value = "";
         }
@@ -747,9 +734,8 @@
       }
 
       if (level === "street") {
-        if (streetSelect.value === "__CUSTOM__") {
-          streetCustom.classList.remove("hidden");
-        } else {
+        if (streetSelect.value === "__CUSTOM__") streetCustom.classList.remove("hidden");
+        else {
           streetCustom.classList.add("hidden");
           streetCustom.value = "";
         }
@@ -763,27 +749,23 @@
       const neighCustom = document.getElementById(`${prefix}NeighborhoodCustom`);
       const streetSelect = document.getElementById(`${prefix}Street`);
       const streetCustom = document.getElementById(`${prefix}StreetCustom`);
-
-      const neighborhood =
-        neighSelect.value === "__CUSTOM__" ? neighCustom.value.trim() : neighSelect.value;
-      const street =
-        streetSelect.value === "__CUSTOM__" ? streetCustom.value.trim() : streetSelect.value;
-
-      return { city, district, neighborhood, street };
+      return {
+        city,
+        district,
+        neighborhood: neighSelect.value === "__CUSTOM__" ? neighCustom.value.trim() : neighSelect.value,
+        street: streetSelect.value === "__CUSTOM__" ? streetCustom.value.trim() : streetSelect.value,
+      };
     }
 
-    function normalizeTrPhone(rawPhone) {
-      let digits = String(rawPhone || "").replace(/\D/g, "");
-      if (digits.startsWith("90") && digits.length === 12) {
-        digits = digits.slice(2);
-      } else if (digits.length === 10 && digits.startsWith("5")) {
-        digits = "0" + digits;
-      }
-      return digits;
+    function normalizeTrPhone(raw) {
+      let d = String(raw || "").replace(/\D/g, "");
+      if (d.startsWith("90") && d.length === 12) d = d.slice(2);
+      else if (d.length === 10 && d.startsWith("5")) d = "0" + d;
+      return d;
     }
 
-    function isValidTrPhone(rawPhone) {
-      return /^05\d{9}$/.test(normalizeTrPhone(rawPhone));
+    function isValidTrPhone(raw) {
+      return /^05\d{9}$/.test(normalizeTrPhone(raw));
     }
 
     function formatTrPhone(phone) {
@@ -793,75 +775,36 @@
     }
 
     function getCurrentMember() {
-      try {
-        return JSON.parse(localStorage.getItem(STORAGE_KEYS.CURRENT_USER) || "null");
-      } catch {
-        return null;
-      }
+      return readLocal(STORAGE_KEYS.CURRENT_USER, null);
     }
 
     function setCurrentMember(member) {
-      if (member) {
-        localStorage.setItem(STORAGE_KEYS.CURRENT_USER, JSON.stringify(member));
-      } else {
-        localStorage.removeItem(STORAGE_KEYS.CURRENT_USER);
-      }
+      if (member) writeLocal(STORAGE_KEYS.CURRENT_USER, member);
+      else localStorage.removeItem(STORAGE_KEYS.CURRENT_USER);
       renderMemberHeader();
     }
 
-    function getSharedUsers() {
-      try {
-        return JSON.parse(localStorage.getItem(STORAGE_KEYS.USERS) || "[]");
-      } catch {
-        return [];
-      }
-    }
-
-    function saveSharedUsers(list) {
-      localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(list));
-      window.dispatchEvent(new Event("verdona:data-updated"));
-    }
-
     function renderMemberHeader() {
-      const container = document.getElementById("memberHeaderArea");
-      const member = getCurrentMember();
-
-      if (member) {
-        container.innerHTML = `
-          <span class="hidden sm:inline-block text-xs px-3 py-2 rounded-xl bg-[#F6F1E9] text-[#6E665C] font-medium">
-            ${member.name}
-          </span>
-          <button
-            type="button"
-            onclick="logoutMember()"
-            class="text-xs px-3 py-2 rounded-xl border border-[#E6DDD0] bg-white hover:bg-[#FAF8F5] text-[#6E665C] cursor-pointer"
-          >
-            Çıkış
-          </button>
+      const box = document.getElementById("memberHeaderArea");
+      const m = getCurrentMember();
+      if (m) {
+        box.innerHTML = `
+          <span class="hidden sm:inline-block text-xs px-3 py-2 rounded-full bg-[#F6F1E9] text-[#5E564C] font-semibold">${m.name}</span>
+          <button type="button" onclick="setCurrentMember(null)" class="text-xs px-3 py-2 rounded-full border border-[#E6DDD0] bg-white cursor-pointer">Çıkış</button>
         `;
       } else {
-        container.innerHTML = `
-          <button
-            type="button"
-            onclick="openAuthModal('register')"
-            class="text-xs px-3 py-2 rounded-xl border border-[#DFD2BE] bg-[#FAF8F5] hover:border-[#A8864B] text-[#1F1D1A] font-medium cursor-pointer"
-          >
+        box.innerHTML = `
+          <button type="button" onclick="openAuthModal('register')" class="text-xs px-3.5 py-2 rounded-full border border-[#DFD2BE] bg-[#FAF8F5] text-[#1A1816] font-semibold cursor-pointer">
             Üye Ol / Giriş
           </button>
         `;
       }
     }
 
-    function logoutMember() {
-      setCurrentMember(null);
-    }
-
-    function openAuthModal(defaultTab = "register", reasonText = "") {
-      switchAuthTab(defaultTab);
+    function openAuthModal(tab = "register", reason = "") {
+      switchAuthTab(tab);
       populateLocationSelectors("reg");
-      if (reasonText) {
-        document.getElementById("authReasonText").textContent = reasonText;
-      }
+      if (reason) document.getElementById("authReasonText").textContent = reason;
       const modal = document.getElementById("authModal");
       modal.classList.remove("hidden");
       modal.classList.add("flex");
@@ -876,25 +819,24 @@
     }
 
     function switchAuthTab(tab) {
-      const regBtn = document.getElementById("tabRegisterBtn");
-      const logBtn = document.getElementById("tabLoginBtn");
-      const regForm = document.getElementById("registerForm");
-      const logForm = document.getElementById("loginMemberForm");
-
+      const rBtn = document.getElementById("tabRegisterBtn");
+      const lBtn = document.getElementById("tabLoginBtn");
+      const rForm = document.getElementById("registerForm");
+      const lForm = document.getElementById("loginMemberForm");
       if (tab === "register") {
-        regBtn.className = "py-2 rounded-xl text-xs sm:text-sm font-medium bg-[#1F1D1A] text-white cursor-pointer";
-        logBtn.className = "py-2 rounded-xl text-xs sm:text-sm font-medium text-[#6E665C] cursor-pointer";
-        regForm.classList.remove("hidden");
-        logForm.classList.add("hidden");
+        rBtn.className = "py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[#1A1816] text-white cursor-pointer";
+        lBtn.className = "py-2 rounded-xl text-xs sm:text-sm font-semibold text-[#6E665C] cursor-pointer";
+        rForm.classList.remove("hidden");
+        lForm.classList.add("hidden");
       } else {
-        logBtn.className = "py-2 rounded-xl text-xs sm:text-sm font-medium bg-[#1F1D1A] text-white cursor-pointer";
-        regBtn.className = "py-2 rounded-xl text-xs sm:text-sm font-medium text-[#6E665C] cursor-pointer";
-        logForm.classList.remove("hidden");
-        regForm.classList.add("hidden");
+        lBtn.className = "py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[#1A1816] text-white cursor-pointer";
+        rBtn.className = "py-2 rounded-xl text-xs sm:text-sm font-semibold text-[#6E665C] cursor-pointer";
+        lForm.classList.remove("hidden");
+        rForm.classList.add("hidden");
       }
     }
 
-    function handleMemberRegister(e) {
+    async function handleMemberRegister(e) {
       e.preventDefault();
       const errEl = document.getElementById("authErrorMsg");
       errEl.classList.add("hidden");
@@ -909,73 +851,55 @@
         errEl.classList.remove("hidden");
         return;
       }
-
       if (!isValidTrPhone(rawPhone)) {
-        errEl.textContent = "Geçersiz telefon numarası. 05 ile başlayan 11 haneli cep telefonu girin (örn. 0532 123 45 67).";
+        errEl.textContent = "Geçersiz telefon numarası. 05XX XXX XX XX formatında girin.";
         errEl.classList.remove("hidden");
         return;
       }
-
       if (!loc.city || !loc.district || !loc.neighborhood || !loc.street) {
-        errEl.textContent = "Lütfen il, ilçe, mahalle ve cadde/sokak seçimini tamamlayın.";
+        errEl.textContent = "Lütfen il, ilçe, mahalle ve cadde/sokak seçimlerini tamamlayın.";
         errEl.classList.remove("hidden");
         return;
       }
-
       if (address.length < 4) {
-        errEl.textContent = "Lütfen bina no, daire no ve açık adres detayını yazın.";
+        errEl.textContent = "Lütfen bina no, daire no ve açık adres yazın.";
         errEl.classList.remove("hidden");
         return;
       }
 
       const formattedPhone = formatTrPhone(rawPhone);
-      const users = getSharedUsers();
-      const existingIndex = users.findIndex(
-        (u) => normalizeTrPhone(u.phone) === normalizeTrPhone(formattedPhone)
-      );
+      const users = Array.isArray((await cloudGet("users")) || stateUsers) ? [...((await cloudGet("users")) || stateUsers)] : [];
+      const idx = users.findIndex((u) => normalizeTrPhone(u.phone) === normalizeTrPhone(formattedPhone));
 
-      let memberRecord;
-      if (existingIndex >= 0) {
-        memberRecord = {
-          ...users[existingIndex],
-          name,
-          phone: formattedPhone,
-          city: loc.city,
-          district: loc.district,
-          neighborhood: loc.neighborhood,
-          street: loc.street,
-          address,
-        };
-        users[existingIndex] = memberRecord;
-      } else {
-        memberRecord = {
-          id: Date.now(),
-          name,
-          phone: formattedPhone,
-          city: loc.city,
-          district: loc.district,
-          neighborhood: loc.neighborhood,
-          street: loc.street,
-          address,
-          verified: true,
-          active: true,
-          orders: 0,
-          note: `${loc.district} / ${loc.city}`,
-        };
-        users.unshift(memberRecord);
-      }
+      const record = {
+        id: idx >= 0 ? users[idx].id : Date.now(),
+        name,
+        phone: formattedPhone,
+        city: loc.city,
+        district: loc.district,
+        neighborhood: loc.neighborhood,
+        street: loc.street,
+        address,
+        verified: true,
+        active: idx >= 0 ? users[idx].active !== false : true,
+        orders: idx >= 0 ? users[idx].orders || 0 : 0,
+        note: `${loc.district} / ${loc.city}`,
+      };
 
-      saveSharedUsers(users);
-      setCurrentMember(memberRecord);
+      if (idx >= 0) users[idx] = record;
+      else users.unshift(record);
+
+      stateUsers = users;
+      writeLocal(STORAGE_KEYS.USERS, users);
+      await cloudPut("users", users);
+
+      setCurrentMember(record);
       closeAuthModal();
-      showToast(`Hoş geldiniz ${memberRecord.name}`);
-
-      if (cart.length > 0) {
-        openCheckoutModal();
-      }
+      showToast(`Hoş geldiniz ${record.name}`);
+      if (cart.length > 0) openCheckoutModal();
     }
 
-    function handleMemberLogin(e) {
+    async function handleMemberLogin(e) {
       e.preventDefault();
       const errEl = document.getElementById("loginMemberErrorMsg");
       errEl.classList.add("hidden");
@@ -987,19 +911,15 @@
         return;
       }
 
-      const users = getSharedUsers();
-      const found = users.find(
-        (u) => normalizeTrPhone(u.phone) === normalizeTrPhone(rawPhone)
-      );
-
+      const users = (await cloudGet("users")) || stateUsers;
+      const found = (users || []).find((u) => normalizeTrPhone(u.phone) === normalizeTrPhone(rawPhone));
       if (!found) {
-        errEl.textContent = "Bu telefon numarasıyla kayıtlı üye bulunamadı. Önce 'Yeni Üye Kaydı' yapın.";
+        errEl.textContent = "Bu telefon numarasıyla kayıtlı üye bulunamadı.";
         errEl.classList.remove("hidden");
         return;
       }
-
       if (found.active === false) {
-        errEl.textContent = "Bu üyelik hesabı şu an askıya alınmıştır.";
+        errEl.textContent = "Bu üyelik hesabı askıya alınmış.";
         errEl.classList.remove("hidden");
         return;
       }
@@ -1007,103 +927,74 @@
       setCurrentMember(found);
       closeAuthModal();
       showToast(`Tekrar hoş geldiniz, ${found.name}`);
-
-      if (cart.length > 0) {
-        openCheckoutModal();
-      }
+      if (cart.length > 0) openCheckoutModal();
     }
 
-    function showToast(message) {
-      const banner = document.getElementById("toastBanner");
-      document.getElementById("toastText").textContent = message;
-      banner.classList.remove("hidden");
-      banner.classList.add("flex");
+    function showToast(msg) {
+      const el = document.getElementById("toastBanner");
+      document.getElementById("toastText").textContent = msg;
+      el.classList.remove("hidden");
+      el.classList.add("flex");
       clearTimeout(toastTimer);
       toastTimer = setTimeout(() => {
-        banner.classList.add("hidden");
-        banner.classList.remove("flex");
+        el.classList.add("hidden");
+        el.classList.remove("flex");
       }, 2800);
-    }
-
-    function getVerdonaProducts() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEYS.PRODUCTS);
-        if (!raw) {
-          localStorage.setItem(STORAGE_KEYS.PRODUCTS, JSON.stringify(DEFAULT_PRODUCTS));
-          return DEFAULT_PRODUCTS;
-        }
-        return JSON.parse(raw);
-      } catch {
-        return DEFAULT_PRODUCTS;
-      }
-    }
-
-    function getVerdonaPaymentSettings() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEYS.PAYMENT);
-        if (!raw) return DEFAULT_PAYMENT;
-        return { ...DEFAULT_PAYMENT, ...JSON.parse(raw) };
-      } catch {
-        return DEFAULT_PAYMENT;
-      }
     }
 
     function renderProducts() {
       const grid = document.getElementById("productsGrid");
-      const products = getVerdonaProducts();
+      const sort = document.getElementById("sortSelect")?.value || "featured";
+      let list = [...stateProducts];
 
-      if (!products.length) {
-        grid.innerHTML = `<p class="text-sm text-[#7D7468] col-span-full">Henüz ürün eklenmemiş.</p>`;
+      if (activeCategory !== "Tümü") {
+        list = list.filter((p) => (p.category || "").toLowerCase() === activeCategory.toLowerCase());
+      }
+      if (searchText) {
+        list = list.filter(
+          (p) =>
+            (p.name || "").toLowerCase().includes(searchText) ||
+            (p.color || "").toLowerCase().includes(searchText)
+        );
+      }
+      if (sort === "price-asc") list.sort((a, b) => Number(a.price) - Number(b.price));
+      if (sort === "price-desc") list.sort((a, b) => Number(b.price) - Number(a.price));
+
+      if (!list.length) {
+        grid.innerHTML = `<p class="text-sm text-[#7D7468] col-span-full py-8 text-center">Ürün bulunamadı.</p>`;
         return;
       }
 
-      grid.innerHTML = products
+      grid.innerHTML = list
         .map((item) => {
           const stock = Math.max(0, Number(item.stock || 0));
-          const isOutOfStock = stock <= 0;
+          const out = stock <= 0;
           return `
-            <article class="bag-card bg-white border border-[#EAE2D6] rounded-3xl overflow-hidden flex flex-col justify-between p-5">
+            <article class="bag-card bg-white border border-[#EAE2D6] rounded-3xl overflow-hidden flex flex-col justify-between p-4">
               <div>
                 <div class="relative aspect-square rounded-2xl bg-[#FAF8F5] border border-[#F0E9DE] flex items-center justify-center p-4 mb-4 overflow-hidden">
-                  <img
-                    src="${item.image || DEFAULT_BAG_IMAGE}"
-                    alt="${item.name}"
-                    class="w-full h-full object-contain"
-                  />
-                  <span class="absolute top-3 right-3 text-[11px] px-2.5 py-1 rounded-full font-medium ${
-                    isOutOfStock
-                      ? "bg-rose-100 text-rose-800"
-                      : stock <= 2
-                      ? "bg-amber-100 text-amber-800"
-                      : "bg-white/90 text-[#6E665C] border border-[#E6DDD0]"
+                  <img src="${item.image || DEFAULT_BAG_IMAGE}" alt="${item.name}" class="w-full h-full object-contain" />
+                  <span class="absolute top-3 right-3 text-[10px] px-2.5 py-1 rounded-full font-semibold ${
+                    out ? "bg-rose-100 text-rose-800" : "bg-white/95 text-[#6E665C] border border-[#E6DDD0]"
                   }">
-                    ${isOutOfStock ? "Tükendi" : `Stok: ${stock}`}
+                    ${out ? "Tükendi" : `Stok: ${stock}`}
                   </span>
                 </div>
-
-                <p class="text-xs uppercase tracking-wider text-[#9A7940] font-medium">
-                  ${item.color || "VERDONA"}
-                </p>
-                <h3 class="font-serif text-lg font-semibold text-[#1F1D1A] mt-0.5">
-                  ${item.name}
-                </h3>
+                <p class="text-[11px] uppercase tracking-wider text-[#9A7940] font-semibold">${item.color || item.category || "VERDONA"}</p>
+                <h3 class="font-serif-brand text-xl font-bold text-[#1A1816] mt-0.5">${item.name}</h3>
               </div>
 
-              <div class="pt-4 mt-4 border-t border-[#F2ECE2] flex items-center justify-between gap-3">
-                <span class="font-serif text-lg font-semibold text-[#1F1D1A]">
-                  ${Number(item.price).toLocaleString("tr-TR")} TL
-                </span>
+              <div class="pt-4 mt-4 border-t border-[#F2ECE2] flex items-center justify-between gap-2">
+                <span class="font-serif-brand text-xl font-bold text-[#1A1816]">${Number(item.price).toLocaleString("tr-TR")} TL</span>
                 <button
                   type="button"
-                  ${isOutOfStock ? "disabled" : ""}
+                  ${out ? "disabled" : ""}
                   onclick="addToCart(${item.id})"
-                  class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium transition ${
-                    isOutOfStock
-                      ? "bg-stone-200 text-stone-400 cursor-not-allowed"
-                      : "bg-[#1F1D1A] hover:bg-[#34302B] text-white cursor-pointer"
+                  class="px-4 py-2.5 rounded-xl text-xs font-semibold ${
+                    out ? "bg-stone-200 text-stone-400 cursor-not-allowed" : "bg-[#1A1816] hover:bg-[#322E2A] text-white cursor-pointer"
                   }"
                 >
-                  ${isOutOfStock ? "Stokta Yok" : "Sepete Ekle"}
+                  ${out ? "Stokta Yok" : "Sepete Ekle"}
                 </button>
               </div>
             </article>
@@ -1113,75 +1004,82 @@
     }
 
     function addToCart(productId) {
-      const products = getVerdonaProducts();
-      const prod = products.find((p) => Number(p.id) === Number(productId));
+      const prod = stateProducts.find((p) => Number(p.id) === Number(productId));
       if (!prod || Number(prod.stock) <= 0) return;
 
       const existing = cart.find((c) => Number(c.id) === Number(productId));
-      const currentQty = existing ? existing.qty : 0;
-      if (currentQty + 1 > Number(prod.stock)) {
+      const cur = existing ? existing.qty : 0;
+      if (cur + 1 > Number(prod.stock)) {
         showToast("Stok sınırına ulaşıldı.");
         return;
       }
 
-      if (existing) {
-        existing.qty += 1;
-      } else {
-        cart.push({
-          id: prod.id,
-          name: prod.name,
-          price: Number(prod.price),
-          qty: 1,
-          image: prod.image || DEFAULT_BAG_IMAGE,
-        });
-      }
+      if (existing) existing.qty += 1;
+      else cart.push({ id: prod.id, name: prod.name, price: Number(prod.price), qty: 1, image: prod.image || DEFAULT_BAG_IMAGE });
 
       updateCartUI();
       showToast(`${prod.name} sepete eklendi.`);
     }
 
     function changeCartQty(productId, delta) {
-      const products = getVerdonaProducts();
-      const prod = products.find((p) => Number(p.id) === Number(productId));
+      const prod = stateProducts.find((p) => Number(p.id) === Number(productId));
       const maxStock = prod ? Number(prod.stock) : 1;
-
       cart = cart
-        .map((c) => {
-          if (Number(c.id) !== Number(productId)) return c;
-          const nextQty = Math.min(maxStock, c.qty + delta);
-          return { ...c, qty: nextQty };
-        })
+        .map((c) => (Number(c.id) === Number(productId) ? { ...c, qty: Math.min(maxStock, c.qty + delta) } : c))
         .filter((c) => c.qty > 0);
-
       updateCartUI();
     }
 
+    function computeTotals() {
+      const subtotal = cart.reduce((sum, i) => sum + i.qty * i.price, 0);
+      const threshold = Number(statePayment.freeShippingThreshold || 2500);
+      const fee = Number(statePayment.shippingFee || 79);
+      const shipping = subtotal === 0 || subtotal >= threshold ? 0 : fee;
+
+      let discount = 0;
+      if (appliedCoupon && subtotal > 0) {
+        const raw = String(appliedCoupon.discount || "").trim();
+        if (raw.startsWith("%")) discount = Math.round((subtotal * (parseFloat(raw.replace("%", "")) || 0)) / 100);
+        else discount = parseFloat(raw.replace(/[^\d.]/g, "")) || 0;
+        discount = Math.min(subtotal, discount);
+      }
+
+      const finalTotal = Math.max(0, subtotal - discount + shipping);
+      return { subtotal, shipping, discount, finalTotal, threshold };
+    }
+
     function updateCartUI() {
-      const totalCount = cart.reduce((acc, item) => acc + item.qty, 0);
-      const totalAmount = cart.reduce((acc, item) => acc + item.qty * item.price, 0);
+      const count = cart.reduce((s, i) => s + i.qty, 0);
+      const { subtotal, shipping, finalTotal, threshold } = computeTotals();
 
-      document.getElementById("cartCountBadge").textContent = totalCount;
-      document.getElementById("drawerCartTotal").textContent = `${totalAmount.toLocaleString("tr-TR")} TL`;
-      document.getElementById("checkoutTotalText").textContent = `${totalAmount.toLocaleString("tr-TR")} TL`;
+      document.getElementById("cartCountBadge").textContent = count;
+      document.getElementById("drawerShippingText").textContent = shipping === 0 ? "Ücretsiz" : `${shipping} TL`;
+      document.getElementById("drawerCartTotal").textContent = `${(subtotal + shipping).toLocaleString("tr-TR")} TL`;
+      document.getElementById("checkoutTotalText").textContent = `${finalTotal.toLocaleString("tr-TR")} TL`;
 
-      const drawerList = document.getElementById("drawerCartItems");
-      const checkoutList = document.getElementById("checkoutCartList");
+      const pct = Math.min(100, Math.round((subtotal / threshold) * 100));
+      document.getElementById("freeShippingBar").style.width = `${pct}%`;
+      document.getElementById("freeShippingText").textContent =
+        subtotal >= threshold ? "Ücretsiz kargo hakkı kazandınız!" : `Ücretsiz kargo için ${(threshold - subtotal).toLocaleString("tr-TR")} TL daha ekleyin.`;
+
+      const dList = document.getElementById("drawerCartItems");
+      const cList = document.getElementById("checkoutCartList");
 
       if (!cart.length) {
-        drawerList.innerHTML = `<p class="text-sm text-[#7D7468] py-8 text-center">Sepetiniz şu an boş.</p>`;
-        checkoutList.innerHTML = `<p class="text-sm text-[#7D7468] py-3 text-center">Sepetiniz boş.</p>`;
+        dList.innerHTML = `<p class="text-sm text-[#7D7468] py-8 text-center">Sepetiniz boş.</p>`;
+        cList.innerHTML = `<p class="text-sm text-[#7D7468] py-3 text-center">Sepetiniz boş.</p>`;
         return;
       }
 
-      drawerList.innerHTML = cart
+      dList.innerHTML = cart
         .map(
           (item) => `
           <div class="flex items-center justify-between gap-3 p-3 rounded-2xl bg-[#FAF8F5] border border-[#EAE2D6]">
             <div class="flex items-center gap-3 min-w-0">
               <img src="${item.image}" alt="${item.name}" class="w-12 h-12 rounded-xl object-contain bg-white border border-[#EAE2D6] p-1 shrink-0" />
               <div class="min-w-0">
-                <p class="text-sm font-medium truncate">${item.name}</p>
-                <p class="text-xs text-[#A8864B] font-semibold">${(item.price * item.qty).toLocaleString("tr-TR")} TL</p>
+                <p class="text-xs font-semibold truncate">${item.name}</p>
+                <p class="text-xs text-[#A8864B] font-bold">${(item.price * item.qty).toLocaleString("tr-TR")} TL</p>
               </div>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
@@ -1194,16 +1092,33 @@
         )
         .join("");
 
-      checkoutList.innerHTML = cart
+      cList.innerHTML = cart
         .map(
           (item) => `
-          <div class="flex items-center justify-between text-sm bg-[#FAF8F5] border border-[#EAE2D6] rounded-xl px-3.5 py-2.5">
-            <span class="truncate pr-2">${item.name} × ${item.qty}</span>
-            <span class="font-semibold text-[#A8864B] shrink-0">${(item.price * item.qty).toLocaleString("tr-TR")} TL</span>
+          <div class="flex items-center justify-between text-xs bg-[#FAF8F5] border border-[#EAE2D6] rounded-xl px-3.5 py-2.5">
+            <span class="truncate pr-2 font-medium">${item.name} × ${item.qty}</span>
+            <span class="font-bold text-[#A8864B] shrink-0">${(item.price * item.qty).toLocaleString("tr-TR")} TL</span>
           </div>
         `
         )
         .join("");
+    }
+
+    function applyCoupon() {
+      const code = (document.getElementById("couponCodeInput").value || "").trim().toUpperCase();
+      const msg = document.getElementById("couponMsg");
+      msg.classList.remove("hidden");
+      const found = stateCoupons.find((c) => c.active && String(c.code || "").toUpperCase() === code);
+      if (!found) {
+        appliedCoupon = null;
+        msg.textContent = "Geçersiz kupon kodu.";
+        msg.className = "text-xs font-medium text-rose-600";
+      } else {
+        appliedCoupon = found;
+        msg.textContent = `✓ ${found.code} (${found.discount}) uygulandı.`;
+        msg.className = "text-xs font-medium text-emerald-700";
+      }
+      updateCartUI();
     }
 
     function openCartDrawer() {
@@ -1223,87 +1138,60 @@
         return;
       }
       closeCartDrawer();
-
-      const member = getCurrentMember();
-      if (!member) {
-        openAuthModal(
-          "register",
-          "Sipariş verebilmek için önce üye kaydı oluşturun veya kayıtlı telefon numaranızla giriş yapın."
-        );
+      if (!getCurrentMember()) {
+        openAuthModal("register", "Sipariş verebilmek için önce üye kaydı oluşturun veya giriş yapın.");
         return;
       }
-
       openCheckoutModal();
     }
 
-    function syncPaymentBoxUI() {
-      const settings = getVerdonaPaymentSettings();
-      document.getElementById("ibanBankText").textContent = settings.bankName;
-      document.getElementById("ibanHolderText").textContent = settings.accountHolder;
-      document.getElementById("ibanNumberText").textContent = settings.iban;
-
-      const btnCard = document.getElementById("btnMethodCard");
-      const btnIban = document.getElementById("btnMethodIban");
-      btnCard.style.display = settings.cardPaymentActive === false ? "none" : "";
-      btnIban.style.display = settings.ibanPaymentActive === false ? "none" : "";
-
-      if (selectedPaymentMethod === "Kredi Kartı" && settings.cardPaymentActive === false && settings.ibanPaymentActive !== false) {
-        selectedPaymentMethod = "IBAN Havale";
-      }
+    function syncPaymentUI() {
+      document.getElementById("ibanBankText").textContent = statePayment.bankName;
+      document.getElementById("ibanHolderText").textContent = statePayment.accountHolder;
+      document.getElementById("ibanNumberText").textContent = statePayment.iban;
+      document.getElementById("btnMethodCard").style.display = statePayment.cardPaymentActive === false ? "none" : "";
+      document.getElementById("btnMethodIban").style.display = statePayment.ibanPaymentActive === false ? "none" : "";
       selectPaymentMethod(selectedPaymentMethod);
     }
 
     function selectPaymentMethod(method) {
       selectedPaymentMethod = method;
-      const btnCard = document.getElementById("btnMethodCard");
-      const btnIban = document.getElementById("btnMethodIban");
-      const cardBox = document.getElementById("cardFieldsBox");
-      const ibanBox = document.getElementById("ibanFieldsBox");
-
+      const bCard = document.getElementById("btnMethodCard");
+      const bIban = document.getElementById("btnMethodIban");
+      const cBox = document.getElementById("cardFieldsBox");
+      const iBox = document.getElementById("ibanFieldsBox");
       if (method === "Kredi Kartı") {
-        btnCard.className = "py-3 px-4 rounded-xl border text-xs sm:text-sm font-medium transition cursor-pointer bg-[#1F1D1A] text-white border-[#1F1D1A]";
-        btnIban.className = "py-3 px-4 rounded-xl border text-xs sm:text-sm font-medium transition cursor-pointer bg-[#FAF8F5] text-[#1F1D1A] border-[#E4DBCE]";
-        cardBox.classList.remove("hidden");
-        ibanBox.classList.add("hidden");
+        bCard.className = "py-3 px-4 rounded-xl border text-xs sm:text-sm font-semibold cursor-pointer bg-[#1A1816] text-white border-[#1A1816]";
+        bIban.className = "py-3 px-4 rounded-xl border text-xs sm:text-sm font-semibold cursor-pointer bg-[#FAF8F5] text-[#1A1816] border-[#E4DBCE]";
+        cBox.classList.remove("hidden");
+        iBox.classList.add("hidden");
       } else {
-        btnIban.className = "py-3 px-4 rounded-xl border text-xs sm:text-sm font-medium transition cursor-pointer bg-[#1F1D1A] text-white border-[#1F1D1A]";
-        btnCard.className = "py-3 px-4 rounded-xl border text-xs sm:text-sm font-medium transition cursor-pointer bg-[#FAF8F5] text-[#1F1D1A] border-[#E4DBCE]";
-        cardBox.classList.add("hidden");
-        ibanBox.classList.remove("hidden");
+        bIban.className = "py-3 px-4 rounded-xl border text-xs sm:text-sm font-semibold cursor-pointer bg-[#1A1816] text-white border-[#1A1816]";
+        bCard.className = "py-3 px-4 rounded-xl border text-xs sm:text-sm font-semibold cursor-pointer bg-[#FAF8F5] text-[#1A1816] border-[#E4DBCE]";
+        cBox.classList.add("hidden");
+        iBox.classList.remove("hidden");
       }
     }
 
-    function copyIbanNumber() {
-      const ibanText = document.getElementById("ibanNumberText").textContent.trim();
-      navigator.clipboard?.writeText(ibanText);
+    function copyIban() {
+      navigator.clipboard?.writeText(document.getElementById("ibanNumberText").textContent.trim());
       showToast("IBAN kopyalandı.");
     }
 
     function openCheckoutModal() {
-      const member = getCurrentMember();
-      if (!member) {
-        openAuthModal(
-          "register",
-          "Sipariş verebilmek için önce üye kaydı oluşturun veya giriş yapın."
-        );
+      const m = getCurrentMember();
+      if (!m) {
+        openAuthModal("register", "Sipariş verebilmek için önce üye kaydı oluşturun veya giriş yapın.");
         return;
       }
-
-      document.getElementById("orderCustomerName").value = member.name || "";
-      document.getElementById("orderCustomerPhone").value = member.phone || "";
-      populateLocationSelectors("order", {
-        city: member.city,
-        district: member.district,
-        neighborhood: member.neighborhood,
-        street: member.street,
-      });
-      document.getElementById("orderAddress").value = member.address || "";
+      document.getElementById("orderCustomerName").value = m.name || "";
+      document.getElementById("orderCustomerPhone").value = m.phone || "";
+      populateLocationSelectors("order", { city: m.city, district: m.district, neighborhood: m.neighborhood, street: m.street });
+      document.getElementById("orderAddress").value = m.address || "";
       document.getElementById("orderErrorMsg").classList.add("hidden");
       document.getElementById("orderSuccessMsg").classList.add("hidden");
-
-      syncPaymentBoxUI();
+      syncPaymentUI();
       updateCartUI();
-
       const modal = document.getElementById("checkoutModal");
       modal.classList.remove("hidden");
       modal.classList.add("flex");
@@ -1315,20 +1203,20 @@
       modal.classList.remove("flex");
     }
 
-    function submitVerdonaOrder(e) {
+    async function submitOrder(e) {
       e.preventDefault();
       const errEl = document.getElementById("orderErrorMsg");
-      const successEl = document.getElementById("orderSuccessMsg");
+      const okEl = document.getElementById("orderSuccessMsg");
+      const btn = document.getElementById("submitOrderBtn");
       errEl.classList.add("hidden");
-      successEl.classList.add("hidden");
+      okEl.classList.add("hidden");
 
-      const member = getCurrentMember();
-      if (!member) {
+      const m = getCurrentMember();
+      if (!m) {
         closeCheckoutModal();
         openAuthModal("register", "Üye olmadan sipariş verilemez.");
         return;
       }
-
       if (!cart.length) {
         errEl.textContent = "Sepetiniz boş.";
         errEl.classList.remove("hidden");
@@ -1340,26 +1228,8 @@
       const loc = readSelectedLocation("order");
       const address = document.getElementById("orderAddress").value.trim();
 
-      if (customer.length < 3) {
-        errEl.textContent = "Lütfen geçerli bir ad soyad girin.";
-        errEl.classList.remove("hidden");
-        return;
-      }
-
-      if (!isValidTrPhone(rawPhone)) {
-        errEl.textContent = "Geçersiz telefon numarası! 05 ile başlayan 11 haneli cep telefonu girin (örn. 0532 123 45 67).";
-        errEl.classList.remove("hidden");
-        return;
-      }
-
-      if (!loc.city || !loc.district || !loc.neighborhood || !loc.street) {
-        errEl.textContent = "Lütfen il, ilçe, mahalle ve cadde/sokak seçimlerini tamamlayın.";
-        errEl.classList.remove("hidden");
-        return;
-      }
-
-      if (address.length < 4) {
-        errEl.textContent = "Lütfen bina no, daire no ve açık adres detayını yazın.";
+      if (customer.length < 3 || !isValidTrPhone(rawPhone) || !loc.city || !loc.district || !loc.neighborhood || !loc.street || address.length < 4) {
+        errEl.textContent = "Lütfen ad soyad, 05XX telefon, il/ilçe/mahalle/cadde ve açık adres bilgilerini eksiksiz doldurun.";
         errEl.classList.remove("hidden");
         return;
       }
@@ -1368,134 +1238,80 @@
         const cardDigits = (document.getElementById("cardNumberInput").value || "").replace(/\D/g, "");
         const expiry = (document.getElementById("cardExpiryInput").value || "").trim();
         const cvv = (document.getElementById("cardCvvInput").value || "").replace(/\D/g, "");
-        if (cardDigits.length < 15 || cardDigits.length > 16) {
-          errEl.textContent = "Lütfen 16 haneli geçerli bir kart numarası girin.";
-          errEl.classList.remove("hidden");
-          return;
-        }
-        if (!/^(0[1-9]|1[0-2])\/?\d{2}$/.test(expiry)) {
-          errEl.textContent = "Lütfen geçerli son kullanma tarihi (AA/YY) girin.";
-          errEl.classList.remove("hidden");
-          return;
-        }
-        if (cvv.length < 3 || cvv.length > 4) {
-          errEl.textContent = "Lütfen geçerli CVV güvenlik kodunu girin.";
+        if (cardDigits.length < 15 || !/^(0[1-9]|1[0-2])\/?\d{2}$/.test(expiry) || cvv.length < 3) {
+          errEl.textContent = "Lütfen geçerli kart numarası, SKT (AA/YY) ve CVV girin.";
           errEl.classList.remove("hidden");
           return;
         }
       }
+
+      btn.disabled = true;
+      btn.textContent = "Kaydediliyor...";
 
       const formattedPhone = formatTrPhone(rawPhone);
       const fullAddress = `${loc.neighborhood} ${loc.street} ${address} — ${loc.district} / ${loc.city}`;
-      const todayISO = new Date().toISOString().slice(0, 10);
+      const today = new Date().toISOString().slice(0, 10);
+      const totals = computeTotals();
 
-      const updatedMember = {
-        ...member,
-        name: customer,
-        phone: formattedPhone,
-        city: loc.city,
-        district: loc.district,
-        neighborhood: loc.neighborhood,
-        street: loc.street,
-        address,
-      };
+      const updatedMember = { ...m, name: customer, phone: formattedPhone, city: loc.city, district: loc.district, neighborhood: loc.neighborhood, street: loc.street, address };
       setCurrentMember(updatedMember);
 
-      const users = getSharedUsers();
-      const totalCartQty = cart.reduce((sum, c) => sum + Number(c.qty || 1), 0);
+      const users = Array.isArray((await cloudGet("users")) || stateUsers) ? [...((await cloudGet("users")) || stateUsers)] : [];
+      const qtySum = cart.reduce((s, i) => s + Number(i.qty || 1), 0);
       const uIdx = users.findIndex((u) => normalizeTrPhone(u.phone) === normalizeTrPhone(formattedPhone));
       if (uIdx >= 0) {
-        users[uIdx] = {
-          ...users[uIdx],
-          name: customer,
-          phone: formattedPhone,
-          city: loc.city,
-          district: loc.district,
-          neighborhood: loc.neighborhood,
-          street: loc.street,
-          address,
-          orders: Number(users[uIdx].orders || 0) + totalCartQty,
-          note: `${loc.district} / ${loc.city}`,
-        };
+        users[uIdx] = { ...users[uIdx], name: customer, phone: formattedPhone, city: loc.city, district: loc.district, neighborhood: loc.neighborhood, street: loc.street, address, orders: Number(users[uIdx].orders || 0) + qtySum };
       } else {
-        users.unshift({
-          id: Date.now(),
-          name: customer,
-          phone: formattedPhone,
-          city: loc.city,
-          district: loc.district,
-          neighborhood: loc.neighborhood,
-          street: loc.street,
-          address,
-          verified: true,
-          active: true,
-          orders: totalCartQty,
-          note: `${loc.district} / ${loc.city}`,
-        });
+        users.unshift({ id: Date.now(), name: customer, phone: formattedPhone, city: loc.city, district: loc.district, neighborhood: loc.neighborhood, street: loc.street, address, verified: true, active: true, orders: qtySum, note: `${loc.district} / ${loc.city}` });
       }
-      saveSharedUsers(users);
+      stateUsers = users;
+      writeLocal(STORAGE_KEYS.USERS, users);
+      await cloudPut("users", users);
 
-      let products = getVerdonaProducts();
-      let existingOrders = [];
-      try {
-        existingOrders = JSON.parse(localStorage.getItem(STORAGE_KEYS.ORDERS) || "[]");
-      } catch {
-        existingOrders = [];
-      }
+      let products = Array.isArray((await cloudGet("products")) || stateProducts) ? [...((await cloudGet("products")) || stateProducts)] : [...stateProducts];
+      const existingOrders = Array.isArray((await cloudGet("orders")) || stateOrders) ? [...((await cloudGet("orders")) || stateOrders)] : [];
 
-      const createdOrders = cart.map((item) => {
+      const created = cart.map((item, i) => {
         const orderId = `VRD-${Math.floor(1050 + Math.random() * 8900)}`;
-        products = products.map((p) =>
-          Number(p.id) === Number(item.id)
-            ? { ...p, stock: Math.max(0, Number(p.stock) - Number(item.qty)) }
-            : p
-        );
+        products = products.map((p) => (Number(p.id) === Number(item.id) ? { ...p, stock: Math.max(0, Number(p.stock) - Number(item.qty)) } : p));
+        const amt = i === 0 ? Math.max(0, Number(item.price) * Number(item.qty) - totals.discount + totals.shipping) : Number(item.price) * Number(item.qty);
         return {
           id: orderId,
-          date: todayISO,
+          date: today,
           customer,
           phone: formattedPhone,
           address: fullAddress,
           productId: item.id,
           product: item.name,
           qty: item.qty,
-          amount: Number(item.price) * Number(item.qty),
+          amount: amt,
           method: selectedPaymentMethod,
           status: selectedPaymentMethod === "IBAN Havale" ? "Ödeme Bekliyor" : "Onaylandı",
         };
       });
 
-      localStorage.setItem(STORAGE_KEYS.PRODUCTS, JSON.stringify(products));
-      localStorage.setItem(STORAGE_KEYS.ORDERS, JSON.stringify([...createdOrders, ...existingOrders]));
-      window.dispatchEvent(new Event("verdona:data-updated"));
+      stateProducts = products;
+      stateOrders = [...created, ...existingOrders];
+      writeLocal(STORAGE_KEYS.PRODUCTS, stateProducts);
+      writeLocal(STORAGE_KEYS.ORDERS, stateOrders);
+      await Promise.all([cloudPut("products", stateProducts), cloudPut("orders", stateOrders)]);
 
       cart = [];
+      appliedCoupon = null;
       updateCartUI();
       renderProducts();
 
-      successEl.textContent = `Siparişiniz (${createdOrders.map((o) => o.id).join(", ")}) ${fullAddress} adresine gönderilmek üzere kaydedildi.`;
-      successEl.classList.remove("hidden");
+      btn.disabled = false;
+      btn.textContent = "Siparişi Onayla ve Bitir";
+      okEl.textContent = `Siparişiniz (${created.map((o) => o.id).join(", ")}) alındı ve admin paneline iletildi.`;
+      okEl.classList.remove("hidden");
     }
 
-    window.addEventListener("DOMContentLoaded", () => {
+    window.addEventListener("DOMContentLoaded", async () => {
       populateLocationSelectors("reg");
       populateLocationSelectors("order");
       renderMemberHeader();
-      renderProducts();
-      updateCartUI();
-      syncPaymentBoxUI();
-    });
-
-    window.addEventListener("verdona:data-updated", () => {
-      renderMemberHeader();
-      renderProducts();
-      syncPaymentBoxUI();
-    });
-
-    window.addEventListener("storage", () => {
-      renderMemberHeader();
-      renderProducts();
-      syncPaymentBoxUI();
+      await syncStore();
     });
   </script>
 </body>
