@@ -21,6 +21,10 @@
       box-shadow: 0 20px 42px -18px rgba(31, 29, 26, 0.16);
       border-color: #C5A467;
     }
+    /* Tescil belgesi sabit rozeti bildirim kutusuyla çakışmasın diye konum ayarı */
+    #belgecontainer {
+      z-index: 25;
+    }
   </style>
 </head>
 <body class="bg-[#FAF8F5] text-[#1F1D1A] font-sans antialiased selection:bg-[#EBDCC3] selection:text-[#1F1D1A]">
@@ -63,7 +67,7 @@
 
   <div
     id="toastBanner"
-    class="fixed bottom-5 right-5 z-50 hidden items-center gap-3 bg-[#1F1D1A] text-white px-4 py-3 rounded-2xl shadow-xl text-xs sm:text-sm"
+    class="fixed bottom-20 right-5 z-50 hidden items-center gap-3 bg-[#1F1D1A] text-white px-4 py-3 rounded-2xl shadow-xl text-xs sm:text-sm"
   >
     <span id="toastText">Ürün sepete eklendi.</span>
     <button
@@ -505,8 +509,10 @@
     </div>
   </div>
 
+  <!-- Turkticaret.net Tescil Belgesi Kodu -->
+  <div id="belgecontainer"><div id="oatb" onmouseover="gst()" onmouseout="gz()" token='05423445a4b1c6c40de4976d8b75ce61' styleType='bl' imgsize='small' position='fixed'></div><script type="text/javascript">(function(){var ga=document.createElement("script"); ga.type = "text/javascript"; ga.async = true; ga.src = ("https:"==document.location.protocol?"https://":"http://")+"www.turkticaret.net/siberhosting/js/tescilbelge.js";var s=document.getElementsByTagName("script")[0];s.parentNode.insertBefore(ga,s);})();</script></div>
+
   <script>
-    // İl -> İlçe -> Mahalle -> Cadde/Sokak seçmeli adres verisi
     const TR_ADDRESS_DATA = {
       "İstanbul": {
         "Kadıköy": {
